@@ -1,5 +1,14 @@
 # Changelog
 
+## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
+
+### Añadido
+- `es_to_cni_provisional.yaml`: 18 reglas SUPUESTO-LING que aproximan el castellano a letras de la
+  ortografía canónica (l→r, d→t, f→p, g/q/c→k, c ante e/i→s, z→s, u→o, ll→y, h muda, sin tildes…).
+- `NA_P2D_PROVISIONAL` (false por defecto): `process_news` usa esa tabla solo para noticias
+  `traduccion_automatica` sin revisar (TV Perú). El corpus, lo revisado y el experimento no cambian; la
+  tabla P2d oficial sigue vacía. Limitación 83.
+
 ## TV Perú: leer solo la sección Nacionales (2026-11-15)
 
 ### Añadido

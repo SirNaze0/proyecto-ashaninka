@@ -110,6 +110,7 @@ NORMALIZE_FILES = [
     "acronyms.yaml",
     "loanwords.yaml",
     "es_to_cni_phonology.yaml",
+    "es_to_cni_provisional.yaml",  # opción B (2026-11-15): solo noticias automáticas, SUPUESTO-LING
     "neologisms.yaml",
     "proper_nouns.yaml",
     "relative_dates.yaml",

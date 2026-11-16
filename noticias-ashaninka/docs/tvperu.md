@@ -79,7 +79,7 @@ El castellano guardado (`titulo_es`, `cuerpo_es` y el texto de `FeedItem`) **nun
 | Error de traducción o del pipeline | La noticia pasa a `error` y se reintenta; al tercer intento, a `descartada` |
 | RSS válido pero vacío | Con `NA_FEED_PORTADA=true` se leen la portada y las noticias nuevas (`fuente: portada`); una página que da error HTTP se salta y se vuelve a intentar en el ciclo siguiente |
 | Noticia sin texto (solo vídeo o galería) | `descartada` al registrarla |
-| Nombres propios en castellano en la salida | Esos segmentos quedan como «solo texto», sin audio (P2d), igual que en el resto del sistema |
+| Nombres propios, números o palabras en castellano en la salida | Con `NA_P2D_PROVISIONAL=true` (opción B, 2026-11-15) la voz los lee con la aproximación provisional `es_to_cni_provisional.yaml` (SUPUESTO-LING, limitación 83). Sin ella, esos segmentos quedan como «solo texto», sin audio (P2d), igual que en el resto del sistema |
 | Dos peticiones de «Refrescar ahora» a la vez | La segunda responde 409 |
 
 ## Despliegue
@@ -130,13 +130,14 @@ Definida antes de medir en `docs/metrics.md` (sección «Noticias automáticas d
 
 ## Limitaciones
 
-Ver los puntos 78 a 82 de `docs/limitations.md`:
+Ver los puntos 78 a 83 de `docs/limitations.md`:
 
 - 78: traducción sin revisar;
 - 79: dependencia del formato del feed;
 - 80: licencia de reutilización no verificada;
 - 81: solo se traduce un resumen y se pierden nombres propios;
-- 82: el respaldo por la portada depende del HTML de TV Perú.
+- 82: el respaldo por la portada depende del HTML de TV Perú;
+- 83: la voz lee el castellano con una aproximación provisional (opción B).
 
 ## Resultados medidos (2026-11-02, `eval/results/tvperu.json`)
 

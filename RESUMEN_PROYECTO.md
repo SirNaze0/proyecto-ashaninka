@@ -131,7 +131,11 @@ scripts/verify.sh [--sin-e2e]      # todo lo anterior en un solo comando
 8. **Tokenización MMS manual** (`NA_MMS_TOKENIZATION=manual`). No cambiar a `hf` sin leer
    `docs/tokenization.md`: el `VitsTokenizer` de HF rompe la entrada (su token en blanco es la letra `a`).
 9. Los segmentos bloqueados por falta de reescritura castellano→cni (P2d) **nunca se sintetizan**: se entregan
-   solo como texto. Por eso hay «fragmentos solo texto».
+   solo como texto. Por eso hay «fragmentos solo texto». **Excepción (opción B, 2026-11-15):** con
+   `NA_P2D_PROVISIONAL=true` (activado en el `.env` local) las noticias de TV Perú usan
+   `es_to_cni_provisional.yaml` (SUPUESTO-LING) y la voz lee su castellano («León» → «reon»). La tabla P2d
+   oficial `es_to_cni_phonology.yaml` sigue vacía; nunca aplicar la provisional al corpus, a lo revisado
+   ni al experimento (limitación 83).
 10. **El traductor tiene su propio entorno** (torch 2.6 cu124, transformers 4.57.3, peft 0.17.1), incompatible
     con el del backend (transformers 5, torch 2.14). **Nunca fusionarlos.** Fuerza fp16 en GPUs sin bf16 nativo.
 11. Los middlewares de seguridad y de límite de peticiones son **ASGI puros**. No pasarlos a

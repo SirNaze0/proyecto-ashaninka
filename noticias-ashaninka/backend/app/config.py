@@ -79,6 +79,9 @@ class Settings:
     feed_pausa_s: float = 10.0  # pausa entre peticiones del respaldo (el Crawl-delay de TV Perú)
     # Sección de TV Perú a leer en lugar del RSS (vacío = RSS + respaldo por la portada)
     feed_seccion_url: str = ""
+    # Opción B (2026-11-15): la voz lee el castellano de las noticias automáticas con la aproximación
+    # provisional es_to_cni_provisional.yaml (SUPUESTO-LING). Nunca afecta al corpus ni al experimento.
+    p2d_provisional: bool = False
 
 
 def get_settings() -> Settings:
@@ -92,6 +95,7 @@ def get_settings() -> Settings:
         database_url=db,
         mms_adapter=os.getenv("NA_MMS_ADAPTER", "H1"),
         allow_candidates=_bool(os.getenv("NA_ALLOW_CANDIDATES")),
+        p2d_provisional=_bool(os.getenv("NA_P2D_PROVISIONAL")),
         models_dir=ROOT / os.getenv("NA_MODELS_DIR", "models"),
         tts_engine=os.getenv("NA_TTS_ENGINE", "mms_vits"),
         torch_threads=int(os.getenv("NA_TORCH_THREADS", "0")),  # 0 = valor por defecto de torch

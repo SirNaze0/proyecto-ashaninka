@@ -12,6 +12,13 @@ from app.corpus.loader import corpus_available
 from app.pipeline.resources import Resource
 
 
+@pytest.fixture(autouse=True)
+def _sin_p2d_provisional_del_env(monkeypatch):
+    """El .env local puede activar la opción B (NA_P2D_PROVISIONAL): ninguna prueba la hereda; las que
+    la necesitan la activan ellas mismas (test_p2d_provisional.py)."""
+    monkeypatch.delenv("NA_P2D_PROVISIONAL", raising=False)
+
+
 def res(name: str, entries: list[dict] | None = None, config: dict | None = None) -> Resource:
     return Resource.model_validate(
         {

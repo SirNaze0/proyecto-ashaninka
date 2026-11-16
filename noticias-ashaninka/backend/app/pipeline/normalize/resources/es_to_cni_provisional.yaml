@@ -1,0 +1,136 @@
+# P2d PROVISIONAL — aproximación ortográfica castellano -> letras de la ortografía canónica cni.
+#
+# Decisión del responsable del proyecto (2026-11-15, «opción B»): que la voz asháninka (MMS) LEA los
+# fragmentos en castellano de las noticias automáticas (TV Perú: nombres propios, números verbalizados,
+# siglas expandidas, palabras sueltas) en lugar de dejar la oración entera muda («solo texto»).
+#
+# NO es la tabla P2d del proyecto: `es_to_cni_phonology.yaml` sigue VACÍA a la espera de una persona
+# lingüista o docente EIB, y esta tabla no la sustituye ni la valida. Cada regla es SUPUESTO-LING:
+# solo reemplaza las letras del castellano que no están en el inventario canónico (d f g l q u w x,
+# la c suelta, la z, la h muda, la ll y las vocales con tilde) por la letra canónica más cercana por
+# su forma o su punto de articulación. No afirma cómo pronuncia un hablante asháninka una palabra
+# castellana.
+#
+# Alcance (lo aplica `app.services.process_news`):
+#   - solo con NA_P2D_PROVISIONAL=true;
+#   - solo a noticias con procedencia `traduccion_automatica` y NO revisadas por un hablante
+#     (TV Perú), que nunca son aptas para el experimento real (P4). Las noticias del corpus, las
+#     revisadas y el material del experimento se procesan siempre con la tabla P2d oficial.
+#
+# Se aplica a la palabra en minúsculas, de izquierda a derecha; en cada posición gana la PRIMERA regla
+# que coincide (el orden importa: las específicas van primero).
+resource: es_to_cni_provisional
+description: "Aproximación ortográfica provisional castellano -> cni para noticias automáticas (opción B)"
+config:
+  # Decisión explícita del responsable del proyecto: se aplican aunque estén sin validar
+  apply_statuses: [SUPUESTO-LING]
+  alcance: "solo noticias traduccion_automatica no revisadas, con NA_P2D_PROVISIONAL=true"
+entries:
+  - id: P2D-PROV-001
+    description: "á -> a (las tildes no están en el vocabulario de MMS; la ú se trata en 015)"
+    pattern: "[áàâ]"
+    replacement: "a"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-002
+    description: "é -> e"
+    pattern: "[éèê]"
+    replacement: "e"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-003
+    description: "í -> i"
+    pattern: "[íìî]"
+    replacement: "i"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-004
+    description: "ó -> o"
+    pattern: "[óòô]"
+    replacement: "o"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-005
+    description: "ch se conserva (la c de ch es canónica; debe ir antes de las reglas de c)"
+    pattern: "ch"
+    replacement: "ch"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-006
+    description: "ll -> y"
+    pattern: "ll"
+    replacement: "y"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-007
+    description: "rr -> r"
+    pattern: "rr"
+    replacement: "r"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-008
+    description: "qu / gu ante e, i -> k (la u no suena)"
+    pattern: "[qg][uü](?=[eiéí])"
+    replacement: "k"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-009
+    description: "c ante e, i -> s"
+    pattern: "c(?=[eiéí])"
+    replacement: "s"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-010
+    description: "c, q, g restantes -> k"
+    pattern: "[cqg]"
+    replacement: "k"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-011
+    description: "z -> s"
+    pattern: "z"
+    replacement: "s"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-012
+    description: "x -> ks"
+    pattern: "x"
+    replacement: "ks"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-013
+    description: "h muda del castellano (fuera de ch) -> se omite"
+    pattern: "h"
+    replacement: ""
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-014
+    description: "l -> r (/l/ no está en el inventario; la r es la líquida canónica)"
+    pattern: "l"
+    replacement: "r"
+    source: "Opción B del responsable del proyecto, 2026-11-15; el tesista señaló la falta de /l/; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-015
+    description: "u, ú, ü -> o (no hay u en el inventario canónico)"
+    pattern: "[uúùü]"
+    replacement: "o"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-016
+    description: "d -> t"
+    pattern: "d"
+    replacement: "t"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-017
+    description: "f -> p"
+    pattern: "f"
+    replacement: "p"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING
+  - id: P2D-PROV-018
+    description: "v, w -> b (b es la forma canónica)"
+    pattern: "[vw]"
+    replacement: "b"
+    source: "Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d"
+    status: SUPUESTO-LING

@@ -11,7 +11,7 @@ o condición experimental, pendiente de validación).
 | Estado | Entradas |
 |---|---|
 | SUPUESTO | 8 |
-| SUPUESTO-LING | 24 |
+| SUPUESTO-LING | 42 |
 | candidato-corpus | 20 |
 | validado | 7 |
 
@@ -22,6 +22,7 @@ o condición experimental, pendiente de validación).
 | acronyms | `acronyms.yaml` | `3467a8984828` | vacío |
 | loanwords | `loanwords.yaml` | `056ea637e0c3` | vacío |
 | es_to_cni_phonology | `es_to_cni_phonology.yaml` | `e153748cb35b` | vacío |
+| es_to_cni_provisional | `es_to_cni_provisional.yaml` | `a75d0d4d1dda` | SUPUESTO-LING=18 |
 | neologisms | `neologisms.yaml` | `520ab95a6996` | vacío |
 | proper_nouns | `proper_nouns.yaml` | `2fe2580bafba` | vacío |
 | relative_dates | `relative_dates.yaml` | `56376d6f1315` | vacío |
@@ -65,6 +66,31 @@ _Sin entradas._ Ver los comentarios `SUPUESTO-LING` del archivo.
 Reglas ordenadas de reescritura fonética castellano -> ortografía cni (P2d)
 
 _Sin entradas._ Ver los comentarios `SUPUESTO-LING` del archivo.
+
+## es_to_cni_provisional
+
+Aproximación ortográfica provisional castellano -> cni para noticias automáticas (opción B)
+
+| id | Descripción | Patrón / forma | Reemplazo | Ejemplo | Fuente | Estado |
+|---|---|---|---|---|---|---|
+| P2D-PROV-001 | á -> a (las tildes no están en el vocabulario de MMS; la ú se trata en 015) | `[áàâ]` | `a` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-002 | é -> e | `[éèê]` | `e` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-003 | í -> i | `[íìî]` | `i` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-004 | ó -> o | `[óòô]` | `o` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-005 | ch se conserva (la c de ch es canónica; debe ir antes de las reglas de c) | `ch` | `ch` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-006 | ll -> y | `ll` | `y` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-007 | rr -> r | `rr` | `r` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-008 | qu / gu ante e, i -> k (la u no suena) | `[qg][uü](?=[eiéí])` | `k` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-009 | c ante e, i -> s | `c(?=[eiéí])` | `s` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-010 | c, q, g restantes -> k | `[cqg]` | `k` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-011 | z -> s | `z` | `s` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-012 | x -> ks | `x` | `ks` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-013 | h muda del castellano (fuera de ch) -> se omite | `h` | `` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-014 | l -> r (/l/ no está en el inventario; la r es la líquida canónica) | `l` | `r` |  | Opción B del responsable del proyecto, 2026-11-15; el tesista señaló la falta de /l/; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-015 | u, ú, ü -> o (no hay u en el inventario canónico) | `[uúùü]` | `o` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-016 | d -> t | `d` | `t` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-017 | f -> p | `f` | `p` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
+| P2D-PROV-018 | v, w -> b (b es la forma canónica) | `[vw]` | `b` |  | Opción B del responsable del proyecto, 2026-11-15; pendiente de P2d | SUPUESTO-LING |
 
 ## neologisms
 
