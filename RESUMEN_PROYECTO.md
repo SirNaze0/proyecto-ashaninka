@@ -1,6 +1,7 @@
 # Resumen del proyecto · Noticias en asháninka
 
-> Escrito el 2026-11-15 para dárselo a un chat nuevo de Claude y que no rompa el proyecto.
+> Escrito el 2026-11-15 (actualizado ese mismo día tras cada cambio) para dárselo a un chat nuevo de Claude y
+> que no rompa el proyecto.
 > **Fuente de verdad:** `CLAUDE.md` (raíz) y la documentación de `noticias-ashaninka/docs/`. Si este resumen
 > y esos archivos dicen cosas distintas, mandan ellos.
 
@@ -95,9 +96,9 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```bash
 uv run ruff check backend eval scripts
 uv run ruff format --check backend eval scripts
-uv run pytest                      # ~3 min; estado 2026-11-15: 380 pasan, 2 se saltan (sin caddy ni eSpeak-NG)
+uv run pytest                      # ~3 min; estado 2026-11-15: 387 pasan, 2 se saltan (sin caddy ni eSpeak-NG)
 uv run pytest -m smoke             # subconjunto rápido (también es el hook de pre-commit)
-(cd frontend && npm test && npm run typecheck && npm run build && npm run e2e)
+(cd frontend && npm test && npm run typecheck && npm run build && npm run e2e)   # 83 vitest + 35 E2E
 scripts/verify.sh [--sin-e2e]      # todo lo anterior en un solo comando
 (cd traductor && BITAM_FAKE=1 uv run pytest)   # pruebas del traductor sin GPU ni pesos
 ```
@@ -149,8 +150,11 @@ scripts/verify.sh [--sin-e2e]      # todo lo anterior en un solo comando
 16. SQLite en modo WAL con un commit por segmento (evita bloqueos con varios streams a la vez).
 17. **Toda variable `NA_*` que lea el código tiene que estar en `.env.example`** (lo comprueba una prueba).
 18. Las pruebas **nunca contactan a TV Perú**: usan las páginas de muestra de `backend/tests/fixtures/`
-    (`tvperu_rss_muestra.xml`, `tvperu_portada_muestra.html`, `tvperu_noticia_muestra.html`). `temp_db` fuerza
-    `NA_FEED_ENABLED=false`.
+    (`tvperu_rss_muestra.xml`, `tvperu_portada_muestra.html`, `tvperu_noticia_muestra.html`). **Las pruebas
+    cargan el `.env` local**, así que `conftest.py` neutraliza lo que este activa: `temp_db` fuerza
+    `NA_FEED_ENABLED=false`, vacía `NA_FEED_SECCION_URL` y quita `NA_FEED_PORTADA`, y un fixture autouse quita
+    `NA_P2D_PROVISIONAL`. Si se añade otra variable al `.env` que cambie el comportamiento, neutralizarla ahí
+    también (el 2026-11-15, sin eso, 8 pruebas fueron al sitio real de TV Perú).
 19. **Docker nunca se construyó ni se ejecutó aquí** (el daemon estaba apagado). Los artefactos se validan con
     pruebas y con `docker compose config`. No afirmar que hay un build.
 20. **La PWA no tiene Traductor ni Sala de redacción (2026-11-15), pero el backend de traducción se
@@ -200,7 +204,8 @@ Sin traductor: las noticias quedan «pendiente» y no se publica nada en castell
 
 Variables clave en `.env`: `NA_TTS_ENGINE=mms_vits`, `NA_TRANSLATOR_URL=http://127.0.0.1:8100`,
 `NA_FEED_ENABLED=true` (activada localmente el 2026-11-15), `NA_FEED_INTERVALO_MIN`, `NA_FEED_PORTADA`,
-`NA_FEED_PAUSA_S`, `NA_FEED_SECCION_URL` (local: sección Nacionales), `NA_EXPERIMENT_PILOTO`, `NA_ALLOW_CANDIDATES`, `NA_ENV` (`production` oculta `/docs`).
+`NA_FEED_PAUSA_S`, `NA_FEED_SECCION_URL` (local: sección Nacionales), `NA_P2D_PROVISIONAL=true` (local,
+opción B), `NA_EXPERIMENT_PILOTO`, `NA_ALLOW_CANDIDATES`, `NA_ENV` (`production` oculta `/docs`).
 
 ---
 
@@ -208,20 +213,28 @@ Variables clave en `.env`: `NA_TTS_ENGINE=mms_vits`, `NA_TRANSLATOR_URL=http://1
 
 - **Fases 1 a 6 implementadas**, más MejoraEIntegracion (BiTAM), QuitarAdmin y NoticiasTVPeru (fases 1 a 5).
   Lo que todavía necesita personas o infraestructura está en cada `resumen_faseN.md`.
-- **Cambio de hoy SIN COMMIT** (rama `mejora`): **respaldo por la portada de TV Perú**. Ese día el RSS respondía
-  200 pero sin ningún `<item>`, y «Refrescar ahora» no traía nada.
-  - Archivos: `backend/app/feed/tvperu.py` (`descargar`, `portada_de`, `enlaces_de_portada`, `parsear_noticia`),
-    `backend/app/feed/servicio.py` (`_leer_portada`, `_conocidos`, `res["fuente"]`), `backend/app/config.py`
-    (`feed_portada`, `feed_pausa_s`), `.env.example`, `docs/tvperu.md`, `docs/limitations.md` (limitación 82),
-    pruebas en `test_feed_tvperu.py` y `test_feed_servicio.py`, y dos páginas de muestra nuevas en
-    `backend/tests/fixtures/`.
-  - Verificado: ruff limpio, 380 pruebas pasan. Un ciclo real publicó 3 noticias de TV Perú con voz
-    (17 fragmentos con audio, 6 solo texto, 0 errores, ~3 min).
-- La base local tiene 3 noticias de TV Perú (ids 1–3). No hay noticias del corpus importadas.
+- **Cambios del 2026-11-15, todos con commit en la rama `mejora`** (sin push), del más antiguo al más nuevo:
+
+  | Commit | Qué cambió |
+  |---|---|
+  | `011c40a` | TV Perú: si el RSS llega vacío, se lee la portada (`NA_FEED_PORTADA`, `NA_FEED_PAUSA_S`; limitación 82). Añade este resumen |
+  | `b0b932c` | PWA sin Traductor (`#/`) ni Sala de redacción (`#/redaccion`); `#/` es la lista. El backend de traducción no cambia |
+  | `7e738a1` | TV Perú: leer solo una sección (`NA_FEED_SECCION_URL`, local: Nacionales) en lugar del RSS |
+  | `be8e7e3` | Opción B: la voz lee el castellano de las noticias automáticas (`NA_P2D_PROVISIONAL`, `es_to_cni_provisional.yaml`; limitación 83) |
+
+- Después, un commit `docs:` corrigió la limitación 83 (decía «palabras inventadas por BiTAM»; en realidad son
+  nombres propios y siglas que BiTAM adapta con terminaciones: «Barrial» → «barrialoki») y puso al día este
+  resumen. La rama `mejora` está publicada en `origin`.
+- **Base local:** 3 noticias de TV Perú, todas de la sección **Nacionales** (ids 16–18), con voz en todas sus
+  oraciones gracias a la opción B. Se borraron a propósito las 15 anteriores de otras secciones (ids 1–15); sus
+  registros en `FeedItem` se conservan para que el feed no las vuelva a importar. No hay noticias del corpus.
+- **Servicios que se suelen dejar corriendo:** backend en el puerto 8000 y traductor en el 8100. En Windows, al
+  detener la tarea quedan procesos hijos vivos (`uv` → `uvicorn` → `python`): hay que cerrarlos y comprobar que
+  el puerto quedó libre antes de volver a arrancar.
 - **Pendiente de personas:** revisión de un hablante (P1, P2a, P2d, P4, P7…), las 4 noticias revisadas para el
-  experimento real, el comité de ética, la licencia de reutilización de TV Perú (limitación 80) y la traducción de
-  la interfaz (`cni.json`).
-- Limitaciones documentadas en `noticias-ashaninka/docs/limitations.md` (puntos 1–82).
+  experimento real, el comité de ética, la licencia de reutilización de TV Perú (limitación 80), la traducción de
+  la interfaz (`cni.json`) y escuchar cómo suena la opción B («León» → «reon»).
+- Limitaciones documentadas en `noticias-ashaninka/docs/limitations.md` (puntos 1–83).
 
 ---
 
@@ -238,6 +251,7 @@ Variables clave en `.env`: `NA_TTS_ENGINE=mms_vits`, `NA_TRANSLATOR_URL=http://1
 | Despliegue y seguridad | `docs/deployment.md`, `resumen_fase6.md` |
 | Traductor | `docs/translation.md`, `traductor/README.md`, `MejoraEIntegracion/` |
 | TV Perú | `docs/tvperu.md`, `NoticiasTVPeru/README.md` |
+| Pronunciación del castellano (opción B) | `normalize/resources/es_to_cni_provisional.yaml`, limitación 83, `tests/integration/test_p2d_provisional.py` |
 | Métricas antes de medir | `docs/metrics.md` |
 
 ---
