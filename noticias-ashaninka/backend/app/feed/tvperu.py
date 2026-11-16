@@ -264,18 +264,32 @@ def _es_noticia(url: str, host: str) -> bool:
     )
 
 
-def enlaces_de_portada(html: str, base: str) -> list[str]:
-    """URLs de noticias (``/noticias/{categoria}/{slug}``) de la portada, sin repetir, en su orden.
+def categoria_de_seccion(url: str) -> str | None:
+    """``https://www.tvperu.gob.pe/noticias/seccion/nacionales`` → ``nacionales``; otra URL → ``None``."""
+    partes = [x for x in urlparse(url).path.split("/") if x]
+    if len(partes) == 3 and partes[:2] == ["noticias", "seccion"]:
+        return partes[2]
+    return None
 
-    Descarta las páginas de sección (``/noticias/ultimas-noticias``, ``/noticias/seccion/…``) y los
-    enlaces a otros sitios. TV Perú repite enlaces con un espacio al final: se recortan.
+
+def enlaces_de_portada(html: str, base: str, categoria: str | None = None) -> list[str]:
+    """URLs de noticias (``/noticias/{categoria}/{slug}``) de una página, sin repetir, en su orden.
+
+    Sirve para la portada y para una página de sección (``/noticias/seccion/nacionales``, observada
+    el 2026-11-15: 24 enlaces, de la más reciente a la más antigua). Descarta las páginas de sección
+    (``/noticias/ultimas-noticias``, ``/noticias/seccion/…``) y los enlaces a otros sitios; con
+    ``categoria``, también las noticias de otras categorías (recuadros de «lo más visto», etc.).
+    TV Perú repite enlaces con un espacio al final: se recortan.
     """
     host = urlparse(base).netloc
     vistos: list[str] = []
     for href in _HREF_NOTICIA.findall(html or ""):
         url = urljoin(base, html_mod.unescape(href).strip()).split("#")[0].split("?")[0]
-        if _es_noticia(url, host) and url not in vistos:
-            vistos.append(url)
+        if not _es_noticia(url, host) or url in vistos:
+            continue
+        if categoria is not None and _categoria(url) != categoria:
+            continue
+        vistos.append(url)
     return vistos
 
 

@@ -3,7 +3,8 @@
 El tablón (`#/noticias`) se puede llenar solo con las últimas noticias de **TV Perú**. Cada X minutos, o al
 pulsar «Refrescar ahora», el servidor:
 
-1. descarga el RSS de TV Perú (si viene vacío, lee las noticias de la portada);
+1. descarga el RSS de TV Perú (si viene vacío, lee las noticias de la portada) o, si se configuró una
+   sección (`NA_FEED_SECCION_URL`, p. ej. **Nacionales**), solo las noticias de esa sección;
 2. traduce un resumen al asháninka con **BiTAM**;
 3. lo pasa por el pipeline y sintetiza la voz;
 4. lo publica marcado como **«Traducción automática sin revisar»**, con un enlace a la noticia original.
@@ -51,7 +52,8 @@ Quién lo dispara:
 | `NA_FEED_TRANSLATOR_LOTE` | `4` | Textos por petición a BiTAM dentro del ciclo (0 = la noticia entera en una petición, como hasta la Fase 4). Ver «Traducción en trozos» |
 | `NA_FEED_TRANSLATOR_TIMEOUT` | `900` | Espera del traductor dentro del ciclo (s). Es mayor que `NA_TRANSLATOR_TIMEOUT` (120 s, Redacción) porque el lote de una noticia superó los 120 s en la GTX 1060 (primer intento de medición) |
 | `NA_FEED_PORTADA` | `true` | Si el RSS llega vacío, leer las noticias de la portada (ver «Respaldo por la portada»). `false` = solo RSS |
-| `NA_FEED_PAUSA_S` | `10` | Pausa entre las peticiones del respaldo por la portada |
+| `NA_FEED_PAUSA_S` | `10` | Pausa entre las peticiones del respaldo por la portada o de la sección |
+| `NA_FEED_SECCION_URL` | vacío | Leer **solo** esta sección en lugar del RSS (ver «Leer una sección»). Vacío = RSS + portada |
 | `NA_TRANSLATOR_URL` | vacío | **Obligatoria para publicar**: sin BiTAM, las noticias quedan en cola (`pendiente`) |
 
 El intervalo (apagado, 15 min, 30 min, 1 h, 3 h o 6 h) y las noticias por ciclo (de 1 a 5; 3 por defecto) se
@@ -61,7 +63,7 @@ cambian desde la PWA, o con `PUT /api/feed/config`, y se guardan en la base de d
 
 | Ruta | Respuesta |
 |---|---|
-| `GET /api/feed/status` | `habilitado`, `intervalo_min`, `ejecutando`, `ultima_ejecucion`, `proxima_ejecucion`, `ultimo_resultado` (nuevas, publicadas, errores, pendientes, `motivo`, `fuente` = `rss` o `portada`, duración) y conteo de ítems por estado |
+| `GET /api/feed/status` | `habilitado`, `intervalo_min`, `ejecutando`, `ultima_ejecucion`, `proxima_ejecucion`, `ultimo_resultado` (nuevas, publicadas, errores, pendientes, `motivo`, `fuente` = `rss`, `portada` o `seccion`, duración); `fuente_url` es la sección si está configurada y conteo de ítems por estado |
 | `PUT /api/feed/config` `{intervalo_min?, max_por_ciclo?}` | El estado actualizado; 422 si el valor no está permitido |
 | `POST /api/feed/run` | 202 si arranca el ciclo; 409 si ya hay uno en curso; 503 si la función está apagada |
 | `GET /api/catalog?orden=recientes` | El catálogo de siempre, ordenado de lo más reciente a lo más antiguo, con `traduccion_automatica`, `fuente_url` y `fuente_nombre` |
@@ -92,6 +94,15 @@ El castellano guardado (`titulo_es`, `cuerpo_es` y el texto de `FeedItem`) **nun
   por ciclo, y el intervalo mínimo es de 15 minutos. Con el respaldo por la portada hace 1 + «noticias por
   ciclo» peticiones (4 por defecto), separadas por `NA_FEED_PAUSA_S` (10 s). El `robots.txt` del 2026-11-15 ya
   no trae `Crawl-delay`, pero se mantiene la pausa; permite `/` y `/noticias/`.
+
+## Leer una sección (2026-11-15)
+
+Con `NA_FEED_SECCION_URL=https://www.tvperu.gob.pe/noticias/seccion/nacionales` el ciclo **no lee el RSS**
+(que mezcla todas las categorías): lee esa página y la de cada noticia nueva, igual que el respaldo por la
+portada, y **descarta los enlaces de otras categorías** (solo `/noticias/nacionales/…`). El 2026-11-15 la
+página tenía 24 noticias nacionales, de la más reciente a la más antigua. Se eligió Nacionales por ser lo más
+relevante para la comunidad del país (decisión del responsable del proyecto). Las noticias ya publicadas de
+otras categorías no se borran.
 
 ## Respaldo por la portada (2026-11-15)
 

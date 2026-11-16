@@ -4,7 +4,9 @@ Un ciclo:
 
 1. Descarga el RSS y registra como ``pendiente`` cada ``guid`` nuevo (con el texto ya recortado). Si
    el RSS llega vacío y ``NA_FEED_PORTADA=true``, lee la portada y la página de hasta ``max_por_ciclo``
-   noticias que aún no estén en la base (``_leer_portada``); ``res["fuente"]`` dice cuál se usó.
+   noticias que aún no estén en la base (``_leer_pagina``). Con ``NA_FEED_SECCION_URL`` se lee solo esa
+   sección (p. ej. ``/noticias/seccion/nacionales``) y no el RSS. ``res["fuente"]`` dice cuál se usó:
+   ``rss``, ``portada`` o ``seccion``.
 2. Elige hasta ``max_por_ciclo`` pendientes, las más recientes, y las procesa de la más antigua a la más
    nueva: así los ``id`` crecen con la fecha y el tablón «recientes» queda en orden.
 3. Por cada una: traduce con BiTAM (``traducir_noticia``), crea la noticia con procedencia
@@ -123,7 +125,7 @@ def estado(settings: Settings | None = None) -> dict[str, Any]:
         return {
             "habilitado": s.feed_enabled,
             "fuente": "TV Perú",
-            "fuente_url": s.feed_url,
+            "fuente_url": s.feed_seccion_url or s.feed_url,
             "intervalo_min": cfg.intervalo_min,
             "intervalos_permitidos": list(INTERVALOS_PERMITIDOS),
             "max_por_ciclo": cfg.max_por_ciclo,
@@ -143,14 +145,18 @@ def _conocidos(session: Session) -> set[str]:
     return {x for fila in session.exec(select(FeedItem.guid, FeedItem.url)).all() for x in fila}
 
 
-def _leer_portada(s: Settings, conocidos: set[str], maximo: int) -> list[tvperu.ItemFuente]:
-    """Respaldo cuando el RSS llega vacío: portada + página de cada noticia nueva, con pausa entre
-    peticiones. Una página que da error HTTP se salta; si la fuente deja de responder, se corta."""
-    base = tvperu.portada_de(s.feed_url)
-    portada = tvperu.descargar(base, s.feed_timeout, s.feed_user_agent)
+def _leer_pagina(
+    s: Settings, pagina: str, conocidos: set[str], maximo: int
+) -> list[tvperu.ItemFuente]:
+    """Una página con enlaces (portada o sección) + la página de cada noticia nueva, con pausa entre
+    peticiones. En una sección solo cuentan las noticias de su categoría. Una página que da error HTTP
+    se salta; si la fuente deja de responder, se corta."""
+    html = tvperu.descargar(pagina, s.feed_timeout, s.feed_user_agent)
     enlaces = [
         u
-        for u in tvperu.enlaces_de_portada(portada.decode("utf-8", "replace"), base)
+        for u in tvperu.enlaces_de_portada(
+            html.decode("utf-8", "replace"), pagina, tvperu.categoria_de_seccion(pagina)
+        )
         if u not in conocidos
     ]
     items: list[tvperu.ItemFuente] = []
@@ -252,12 +258,18 @@ def _ciclo(s: Settings) -> dict[str, Any]:
     with Session(get_engine()) as session:
         cfg = obtener_config(session, s)
         try:
-            items = tvperu.parsear_rss(
-                tvperu.descargar_rss(s.feed_url, s.feed_timeout, s.feed_user_agent)
-            )
-            if not items and s.feed_portada:
-                res["fuente"] = "portada"
-                items = _leer_portada(s, _conocidos(session), cfg.max_por_ciclo)
+            if s.feed_seccion_url:
+                res["fuente"] = "seccion"
+                items = _leer_pagina(s, s.feed_seccion_url, _conocidos(session), cfg.max_por_ciclo)
+            else:
+                items = tvperu.parsear_rss(
+                    tvperu.descargar_rss(s.feed_url, s.feed_timeout, s.feed_user_agent)
+                )
+                if not items and s.feed_portada:
+                    res["fuente"] = "portada"
+                    items = _leer_pagina(
+                        s, tvperu.portada_de(s.feed_url), _conocidos(session), cfg.max_por_ciclo
+                    )
             res["nuevas"] = _registrar_nuevos(session, items)
         except (tvperu.FuenteNoDisponible, tvperu.FuenteError) as e:
             res["motivo"] = f"TV Perú: {e}"

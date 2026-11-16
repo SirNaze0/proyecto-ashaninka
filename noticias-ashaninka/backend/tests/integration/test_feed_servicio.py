@@ -348,8 +348,8 @@ class _SitioSinRss:
                 sitio.rutas.append(ruta)
                 if ruta == "/rss.xml":
                     cuerpo = RSS_VACIO
-                elif ruta == "/":
-                    cuerpo = PORTADA.read_bytes()
+                elif ruta == "/" or ruta.startswith("/noticias/seccion/"):
+                    cuerpo = PORTADA.read_bytes()  # la portada o una sección: misma estructura
                 elif ruta.startswith("/noticias/") and "no-existe" not in ruta:
                     slug = ruta.rsplit("/", 1)[-1]
                     cuerpo = (
@@ -432,3 +432,19 @@ def test_respaldo_desactivado_solo_rss(sin_rss, monkeypatch):
     res = servicio.ejecutar_ciclo()
     assert res["fuente"] == "rss" and res["nuevas"] == 0
     assert sin_rss.rutas == ["/rss.xml"]
+
+
+def test_seccion_lee_solo_esa_categoria_y_no_el_rss(sin_rss, monkeypatch):
+    from app.feed import servicio
+
+    seccion = sin_rss.url.replace("/rss.xml", "/noticias/seccion/nacionales")
+    monkeypatch.setenv("NA_FEED_SECCION_URL", seccion)
+    res = servicio.ejecutar_ciclo()
+    assert res["fuente"] == "seccion" and res["motivo"] is None and res["errores"] == 0
+    # ni el RSS ni noticias de otras categorías (regionales, deportes)
+    assert sin_rss.rutas == [
+        "/noticias/seccion/nacionales",
+        "/noticias/nacionales/noticia-ficticia-portada-uno",
+    ]
+    assert res["nuevas"] == 1 and len(_noticias()) == 1
+    assert servicio.estado()["fuente_url"] == seccion

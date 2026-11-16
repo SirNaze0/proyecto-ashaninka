@@ -183,3 +183,22 @@ def test_parsear_noticia_sin_titulo_o_sin_fecha():
     it = tvperu.parsear_noticia(sin_fecha, "https://www.tvperu.gob.pe/noticias/a/b")
     assert it is not None and it.publicado_en is None and it.parrafos == ["Hola."]
     assert it.url == "https://www.tvperu.gob.pe/noticias/a/b"
+
+
+def test_categoria_de_seccion():
+    assert (
+        tvperu.categoria_de_seccion("https://www.tvperu.gob.pe/noticias/seccion/nacionales")
+        == "nacionales"
+    )
+    assert (
+        tvperu.categoria_de_seccion("https://www.tvperu.gob.pe/noticias/seccion/nacionales/")
+        == "nacionales"
+    )
+    assert tvperu.categoria_de_seccion("https://www.tvperu.gob.pe/") is None
+    assert tvperu.categoria_de_seccion("https://www.tvperu.gob.pe/noticias/nacionales/x") is None
+
+
+def test_enlaces_de_una_seccion_solo_de_su_categoria():
+    pagina = "https://www.tvperu.gob.pe/noticias/seccion/nacionales"
+    enlaces = tvperu.enlaces_de_portada(PORTADA.read_text(encoding="utf-8"), pagina, "nacionales")
+    assert enlaces == ["https://www.tvperu.gob.pe/noticias/nacionales/noticia-ficticia-portada-uno"]

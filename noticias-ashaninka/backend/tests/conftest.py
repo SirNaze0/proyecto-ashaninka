@@ -93,8 +93,11 @@ def temp_db(tmp_path, monkeypatch):
     """Base de datos SQLite temporal y aislada para cada prueba."""
     from app.db import session as db_session
 
-    # El lector de TV Perú nunca se activa por el .env local en las pruebas (sin red real)
+    # El lector de TV Perú nunca se activa por el .env local en las pruebas (sin red real), ni lee la
+    # sección o el respaldo que tenga configurados: cada prueba apunta a su servidor local
     monkeypatch.setenv("NA_FEED_ENABLED", "false")
+    monkeypatch.setenv("NA_FEED_SECCION_URL", "")
+    monkeypatch.delenv("NA_FEED_PORTADA", raising=False)
     url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     monkeypatch.setenv("NA_DATABASE_URL", url)
     db_session.get_engine.cache_clear()

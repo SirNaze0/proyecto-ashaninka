@@ -186,8 +186,9 @@ texto cni → segmentar → clasificar → unificar / verbalizar (números, fech
 Ingesta de TV Perú (`backend/app/feed/`, documentación en `docs/tvperu.md`):
 
 ```
-RSS https://www.tvperu.gob.pe/rss.xml
-  └─ si viene VACÍO y NA_FEED_PORTADA=true → portada → página de cada noticia nueva (pausa NA_FEED_PAUSA_S)
+NA_FEED_SECCION_URL (local: https://www.tvperu.gob.pe/noticias/seccion/nacionales) → solo esa sección
+  └─ si está vacía: RSS https://www.tvperu.gob.pe/rss.xml
+       └─ si viene VACÍO y NA_FEED_PORTADA=true → portada → página de cada noticia nueva (pausa NA_FEED_PAUSA_S)
 → recorte (≤ 12 oraciones, ≤ 2.500 caracteres) → FeedItem (pendiente; sin duplicar por guid ni URL)
 → BiTAM en trozos de 4 → noticia «traducción automática sin revisar» → pipeline → audio por lotes → tablón
 Sin traductor: las noticias quedan «pendiente» y no se publica nada en castellano.
@@ -195,7 +196,7 @@ Sin traductor: las noticias quedan «pendiente» y no se publica nada en castell
 
 Variables clave en `.env`: `NA_TTS_ENGINE=mms_vits`, `NA_TRANSLATOR_URL=http://127.0.0.1:8100`,
 `NA_FEED_ENABLED=true` (activada localmente el 2026-11-15), `NA_FEED_INTERVALO_MIN`, `NA_FEED_PORTADA`,
-`NA_FEED_PAUSA_S`, `NA_EXPERIMENT_PILOTO`, `NA_ALLOW_CANDIDATES`, `NA_ENV` (`production` oculta `/docs`).
+`NA_FEED_PAUSA_S`, `NA_FEED_SECCION_URL` (local: sección Nacionales), `NA_EXPERIMENT_PILOTO`, `NA_ALLOW_CANDIDATES`, `NA_ENV` (`production` oculta `/docs`).
 
 ---
 

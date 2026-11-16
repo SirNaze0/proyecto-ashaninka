@@ -77,6 +77,8 @@ class Settings:
     # Respaldo si el RSS llega vacío (2026-11-15): leer la portada y la página de cada noticia nueva
     feed_portada: bool = True
     feed_pausa_s: float = 10.0  # pausa entre peticiones del respaldo (el Crawl-delay de TV Perú)
+    # Sección de TV Perú a leer en lugar del RSS (vacío = RSS + respaldo por la portada)
+    feed_seccion_url: str = ""
 
 
 def get_settings() -> Settings:
@@ -116,4 +118,5 @@ def get_settings() -> Settings:
         feed_translator_lote=int(os.getenv("NA_FEED_TRANSLATOR_LOTE") or "4"),
         feed_portada=_bool(os.getenv("NA_FEED_PORTADA"), default=True),
         feed_pausa_s=float(os.getenv("NA_FEED_PAUSA_S") or "10"),
+        feed_seccion_url=(os.getenv("NA_FEED_SECCION_URL") or "").strip(),
     )

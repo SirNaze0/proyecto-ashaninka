@@ -1,5 +1,12 @@
 # Changelog
 
+## TV Perú: leer solo la sección Nacionales (2026-11-15)
+
+### Añadido
+- `NA_FEED_SECCION_URL`: si tiene valor, el ciclo lee solo esa sección de TV Perú (p. ej.
+  `/noticias/seccion/nacionales`) en lugar del RSS y descarta los enlaces de otras categorías.
+  `GET /api/feed/status` informa `fuente: seccion` y la URL de la sección.
+
 ## PWA sin Traductor ni Sala de redacción (2026-11-15)
 
 ### Quitado
