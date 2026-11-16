@@ -1,5 +1,28 @@
 # Changelog
 
+## PWA sin Traductor ni Sala de redacción (2026-11-15)
+
+### Quitado
+- **Pantalla de traducción** (`#/`, `TranslatePanel.tsx`, `translator.ts`) y **Sala de redacción**
+  (`#/redaccion`, `Newsroom.tsx`, `newsroom.ts`), con sus pruebas (`tests/translator`, `newsroom`,
+  `newsroom-translate`; `e2e/translate`, `newsroom-translate` y tres pruebas de `noticiero.spec.ts`),
+  sus estilos y 78 claves de `es.json`/`cni.json`. Por decisión del responsable del proyecto.
+
+### Cambiado
+- `#/` muestra la lista de noticias. `#/redaccion` y las rutas desconocidas llevan a la lista.
+- La navegación queda en Noticias · Estudio TV · Ajustes.
+- Las E2E de CSP y accesibilidad comprueban el avatar en una noticia C4 (antes, en la pantalla de traducción).
+
+### Sin cambios
+- Backend: `app/translation/`, `POST /api/news/translate`, `GET /api/news/translate/status`, el ciclo de
+  TV Perú y `traductor/`. Las noticias se cargan a mano por la CLI o la API.
+
+## Respaldo por la portada de TV Perú (2026-11-15)
+
+### Añadido
+- Si el RSS de TV Perú llega vacío, el ciclo lee la portada y la página de cada noticia nueva
+  (`NA_FEED_PORTADA`, `NA_FEED_PAUSA_S`). Ver `docs/tvperu.md` y la limitación 82.
+
 ## Avatar provisional automático (2026-11-03)
 
 ### Añadido

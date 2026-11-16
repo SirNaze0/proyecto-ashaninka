@@ -11,10 +11,11 @@ const item = (idx: number, paragraph: number, url: string | null): PlayerItem =>
 
 describe("router", () => {
   it("interpreta las rutas y la condición", () => {
-    // la entrada principal es la pantalla de traducción; la lista vive en #/noticias
-    expect(parseHash("")).toEqual({ name: "translate" });
-    expect(parseHash("#/")).toEqual({ name: "translate" });
-    expect(parseHash("#/desconocida")).toEqual({ name: "translate" });
+    // la entrada principal es la lista (sin traductor ni redacción desde 2026-11-15)
+    expect(parseHash("")).toEqual({ name: "list" });
+    expect(parseHash("#/")).toEqual({ name: "list" });
+    expect(parseHash("#/desconocida")).toEqual({ name: "list" });
+    expect(parseHash("#/redaccion")).toEqual({ name: "list" }); // enlaces antiguos: sin página rota
     expect(parseHash("#/noticias")).toEqual({ name: "list" });
     expect(parseHash(NEWS_HREF)).toEqual({ name: "list" });
     expect(parseHash("#/ajustes")).toEqual({ name: "settings" });

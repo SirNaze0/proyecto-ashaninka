@@ -80,8 +80,10 @@ cd noticias-ashaninka
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-- PWA: `http://127.0.0.1:8000/`. Rutas por hash: `#/` (traductor), `#/noticias` (tablón + barra de TV Perú),
-  `#/noticia/{id}?c=C1..C4`, `#/redaccion` (sala de redacción), `#/ajustes`, `#/experimento/...`
+- PWA: `http://127.0.0.1:8000/`. Rutas por hash: `#/` y `#/noticias` (tablón + barra de TV Perú),
+  `#/noticia/{id}?c=C1..C4`, `#/ajustes`, `#/experimento/...`. **Desde 2026-11-15 no hay pantalla de
+  traducción ni Sala de redacción** (`#/redaccion` lleva a la lista). Las noticias a mano se cargan por la CLI
+  (`app.cli import` / `process`, `app.batch build`) o la API.
 - Estado del traductor: `GET /api/news/translate/status`. Estado del feed: `GET /api/feed/status`.
 - **Ojo:** la PWA tiene un Service Worker. Aunque el servidor esté apagado, el navegador sigue mostrando la
   interfaz desde su caché. Para quitarla: DevTools → Application → Storage → *Clear site data*.
@@ -113,7 +115,7 @@ scripts/verify.sh [--sin-e2e]      # todo lo anterior en un solo comando
    hablante.
 3. El texto de consentimiento y los ítems de comprensión son **marcadores de posición**, pendientes del comité de
    ética y de un hablante. No se rellenan.
-4. Todo el texto `cni` de TV Perú y de la Redacción sale de BiTAM: es **borrador**, `traduccion_automatica`,
+4. Todo el texto `cni` de TV Perú (y de `POST /api/news/translate`) sale de BiTAM: es **borrador**, `traduccion_automatica`,
    `revisado_por_hablante=false`, y **nunca** apto para el experimento real.
 5. **Evaluación:** se definen las métricas en `docs/metrics.md` **antes** de medir. La inteligibilidad se evalúa
    solo con el split **test** y nunca se ajusta nada con él (train → reglas, dev → ajuste).
@@ -147,6 +149,9 @@ scripts/verify.sh [--sin-e2e]      # todo lo anterior en un solo comando
     `NA_FEED_ENABLED=false`.
 19. **Docker nunca se construyó ni se ejecutó aquí** (el daemon estaba apagado). Los artefactos se validan con
     pruebas y con `docker compose config`. No afirmar que hay un build.
+20. **La PWA no tiene Traductor ni Sala de redacción (2026-11-15), pero el backend de traducción se
+    mantiene** (`app/translation/`, `/api/news/translate*`, ciclo de TV Perú, `traductor/`). No borrarlo ni
+    reintroducir esas pantallas salvo que se pida.
 
 ### Archivos GENERADOS (no se editan a mano: se regeneran)
 

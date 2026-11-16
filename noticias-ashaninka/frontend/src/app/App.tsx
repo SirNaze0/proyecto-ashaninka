@@ -4,7 +4,6 @@ import { ExperimentFlow } from "./components/ExperimentFlow";
 import { NewsList } from "./components/NewsList";
 import { Presentation } from "./components/Presentation";
 import { SettingsView } from "./components/Settings";
-import { TranslatePanel } from "./components/TranslatePanel";
 import { Ctx } from "./ctx";
 import { EventQueue, IdbStore, MemoryStore, getSessionId } from "./events";
 import {
@@ -18,7 +17,6 @@ import {
 } from "./experiment";
 import { translate } from "./i18n";
 import { Masthead } from "./components/Masthead";
-import { Newsroom } from "./components/Newsroom";
 import { type Route, newsHref, parseHash } from "./router";
 import { TEXT_SCALES, loadSettings, saveSettings } from "./settings";
 
@@ -126,10 +124,8 @@ export function App() {
         studioHref={studioId === null ? null : newsHref(studioId, "C4")}
       />
       <main id="main" tabIndex={-1} style={`--scale:${TEXT_SCALES[settings.textSize]}`}>
-        {route.name === "translate" && <TranslatePanel />}
         {route.name === "list" && <NewsList />}
         {route.name === "settings" && <SettingsView />}
-        {route.name === "newsroom" && <Newsroom />}
         {route.name === "experiment" && <ExperimentFlow route={route} />}
         {route.name === "news" && <Presentation key={`${route.id}-${route.condition}`} id={route.id} condition={route.condition} />}
       </main>

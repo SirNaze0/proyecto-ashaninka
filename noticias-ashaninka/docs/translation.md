@@ -7,25 +7,30 @@ la historia completa están en `../../MejoraEIntegracion/`.
 
 ## Flujo
 
-1. Quien redacta (cualquier persona: sin roles desde QuitarAdmin) escribe o pega una noticia en castellano en la **Sala de redacción**.
+> **2026-11-15:** la Sala de redacción y la pantalla de traducción se quitaron de la PWA
+> ([`pwa.md`](pwa.md)). La traducción **sigue entera en el backend**: hoy la usa el ciclo de TV Perú, y
+> el endpoint queda público en la API para quien lo llame directamente (CLI, scripts, `curl`).
+
+1. Un cliente de la API (antes, la Sala de redacción) envía una noticia en castellano a
+   `POST /api/news/translate`.
 2. El servidor la traduce **una sola vez** con BiTAM y devuelve un **borrador**, sin guardar nada.
-3. Quien redacta revisa el borrador (tabla de pares oración a oración), lo corrige si hace
-   falta y lo publica con el flujo de siempre: `POST /api/news` → `process` → `build`.
+3. Quien la revise puede corregir el borrador y publicarlo con el flujo de siempre:
+   `POST /api/news` → `process` → `build`.
 4. El **ciudadano** solo ve, en el tablero, noticias ya traducidas (C1–C4). El público nunca usa
-   la GPU ni la pantalla de traducción en vivo (`TranslatePanel` sigue sin traductor).
+   la GPU.
 
 ```
-PWA (Redacción) ──────── POST /api/news/translate (sin token) ──────▶ backend (uv, transformers 5)
+cliente de la API ────── POST /api/news/translate (sin token) ──────▶ backend (uv, transformers 5)
                        ── GET  /api/news/translate/status ─────────▶   │ segmenta, valida límites
                                                                          ▼ HTTP 127.0.0.1:8100
                                          traductor/servidor.py (entorno propio: torch 2.6 cu124,
                                          transformers 4.57.3, peft 0.17.1, bitam-infer), GPU fp16
                                                                          │ cni en minúsculas (MINEDU 2024)
                                                                          ▼
-backend: restaurar_mayusculas → borrador {titulo_cni, paragraphs, oraciones, procedencia} → PWA
+backend: restaurar_mayusculas → borrador {titulo_cni, paragraphs, oraciones, procedencia} → cliente
 ```
 
-**Uso automático (NoticiasTVPeru).** Además de la Redacción, el lector de TV Perú llama a
+**Uso automático (NoticiasTVPeru).** Es el uso principal desde 2026-11-15: el lector de TV Perú llama a
 `traducir_noticia` desde el servidor para publicar un resumen de las últimas noticias, sin revisión y
 marcado como tal. Ver [`tvperu.md`](tvperu.md).
 
@@ -41,7 +46,7 @@ Instalación, arranque y problemas frecuentes: [`../traductor/README.md`](../tra
 | Variable | Dónde | Defecto | Uso |
 |---|---|---|---|
 | `NA_TRANSLATOR_ENGINE` | backend | `http` | `http` o `fake` (pruebas: no produce asháninka, marca `[fake-bitam]`) |
-| `NA_TRANSLATOR_URL` | backend | vacío | Vacío = desactivado (la Redacción lo declara y el endpoint responde 503). Local: `http://127.0.0.1:8100` |
+| `NA_TRANSLATOR_URL` | backend | vacío | Vacío = desactivado (el endpoint responde 503 y TV Perú deja las noticias en cola). Local: `http://127.0.0.1:8100` |
 | `NA_TRANSLATOR_TIMEOUT` | backend | `120` | Segundos por petición |
 | `BITAM_MODELS_DIR` | servicio | `../../../bitam_modelos_entrega/modelos` | Pesos de la entrega (**fuera del repositorio**) |
 | `BITAM_DEVICE` | servicio | `auto` | `auto`, `cuda` o `cpu` |

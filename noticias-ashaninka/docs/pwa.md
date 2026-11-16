@@ -4,9 +4,7 @@ Cliente en `frontend/` (Preact + TypeScript + Vite). Sirve las 4 condiciones int
 experimento con un único componente (`src/app/components/Presentation.tsx`) y funciona sin conexión.
 
 ```
-#/ traductor (entrada pública, sin traducción en vivo) ──► #/noticias
-#/redaccion (abierta) ──► POST /api/news/translate (BiTAM) ──► borrador ──► /api/news → process → build
-catálogo (/api/catalog) ──► lista (#/noticias) ──► #/noticia/{id}?c=C1..C4
+catálogo (/api/catalog) ──► lista (#/ y #/noticias) ──► #/noticia/{id}?c=C1..C4
 manifiesto 1.1 (/static/news/{id}/manifest.json) ──► SegmentPlayer (2 <audio> alternos)
 seg_NNN.json (spans, visemes) ──► Highlighter (rAF) ──► clase .hl en el fragmento ORIGINAL
                               └─► VisemeTrack ──► AvatarPanel (carga diferida de three + three-vrm)
@@ -14,25 +12,22 @@ eventos ──► IndexedDB ──► POST /api/events (por lotes, idempotente)
 Service Worker: shell precargado · audio y tiempos en caché (206 a Range) · catálogo red primero
 ```
 
-## Pantalla de traducción (entrada principal)
+## Traductor y Sala de redacción: quitados de la PWA (2026-11-15)
 
-`#/` muestra `src/app/components/TranslatePanel.tsx`: texto en castellano, zona de resultado en
-asháninka y la presentadora (el mismo `AvatarPanel` de C4, con `import()` diferido) al costado. La
-lista de noticias pasó a `#/noticias` (el enlace «Volver a la lista» y la navegación apuntan ahí).
+Por decisión del responsable del proyecto, la PWA ya no tiene la pantalla de traducción (antes en `#/`,
+`TranslatePanel.tsx` + `translator.ts`) ni la Sala de redacción (`#/redaccion`, `Newsroom.tsx` +
+`newsroom.ts`), con sus pruebas, estilos (`.tr*`, `.room*`, `.tr-pairs*`…) y textos de interfaz
+(`translate.*`, `newsroom.*`, `nav.translate`, `nav.newsroom`). Siguen en el historial de git.
 
-- **Pantalla pública sin traducción en vivo (a propósito).** El traductor BiTAM ya está integrado,
-  pero **solo en la Sala de redacción** (ver abajo y `docs/translation.md`): el
-  ciudadano consume noticias ya traducidas y revisadas, y el público no usa la GPU. `src/app/translator.ts`
-  define la interfaz `Translator`; la implementación por defecto `TRADUCTOR_PENDIENTE` no hace
-  ninguna petición ni devuelve texto, y la pantalla lo declara. Estados: `inicial`, `cargando`,
-  `resultado`, `error`, `pendiente` (reductor puro `reducir`, probado en `tests/translator.test.ts`).
-- **Sin endpoint inventado.** Integrarlo exige acordar la API y exponerla en el mismo origen (la CSP
-  solo permite `connect-src 'self'`). Los pasos están en el comentario de `translator.ts`.
-- **El avatar queda en reposo:** sin audio no hay visemas. La voz y el avatar sincronizados solo
-  existen para noticias guardadas; la vía prevista para el texto traducido es el contrato de
-  `PLAN_DESARROLLO.md` §2 (`POST /api/news` → `process` → `batch` → C2–C4).
-- La pantalla no emite eventos (llevarían la condición y la noticia de otra pantalla). Con una
-  sesión experimental activa, la guardia de rutas la bloquea como a las demás.
+- **`#/` muestra la lista de noticias** (igual que `#/noticias`). `#/redaccion` y cualquier ruta
+  desconocida también llevan a la lista: los enlaces antiguos no dejan una página rota.
+- **El backend no cambia.** La traducción con BiTAM sigue en el servidor: la usa el ciclo de TV Perú
+  (`backend/app/feed/`, ver [`tvperu.md`](tvperu.md)) y los endpoints `POST /api/news/translate` y
+  `GET /api/news/translate/status` siguen públicos en la API, aunque ninguna pantalla los llama. El
+  tablón (`NewsList.tsx`, `FeedBar.tsx`, `feed.ts`) nunca usó el cliente de traducción del frontend.
+- **Cargar noticias a mano** (por ejemplo, las 4 revisadas por un hablante que necesita el experimento
+  real, P4) ya no se hace desde la PWA: se usa la CLI (`uv run python -m app.cli import` y `process`,
+  y `uv run python -m app.batch build`) o la API (`POST /api/news` → `/process` → `/build`).
 
 ## Diseño de noticiero (portado del mockup de v0.dev)
 
@@ -44,9 +39,9 @@ Aspecto de noticiero televisivo sobre la PWA existente, sin Tailwind, lucide ni 
 - **Cabecera** (`components/Masthead.tsx`): marca, estado de red, noticias guardadas sin conexión,
   tema y navegación. Con una sesión experimental activa solo muestra la marca.
 - **Sin roles** (QuitarAdmin, 2026-11): ya no hay selector Ciudadano/Administrador ni token. La
-  navegación muestra a todos Traductor · Noticias · Estudio TV · **Sala de redacción** (`#/redaccion`) ·
-  Ajustes, y el servidor no exige ninguna cabecera. Cualquiera puede publicar o borrar noticias
-  (`docs/limitations.md`, limitación 77).
+  navegación muestra a todos Noticias · Estudio TV · Ajustes (sin Traductor ni Sala de redacción desde
+  el 2026-11-15), y el servidor no exige ninguna cabecera. Cualquiera puede publicar o borrar noticias
+  por la API (`docs/limitations.md`, limitación 77).
 - **Portada** (`#/noticias`, `NewsList.tsx`): la primera noticia como destacada y el resto en
   rejilla. Solo muestra datos reales del catálogo (título en asháninka, variante, audio listo,
   fragmentos solo texto, guardada); no hay resúmenes, categorías ni fotos inventadas, y el texto en
@@ -62,25 +57,9 @@ Aspecto de noticiero televisivo sobre la PWA existente, sin Tailwind, lucide ni 
   Fuera de C4 y dentro del experimento no hay cambios de comportamiento. El lienzo conserva su
   resolución (320×320) y se escala con CSS; el escenario usa fondo sólido y sin sombra, porque con
   degradado + sombra grande + recorte el canvas WebGL bajaba de 10 FPS.
-- **Sala de redacción** (`components/Newsroom.tsx`, `newsroom.ts`): carga de archivos `.txt`, `.csv` y
-  `.json` (lotes de hasta 50, 2 MB) o pegado rápido de texto por párrafos; editor con la procedencia
-  obligatoria del contrato de ingesta. Publicar encadena `POST /api/news` → `/process` → `/build`
-  (síntesis por lotes) → segmentos, y abre la noticia en el estudio. La plantilla CSV se
-  descarga vacía. El mockup, que fabricaba traducciones y «adaptaciones fonológicas» con un banco
-  fijo, **no se portó** (sería inventar datos lingüísticos).
-- **Traducir desde castellano** (MejoraEIntegracion, primera tarjeta de la Redacción): quien
-  redacta escribe la noticia en castellano y el **servidor** la traduce con BiTAM
-  (`POST /api/news/translate`; estado real con `GET /api/news/translate/status`). El borrador llena
-  el editor (editable) con procedencia `traduccion_automatica` **no revisada**, una tabla de pares
-  es/cni para revisar y el aviso de borrador. Pide confirmación antes de reemplazar texto en
-  asháninka, permite cancelar y avisa si el castellano cambia después de traducir. Cliente:
-  `traducir`, `estadoTraductor` y `aplicarTraduccion` (pura) en `newsroom.ts`; pruebas en
-  `tests/newsroom-translate.test.ts` y `e2e/newsroom-translate.spec.ts` (servicio simulado con
-  `page.route`). Detalle en `docs/translation.md`.
 - **Backend:** `POST /api/news/{id}/build` (público) sintetiza la noticia con `run_batch`.
-- Pruebas: `tests/newsroom.test.ts` (lectura de archivos, validación y publicación sin token) y
-  `e2e/noticiero.spec.ts`, que corre en su propio servidor (proyecto Playwright `noticiero`) porque
-  publicar añade noticias a su base de datos.
+- Pruebas: `e2e/noticiero.spec.ts` (navegación sin traductor ni redacción, estudio C4 y axe en claro y
+  oscuro), que corre en su propio servidor (proyecto Playwright `noticiero`).
 
 ## Condiciones
 

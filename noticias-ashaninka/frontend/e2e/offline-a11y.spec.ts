@@ -79,11 +79,7 @@ async function serious(page: import("@playwright/test").Page) {
 test("accesibilidad (axe-core, WCAG 2.1 A/AA): sin violaciones críticas ni graves", async ({ page }) => {
   // sin transiciones: axe medía la opacidad de .btn a mitad de camino (deshabilitado → habilitado)
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?nosw=1");
-  await expect(page.getByTestId("tr-pending")).toBeVisible();
-  await expect(page.locator(".tr [data-avatar-mode]")).not.toHaveAttribute("data-avatar-mode", "cargando", { timeout: 60_000 });
-  expect(await serious(page), "traductor").toEqual([]);
-  await page.goto("/?nosw=1#/noticias");
+  await page.goto("/?nosw=1"); // #/ es la lista (entrada principal)
   await expect(page.locator(".news-list li")).toHaveCount(3);
   expect(await serious(page), "lista").toEqual([]);
   await page.goto("/?nosw=1#/ajustes");

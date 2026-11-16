@@ -1,10 +1,10 @@
 // Cabecera tipo noticiero: marca, estado de red, noticias guardadas, tema y navegación principal.
-// Sin roles (QuitarAdmin): la Sala de redacción está abierta a todos. Con una sesión experimental
-// activa solo muestra la marca.
+// Sin traductor ni sala de redacción en la PWA (2026-11-15). Con una sesión experimental activa solo
+// muestra la marca.
 import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../ctx";
 import { savedCount } from "../offline";
-import { NEWSROOM_HREF, NEWS_HREF, type Route } from "../router";
+import { NEWS_HREF, type Route } from "../router";
 
 interface MastheadProps {
   route: Route;
@@ -71,9 +71,6 @@ export function Masthead({ route, enSesion, studioHref }: MastheadProps) {
             {t(oscuro ? "masthead.themeToLight" : "masthead.themeToDark")}
           </button>
           <nav aria-label="Principal">
-            <a href="#/" aria-current={route.name === "translate" ? "page" : undefined}>
-              {t("nav.translate")}
-            </a>
             <a href={NEWS_HREF} aria-current={route.name === "list" ? "page" : undefined}>
               {t("nav.news")}
             </a>
@@ -82,9 +79,6 @@ export function Masthead({ route, enSesion, studioHref }: MastheadProps) {
                 {t("nav.studio")}
               </a>
             )}
-            <a href={NEWSROOM_HREF} aria-current={route.name === "newsroom" ? "page" : undefined}>
-              {t("nav.newsroom")}
-            </a>
             <a href="#/ajustes" aria-current={route.name === "settings" ? "page" : undefined}>
               {t("nav.settings")}
             </a>

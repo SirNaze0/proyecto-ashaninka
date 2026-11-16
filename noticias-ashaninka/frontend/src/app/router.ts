@@ -1,31 +1,26 @@
-// Enrutador por hash (sin dependencias): #/ (traductor) · #/noticias · #/noticia/{id}?c=C3 · #/ajustes ·
-// #/experimento[/...]
+// Enrutador por hash (sin dependencias): #/ y #/noticias (lista) · #/noticia/{id}?c=C3 · #/ajustes ·
+// #/experimento[/...]. La pantalla de traducción (#/) y la sala de redacción (#/redaccion) se quitaron de
+// la PWA (2026-11-15); los enlaces antiguos a #/redaccion y cualquier ruta desconocida llevan a la lista.
 import { CONDITIONS, type Condition } from "./types";
 
 export type Route =
-  | { name: "translate" }
   | { name: "list" }
   | { name: "news"; id: number; condition: Condition }
   | { name: "settings" }
-  | { name: "newsroom" }
   | { name: "experiment"; step: ExperimentStep; k: number };
 
 export type ExperimentStep = "inicio" | "bloque" | "cuestionario" | "final" | "fin";
 const STEPS: ExperimentStep[] = ["bloque", "cuestionario", "final", "fin"];
 
 export const DEFAULT_CONDITION: Condition = "C3";
-/** Lista de noticias (antes en `#/`, que ahora es la pantalla de traducción). */
+/** Lista de noticias (también es la entrada principal, `#/`). */
 export const NEWS_HREF = "#/noticias";
-/** Sala de redacción (abierta a todos; QuitarAdmin). */
-export const NEWSROOM_HREF = "#/redaccion";
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, "");
   const [path, query = ""] = raw.split("?");
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "ajustes") return { name: "settings" };
-  if (parts[0] === "noticias") return { name: "list" };
-  if (parts[0] === "redaccion") return { name: "newsroom" };
   if (parts[0] === "experimento") {
     const step = STEPS.find((s) => s === parts[1]) ?? "inicio";
     const k = /^[0-3]$/.test(parts[2] ?? "") ? Number(parts[2]) : 0;
@@ -36,8 +31,7 @@ export function parseHash(hash: string): Route {
     const condition = CONDITIONS.find((x) => x === c) ?? DEFAULT_CONDITION;
     return { name: "news", id: Number(parts[1]), condition };
   }
-  if (parts[0] === "noticia") return { name: "list" }; // id mal formado: a la lista, como antes
-  return { name: "translate" };
+  return { name: "list" }; // #/, #/noticias, #/redaccion (antigua), id mal formado o ruta desconocida
 }
 
 export function newsHref(id: number, condition: Condition): string {

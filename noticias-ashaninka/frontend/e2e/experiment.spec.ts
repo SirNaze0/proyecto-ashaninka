@@ -172,9 +172,7 @@ test("abandonar pide confirmación, registra el abandono y libera la navegación
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByTestId("exp-abandon-yes").click();
   await expect(page).toHaveURL(/#\/$/);
-  // #/ es la pantalla de traducción (entrada principal); la lista sigue accesible
-  await expect(page.getByTestId("tr-pending")).toBeVisible();
-  await page.goto("/?nosw=1#/noticias");
+  // #/ es la lista (entrada principal): la navegación queda libre
   await expect(page.locator(".news-list li").first()).toBeVisible();
   const r = await (await page.request.get("/api/experiment/sessions/P010")).json();
   expect(r.estado).toBe("abandonada");
