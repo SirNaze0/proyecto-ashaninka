@@ -132,3 +132,54 @@ def test_errores_de_descarga_tipados():
         s.cerrar()
     with pytest.raises(tvperu.FuenteNoDisponible):
         tvperu.descargar_rss("http://127.0.0.1:9/rss.xml", timeout=2)  # puerto cerrado
+
+
+# ------------------------------------------------------------------ respaldo por la portada (2026-11-15)
+PORTADA = MUESTRA.parent / "tvperu_portada_muestra.html"
+NOTICIA = MUESTRA.parent / "tvperu_noticia_muestra.html"
+
+
+def test_portada_de():
+    assert tvperu.portada_de("https://www.tvperu.gob.pe/rss.xml") == "https://www.tvperu.gob.pe/"
+    assert tvperu.portada_de("http://127.0.0.1:8123/rss.xml") == "http://127.0.0.1:8123/"
+
+
+def test_enlaces_de_portada_solo_noticias_sin_repetir():
+    base = "https://www.tvperu.gob.pe/"
+    enlaces = tvperu.enlaces_de_portada(PORTADA.read_text(encoding="utf-8"), base)
+    assert enlaces == [
+        base + "noticias/nacionales/noticia-ficticia-portada-uno",
+        base + "noticias/regionales/noticia-ficticia-portada-dos",
+        base + "noticias/regionales/noticia-ficticia-que-no-existe",
+        base + "noticias/deportes/noticia-ficticia-portada-tres",
+    ]
+
+
+def test_parsear_noticia_solo_el_cuerpo():
+    html = NOTICIA.read_text(encoding="utf-8").replace("TITULO_FICTICIO", "Noticia ficticia")
+    html = html.replace("RUTA_FICTICIA", "noticias/nacionales/noticia-ficticia")
+    it = tvperu.parsear_noticia(html, "https://www.tvperu.gob.pe/noticias/nacionales/x")
+    assert it is not None
+    assert it.titulo == "Noticia ficticia & prueba"
+    assert it.guid == "https://www.tvperu.gob.pe/noticias/nacionales/x"  # la URL pedida
+    assert it.url == "https://www.tvperu.gob.pe/noticias/nacionales/noticia-ficticia"  # og:url
+    assert it.categoria == "nacionales"
+    # 21:22 en Lima (UTC−5) → 02:22 UTC del día siguiente; no toma la fecha de la relacionada
+    assert it.publicado_en == datetime(2026, 11, 16, 2, 22, tzinfo=UTC)
+    assert it.parrafos == [
+        "Primer párrafo ficticio de la noticia de prueba.",
+        "Segundo párrafo ficticio con espacio duro.",
+        "Tercer párrafo ficticio dentro de un div anidado.",
+    ]
+
+
+def test_parsear_noticia_sin_titulo_o_sin_fecha():
+    assert (
+        tvperu.parsear_noticia("<html><p>sin og:title</p></html>", "https://x/noticias/a/b") is None
+    )
+    sin_fecha = (
+        '<meta property="og:title" content="T" /><div class="edit-text-news"><p>Hola.</p></div>'
+    )
+    it = tvperu.parsear_noticia(sin_fecha, "https://www.tvperu.gob.pe/noticias/a/b")
+    assert it is not None and it.publicado_en is None and it.parrafos == ["Hola."]
+    assert it.url == "https://www.tvperu.gob.pe/noticias/a/b"

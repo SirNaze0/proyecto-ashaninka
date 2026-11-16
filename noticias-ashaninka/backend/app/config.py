@@ -74,6 +74,9 @@ class Settings:
     feed_translator_timeout: float = 900.0
     # Textos por petición a BiTAM dentro del ciclo (Fase 5): 4 fue lo más rápido en el ensayo; 0 = todo junto
     feed_translator_lote: int = 4
+    # Respaldo si el RSS llega vacío (2026-11-15): leer la portada y la página de cada noticia nueva
+    feed_portada: bool = True
+    feed_pausa_s: float = 10.0  # pausa entre peticiones del respaldo (el Crawl-delay de TV Perú)
 
 
 def get_settings() -> Settings:
@@ -111,4 +114,6 @@ def get_settings() -> Settings:
         feed_intervalo_min=int(os.getenv("NA_FEED_INTERVALO_MIN") or "0"),
         feed_translator_timeout=float(os.getenv("NA_FEED_TRANSLATOR_TIMEOUT") or "900"),
         feed_translator_lote=int(os.getenv("NA_FEED_TRANSLATOR_LOTE") or "4"),
+        feed_portada=_bool(os.getenv("NA_FEED_PORTADA"), default=True),
+        feed_pausa_s=float(os.getenv("NA_FEED_PAUSA_S") or "10"),
     )

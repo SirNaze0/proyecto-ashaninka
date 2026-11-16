@@ -3,7 +3,7 @@
 El tablón (`#/noticias`) se puede llenar solo con las últimas noticias de **TV Perú**. Cada X minutos, o al
 pulsar «Refrescar ahora», el servidor:
 
-1. descarga el RSS de TV Perú;
+1. descarga el RSS de TV Perú (si viene vacío, lee las noticias de la portada);
 2. traduce un resumen al asháninka con **BiTAM**;
 3. lo pasa por el pipeline y sintetiza la voz;
 4. lo publica marcado como **«Traducción automática sin revisar»**, con un enlace a la noticia original.
@@ -15,6 +15,10 @@ Plan, prompts y resúmenes por fase: `../../NoticiasTVPeru/`.
 ```
 https://www.tvperu.gob.pe/rss.xml ──(1 petición por ciclo, UA propio)──▶ app/feed/tvperu.py
    parsear_rss: <p> sin «Lee también», tuits, vídeos ni «TAMBIÉN TE PUEDE INTERESAR»
+   └─ RSS sin ningún <item> (2026-11-15) y NA_FEED_PORTADA=true:
+      portada https://www.tvperu.gob.pe/ ─▶ enlaces_de_portada (/noticias/{categoria}/{slug})
+      ─▶ página de cada noticia NUEVA, hasta «noticias por ciclo», con NA_FEED_PAUSA_S entre peticiones
+      ─▶ parsear_noticia: og:title, fecha de la cabecera (hora de Lima) y <p> de div.edit-text-news
    recortar: ≤ 12 oraciones y ≤ 2.500 caracteres (oraciones completas)
         │
         ▼  FeedItem (guid único: nunca se duplica; texto es guardado para reintentar)
@@ -46,6 +50,8 @@ Quién lo dispara:
 | `NA_FEED_INTERVALO_MIN` | `0` | Intervalo inicial si la base aún no tiene uno |
 | `NA_FEED_TRANSLATOR_LOTE` | `4` | Textos por petición a BiTAM dentro del ciclo (0 = la noticia entera en una petición, como hasta la Fase 4). Ver «Traducción en trozos» |
 | `NA_FEED_TRANSLATOR_TIMEOUT` | `900` | Espera del traductor dentro del ciclo (s). Es mayor que `NA_TRANSLATOR_TIMEOUT` (120 s, Redacción) porque el lote de una noticia superó los 120 s en la GTX 1060 (primer intento de medición) |
+| `NA_FEED_PORTADA` | `true` | Si el RSS llega vacío, leer las noticias de la portada (ver «Respaldo por la portada»). `false` = solo RSS |
+| `NA_FEED_PAUSA_S` | `10` | Pausa entre las peticiones del respaldo por la portada |
 | `NA_TRANSLATOR_URL` | vacío | **Obligatoria para publicar**: sin BiTAM, las noticias quedan en cola (`pendiente`) |
 
 El intervalo (apagado, 15 min, 30 min, 1 h, 3 h o 6 h) y las noticias por ciclo (de 1 a 5; 3 por defecto) se
@@ -55,7 +61,7 @@ cambian desde la PWA, o con `PUT /api/feed/config`, y se guardan en la base de d
 
 | Ruta | Respuesta |
 |---|---|
-| `GET /api/feed/status` | `habilitado`, `intervalo_min`, `ejecutando`, `ultima_ejecucion`, `proxima_ejecucion`, `ultimo_resultado` (nuevas, publicadas, errores, pendientes, `motivo`, duración) y conteo de ítems por estado |
+| `GET /api/feed/status` | `habilitado`, `intervalo_min`, `ejecutando`, `ultima_ejecucion`, `proxima_ejecucion`, `ultimo_resultado` (nuevas, publicadas, errores, pendientes, `motivo`, `fuente` = `rss` o `portada`, duración) y conteo de ítems por estado |
 | `PUT /api/feed/config` `{intervalo_min?, max_por_ciclo?}` | El estado actualizado; 422 si el valor no está permitido |
 | `POST /api/feed/run` | 202 si arranca el ciclo; 409 si ya hay uno en curso; 503 si la función está apagada |
 | `GET /api/catalog?orden=recientes` | El catálogo de siempre, ordenado de lo más reciente a lo más antiguo, con `traduccion_automatica`, `fuente_url` y `fuente_nombre` |
@@ -69,6 +75,7 @@ El castellano guardado (`titulo_es`, `cuerpo_es` y el texto de `FeedItem`) **nun
 | TV Perú no responde, devuelve un error o cambia el formato | No se registra nada nuevo; en el estado queda «TV Perú: …». Se reintenta en el próximo ciclo |
 | BiTAM apagado o sin `NA_TRANSLATOR_URL` | Las noticias quedan `pendiente` y no se publica nada (nunca se muestra castellano como si fuera asháninka). El estado dice «traductor no disponible» |
 | Error de traducción o del pipeline | La noticia pasa a `error` y se reintenta; al tercer intento, a `descartada` |
+| RSS válido pero vacío | Con `NA_FEED_PORTADA=true` se leen la portada y las noticias nuevas (`fuente: portada`); una página que da error HTTP se salta y se vuelve a intentar en el ciclo siguiente |
 | Noticia sin texto (solo vídeo o galería) | `descartada` al registrarla |
 | Nombres propios en castellano en la salida | Esos segmentos quedan como «solo texto», sin audio (P2d), igual que en el resto del sistema |
 | Dos peticiones de «Refrescar ahora» a la vez | La segunda responde 409 |
@@ -81,8 +88,29 @@ El castellano guardado (`titulo_es`, `cuerpo_es` y el texto de `FeedItem`) **nun
 - Con varios procesos de uvicorn habría un planificador por proceso. El despliegue usa uno solo y, aunque hubiera
   varios, el candado evita los ciclos simultáneos solo dentro de cada proceso; la tabla `FeedItem` (con `guid`
   único) evita duplicados.
-- `robots.txt` de TV Perú pide `Crawl-delay: 10`: el lector hace una sola petición por ciclo, y el intervalo
-  mínimo es de 15 minutos.
+- `robots.txt` de TV Perú pedía `Crawl-delay: 10` (2026-11-02): con el RSS, el lector hace una sola petición
+  por ciclo, y el intervalo mínimo es de 15 minutos. Con el respaldo por la portada hace 1 + «noticias por
+  ciclo» peticiones (4 por defecto), separadas por `NA_FEED_PAUSA_S` (10 s). El `robots.txt` del 2026-11-15 ya
+  no trae `Crawl-delay`, pero se mantiene la pausa; permite `/` y `/noticias/`.
+
+## Respaldo por la portada (2026-11-15)
+
+Ese día `https://www.tvperu.gob.pe/rss.xml` respondía 200 con un canal **sin ningún `<item>`**, mientras la
+portada mostraba unas 18 noticias: «Refrescar ahora» terminaba en 0,3 s sin nada nuevo y sin error. Desde
+entonces, si el RSS llega vacío, el ciclo:
+
+1. descarga la portada (la raíz del sitio de `NA_FEED_URL`) y toma los enlaces `/noticias/{categoria}/{slug}`,
+   sin páginas de sección (`/noticias/ultimas-noticias`, `/noticias/seccion/…`) ni otros sitios;
+2. se queda con los que no están ya en `FeedItem` (por `guid` o por URL) y descarga como mucho «noticias por
+   ciclo» de ellos;
+3. de cada página toma el título (`og:title`), la URL canónica (`og:url`), la fecha de la cabecera
+   («15 de Noviembre del 2026 21:22 horas», hora de Lima → UTC) y los `<p>` de `div.edit-text-news`, con la
+   misma limpieza que el RSS («Lee también», tuits, vídeos, «TAMBIÉN TE PUEDE INTERESAR»).
+
+Desde ahí todo sigue igual: recorte, BiTAM, pipeline, voz y «Traducción automática sin revisar». El `guid` es la
+URL de la noticia (la página no publica el id de Drupal que usa el RSS); como también se deduplica por URL, una
+noticia leída por la portada no se repite si luego vuelve a aparecer en el RSS. Pruebas con páginas ficticias:
+`tests/fixtures/tvperu_portada_muestra.html` y `tvperu_noticia_muestra.html` (nunca se contacta a TV Perú).
 
 ## Medición
 
@@ -91,12 +119,13 @@ Definida antes de medir en `docs/metrics.md` (sección «Noticias automáticas d
 
 ## Limitaciones
 
-Ver los puntos 78 a 81 de `docs/limitations.md`:
+Ver los puntos 78 a 82 de `docs/limitations.md`:
 
 - 78: traducción sin revisar;
 - 79: dependencia del formato del feed;
 - 80: licencia de reutilización no verificada;
-- 81: solo se traduce un resumen y se pierden nombres propios.
+- 81: solo se traduce un resumen y se pierden nombres propios;
+- 82: el respaldo por la portada depende del HTML de TV Perú.
 
 ## Resultados medidos (2026-11-02, `eval/results/tvperu.json`)
 

@@ -321,3 +321,114 @@ def test_el_ciclo_traduce_en_trozos_del_tamano_configurado(entorno, monkeypatch,
     res = servicio.ejecutar_ciclo()
     assert len(res["publicadas"]) == 1
     assert [len(x) for x in fake.llamadas] == esperado  # 1 título + 8 oraciones
+
+
+# ------------------------------------------------------------------ respaldo por la portada (2026-11-15)
+RSS_VACIO = (
+    b'<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel><title>t</title>'
+    b"<link>https://www.tvperu.gob.pe/</link></channel></rss>\n"
+)
+PORTADA = MUESTRA.parent / "tvperu_portada_muestra.html"
+NOTICIA = MUESTRA.parent / "tvperu_noticia_muestra.html"
+
+
+class _SitioSinRss:
+    """RSS vacío + portada + páginas de noticia (como TV Perú el 2026-11-15); 404 para el resto."""
+
+    def __init__(self):
+        sitio = self
+        self.rutas: list[str] = []
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                ruta = self.path.split("?")[0]
+                sitio.rutas.append(ruta)
+                if ruta == "/rss.xml":
+                    cuerpo = RSS_VACIO
+                elif ruta == "/":
+                    cuerpo = PORTADA.read_bytes()
+                elif ruta.startswith("/noticias/") and "no-existe" not in ruta:
+                    slug = ruta.rsplit("/", 1)[-1]
+                    cuerpo = (
+                        NOTICIA.read_text(encoding="utf-8")
+                        .replace("TITULO_FICTICIO", slug)
+                        .replace("RUTA_FICTICIA", ruta.lstrip("/"))
+                        .encode("utf-8")
+                    )
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/rss.xml"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def cerrar(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+@pytest.fixture
+def sin_rss(entorno, monkeypatch):
+    sitio = _SitioSinRss()
+    monkeypatch.setenv("NA_FEED_URL", sitio.url)
+    monkeypatch.setenv("NA_FEED_PAUSA_S", "0")
+    monkeypatch.delenv("NA_FEED_PORTADA", raising=False)
+    yield sitio
+    sitio.cerrar()
+
+
+def test_rss_vacio_lee_la_portada_y_publica(sin_rss):
+    from app.feed import servicio
+
+    res = servicio.ejecutar_ciclo()
+    assert res["fuente"] == "portada" and res["motivo"] is None and res["errores"] == 0
+    # max_por_ciclo = 3 enlaces nuevos: uno, dos y el roto (404, se salta sin error)
+    assert res["nuevas"] == 2 and len(res["publicadas"]) == 2
+    assert sin_rss.rutas == [
+        "/rss.xml",
+        "/",
+        "/noticias/nacionales/noticia-ficticia-portada-uno",
+        "/noticias/regionales/noticia-ficticia-portada-dos",
+        "/noticias/regionales/noticia-ficticia-que-no-existe",
+    ]
+    filas = _noticias()
+    assert len(filas) == 2
+    for _id, titulo_cni, fuente, tipo, revisado, *_ in filas:
+        assert titulo_cni.endswith("[fake-bitam]")  # todo el texto cni sale del traductor
+        assert fuente.startswith("http://127.0.0.1:") or fuente.startswith("https://www.tvperu")
+        assert (tipo, revisado) == ("traduccion_automatica", False)
+
+
+def test_portada_no_repite_lo_ya_registrado(sin_rss):
+    from app.feed import servicio
+
+    servicio.ejecutar_ciclo()
+    sin_rss.rutas.clear()
+    res = servicio.ejecutar_ciclo()
+    assert res["fuente"] == "portada"
+    # uno y dos ya están (por URL); quedan el roto y la tres
+    assert sin_rss.rutas == [
+        "/rss.xml",
+        "/",
+        "/noticias/regionales/noticia-ficticia-que-no-existe",
+        "/noticias/deportes/noticia-ficticia-portada-tres",
+    ]
+    assert res["nuevas"] == 1 and len(_noticias()) == 3
+
+
+def test_respaldo_desactivado_solo_rss(sin_rss, monkeypatch):
+    from app.feed import servicio
+
+    monkeypatch.setenv("NA_FEED_PORTADA", "false")
+    res = servicio.ejecutar_ciclo()
+    assert res["fuente"] == "rss" and res["nuevas"] == 0
+    assert sin_rss.rutas == ["/rss.xml"]
