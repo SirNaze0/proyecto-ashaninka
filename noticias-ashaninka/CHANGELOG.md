@@ -32,6 +32,14 @@
 
 ### Documentación
 - `resumen_fase3.md` (las dos copias): nota de procedencia de `fase_3.json`.
+- **`docs/articulo_correcciones_y_resultados.md`**, una guía para corregir el artículo sin tocar el
+  `.docx`:
+  - **Bloque A:** textos de reemplazo para las 19 discrepancias de la auditoría, más la fila
+    «7. Servicio web» de la tabla de limitaciones. La A17 (preentrenamiento de MMS) queda marcada para
+    verificar en Pratap et al. (2024).
+  - **Bloque B:** tablas de resultados de `fase_1`–`fase_6`, `bytes.json`, el traductor y TV Perú, con el
+    archivo y la clave de cada cifra y su estado (medido en desarrollo, simulado o pendiente en campo).
+  - **Bloque C:** lista de correcciones editoriales.
 
 ## Estabilización de la rama `mejora` (2026-12-12)
 
