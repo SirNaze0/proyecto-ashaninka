@@ -152,3 +152,14 @@ uv run python -m eval.fase3.run                  # -> eval/results/fase_3.json
 | **Verificación del desfase por clip** | El método de correlación no la permite | Anotación manual o captura de pantalla con audio real |
 
 Las limitaciones completas están en `docs/limitations.md` (puntos 26 a 35, nuevos en esta fase).
+
+---
+
+> **Nota de procedencia (2026-12-13).** `eval/results/fase_3.json` registra en su campo `commit` el
+> `965c822`, que era el HEAD cuando se midió (2026-10-12, 02:39 hora de Lima). El código de la fase
+> (alineación, visemas, visor VRM y `capture.mjs`) se midió desde el árbol de trabajo sin confirmar y
+> se confirmó ese mismo día en `fc8b9`, junto con el propio `fase_3.json`. Desde `fc8b9` no cambiaron
+> ni `backend/app/pipeline/viseme/` ni `frontend/scripts/capture.mjs`. El 2026-12-12 (`85c7e`) se
+> capturaron de nuevo 2 clips (noticias 1 y 6) sobre la interfaz actual: la señal de apertura de la
+> boca y los 170 JPEG coinciden byte a byte con la captura de octubre. Por eso las cifras de esta fase
+> se mantienen y `fase_3.json` no se regeneró.

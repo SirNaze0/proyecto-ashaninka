@@ -1,0 +1,352 @@
+{
+ "fase": "M2",
+ "commit": "810f976686e4570f9e12029c6793a9362efc6328",
+ "fecha": "2026-12-13T09:16:27+00:00",
+ "protocolo": "docs/metrics.md, «M2: bytes reales por minuto frente a video» (2026-12-13)",
+ "material": {
+  "origen": "eval/fase4/out/static + bench.db (30 pseudo-noticias del split dev)",
+  "noticias": 30,
+  "segmentos": 90,
+  "segmentos_con_audio": 69,
+  "segmentos_bloqueados": 21,
+  "duracion_s": 350.592,
+  "huella_sha256": "bd1d773ca0a882b1b83919664c10d81a65da8e4c5f966ad545b34dae1f3ef30b",
+  "sonoridad": "sin normalizar (D4 pendiente)"
+ },
+ "unidades": "KB = 1 000 B; KB/min = bytes / 1 000 / (duración de audio / 60)",
+ "capa1_archivos": {
+  "C1": {
+   "bytes_crudo": 33263,
+   "bytes_gzip": 19269,
+   "bytes_local": 33263,
+   "bytes_audio": 0,
+   "kb_min_crudo": 5.69,
+   "kb_min_gzip": 3.3,
+   "kb_min_local": 5.69
+  },
+  "C2": {
+   "bytes_crudo": 1199768,
+   "bytes_gzip": 1148466,
+   "bytes_local": 1152311,
+   "bytes_audio": 1104671,
+   "kb_min_crudo": 205.33,
+   "kb_min_gzip": 196.55,
+   "kb_min_local": 197.21
+  },
+  "C3": {
+   "bytes_crudo": 2425696,
+   "bytes_gzip": 1380519,
+   "bytes_local": 1384364,
+   "bytes_audio": 1104671,
+   "kb_min_crudo": 415.13,
+   "kb_min_gzip": 236.26,
+   "kb_min_local": 236.92
+  },
+  "C4": {
+   "bytes_crudo": 2425696,
+   "bytes_gzip": 1380519,
+   "bytes_local": 1384364,
+   "bytes_audio": 1104671,
+   "kb_min_crudo": 415.13,
+   "kb_min_gzip": 236.26,
+   "kb_min_local": 236.92
+  }
+ },
+ "coste_unico": {
+  "avatar": {
+   "archivos_js": [
+    "assets/AvatarPanel-B5rJDFt3.js",
+    "assets/GLTFLoader-BIuxjdlN.js",
+    "assets/create-avatar-WhogGQWd.js",
+    "assets/three-vrm.module-6fMmVtoZ.js",
+    "assets/three.module-C8enonVg.js",
+    "assets/viewer-BhSFwk5o.js"
+   ],
+   "js_crudo": 931358,
+   "js_gzip": 235360,
+   "vrm": 2525972,
+   "gzip": 2761332,
+   "crudo": 3457330
+  },
+  "arranque_gzip": 31931
+ },
+ "capa2_red": {
+  "C1": {
+   "noticias": 30,
+   "corridas": 1,
+   "duracion_s": 350.592,
+   "bytes_noticia": 52283,
+   "peticiones_noticia": 30,
+   "kb_min": 8.95,
+   "avatar_una_vez_bytes": null,
+   "arranque_bytes": 49842,
+   "eventos_bytes": 6780,
+   "otros_bytes": 0,
+   "nota": "encodedDataLength de CDP (incluye cabeceras); caché del navegador = 0; sin Service Worker"
+  },
+  "C2": {
+   "noticias": 30,
+   "corridas": 1,
+   "duracion_s": 350.592,
+   "bytes_noticia": 1248629,
+   "peticiones_noticia": 129,
+   "kb_min": 213.69,
+   "avatar_una_vez_bytes": null,
+   "arranque_bytes": 49842,
+   "eventos_bytes": 53562,
+   "otros_bytes": 0,
+   "nota": "encodedDataLength de CDP (incluye cabeceras); caché del navegador = 0; sin Service Worker"
+  },
+  "C3": {
+   "noticias": 30,
+   "corridas": 1,
+   "duracion_s": 350.592,
+   "bytes_noticia": 1533744,
+   "peticiones_noticia": 198,
+   "kb_min": 262.48,
+   "avatar_una_vez_bytes": null,
+   "arranque_bytes": 49842,
+   "eventos_bytes": 53562,
+   "otros_bytes": 0,
+   "nota": "encodedDataLength de CDP (incluye cabeceras); caché del navegador = 0; sin Service Worker"
+  },
+  "C4": {
+   "noticias": 30,
+   "corridas": 2,
+   "duracion_s": 350.592,
+   "bytes_noticia": 1533744,
+   "peticiones_noticia": 198,
+   "kb_min": 262.48,
+   "avatar_una_vez_bytes": 2767051,
+   "arranque_bytes": 49842,
+   "eventos_bytes": 66444,
+   "otros_bytes": 0,
+   "nota": "encodedDataLength de CDP (incluye cabeceras); caché del navegador = 0; sin Service Worker"
+  }
+ },
+ "validacion_capa2_frente_a_capa1_local": {
+  "C1": {
+   "capa2_kb_min": 8.95,
+   "capa1_local_kb_min": 5.69,
+   "diferencia": 0.5729,
+   "supera_10_pct": true,
+   "bytes_de_mas": 19020,
+   "bytes_de_mas_por_peticion": 634.0
+  },
+  "C2": {
+   "capa2_kb_min": 213.69,
+   "capa1_local_kb_min": 197.21,
+   "diferencia": 0.0836,
+   "supera_10_pct": false,
+   "bytes_de_mas": 96318,
+   "bytes_de_mas_por_peticion": 746.7
+  },
+  "C3": {
+   "capa2_kb_min": 262.48,
+   "capa1_local_kb_min": 236.92,
+   "diferencia": 0.1079,
+   "supera_10_pct": true,
+   "bytes_de_mas": 149380,
+   "bytes_de_mas_por_peticion": 754.4
+  },
+  "C4": {
+   "capa2_kb_min": 262.48,
+   "capa1_local_kb_min": 236.92,
+   "diferencia": 0.1079,
+   "supera_10_pct": true,
+   "bytes_de_mas": 149380,
+   "bytes_de_mas_por_peticion": 754.4
+  }
+ },
+ "cabeceras_http_app_local": {
+  "api_json": {
+   "estado": 200,
+   "bytes": 633,
+   "csp_bytes": 271
+  },
+  "estatico_json_gzip": {
+   "estado": 200,
+   "bytes": 769,
+   "csp_bytes": 271
+  },
+  "audio_206": {
+   "estado": 206,
+   "bytes": 787,
+   "csp_bytes": 271
+  }
+ },
+ "explicacion_validacion": "la capa 1 no cuenta cabeceras HTTP; la diferencia por petición coincide con las cabeceras que envía la app (cabeceras_http_app_local, CSP incluida). Pesa más donde los cuerpos son pequeños (C1, tiempos de C3/C4). Caddy y HTTP/2 (HPACK) las comprimirían en el despliegue.",
+ "tasas_audio": {
+  "segmentos": 69,
+  "duracion_s": 350.592,
+  "opus": {
+   "bytes": 1104671,
+   "kbps_archivos": 25.21,
+   "kbps_media_manifiestos": 26.01
+  },
+  "mp3": {
+   "bytes": 1420344,
+   "kbps_archivos": 32.41,
+   "kbps_media_manifiestos": 33.37
+  }
+ },
+ "video": {
+  "nominal_kbps": {
+   "480p": 1000,
+   "360p": 562
+  },
+  "nominal_kb_min": {
+   "480p": 7500.0,
+   "360p": 4215.0
+  },
+  "nota_nominal": "supuesto declarado, no una medición: 480p = 7,5 MB/min del artículo; 360p con los mismos bits por píxel",
+  "codificado": {
+   "noticias": 30,
+   "duracion_s": 350.592,
+   "fotogramas": 8738,
+   "480p": {
+    "lado_px": 480,
+    "bytes": 3425185,
+    "kb_min": 586.18,
+    "kbps_total": 78.2,
+    "kbps_video": 50.2,
+    "kbps_audio": 21.5,
+    "sha256_por_noticia": {
+     "1": "e85430bbb3855b429da0eea3041571789d58d9101ecae8451a7d1f67687d84ef",
+     "2": "ae339f95467ee6d7fc9df851fd9c19a73f50af268a97c7d9669b52c8a5723879",
+     "3": "0d37c517a838a0c31f737da4ce5684b87b88278261231e40cfe4a0bb2d97500a",
+     "4": "37cf95603e5577bed3f079fb1207c8662cc8492de59c19c78d3253ffe9142df6",
+     "5": "8f37aae92721f81454a555c975914d51dc162e3461463c3e2d9f7f40b839a9aa",
+     "6": "3de1f488ca04004db3095096851832a2f5ffef02142b07dd76cc13f39a4fa287",
+     "7": "88776182c57e40dec10ef4f85a2b32b9916e755154c793a43cb5b0343d1eaed9",
+     "8": "c833d1242d8f909c987e2cde649da24e8719e7dc228287c61afcd3cc701218c7",
+     "9": "96cbdbcbdc760f480ae63520dfbd10dedfabeb8515681cb51b23f56a44a18dec",
+     "10": "e6243638651031c14bffd43dd928cb228cc378e73ea4a7b2aab3d59e50581024",
+     "11": "a8d82b9d9127603cd0361eb172652887b27d2251efc47fb20c3ebe3718b50543",
+     "12": "3d55a8925953473a389994a75950872dd33f1a5226a623a22bb71c26942f02de",
+     "13": "d5193fabd37be419e2e5e719a7a6d385a8f07ce4cf2920c25ccb8c4ca2ba8ee0",
+     "14": "2436b8ab47eaab7dd591d1804eb1e77791aea8f001082d3598efe53a31207bb9",
+     "15": "201c2c7b6646b6f9507f88a09b0cb85681f41db11a7fdd61d28191a10ab0cf8d",
+     "16": "52d2fa232cbee5055989f3910268f42e3e5a8e94d373399ee6a82bbdc01b5c86",
+     "17": "99108ac51f8ab275aecbe07ff030cadd6c0b38ddf7d66d377109cfc8711a7684",
+     "18": "abbf9ec04e160dc0d7579ea19bb738cb4d8fac19f8fe1993ad5e1c98c18efc64",
+     "19": "4ad88bcacb5826230690024de5642010c2c1e8962196b6f25195436788a3ce1e",
+     "20": "7a6cc5bf4e4a0d98fcafb4ce3a57d828748370cd8259192ee1e38cc9accc20f3",
+     "21": "7e3f56da82d9f9118d34f8b6b2d37b63fa75d6c5a1747143fc48117430b74927",
+     "22": "5a6f26165a40c9f4c102b0df0f81c20718fc47226b83a6acd46f39bd9ca6d617",
+     "23": "adb99f9daa5943e30100c78981a4e1152a3e84d4ce8760dcf4abd99f90fedb02",
+     "24": "f89c630ca7cfc2c325ce2171dc2aeb84a00742344fab8e66f668a8fe81b0d898",
+     "25": "882fef316a2361c17876e839b38304c07fb4a388b57feea0e887adbbbf54c440",
+     "26": "c905a5e6bcec51f3e20873f04fe318ae8b5a83a520aba7306fc155807ac4cde8",
+     "27": "a36a382dd4af0a8473730efb4467cd349db6d953e177c901cd5b3d63548ecfbe",
+     "28": "3e4358066741ec53e1a99a7a7c934bc826446762d5940a6abed9f1a534c99a67",
+     "29": "3208500989e3c0d35a7f6c523c7c6c39cb56103e9ca32467171b7bfda42a4518",
+     "30": "8c11638a6f6fbf71c29d3aeff54d9fe51c47f4dae34b607c58ab16583d1ad007"
+    },
+    "sha256_lista": "abf467752064a8bacb195f48e816831c30b7449a8e424b6d06ad11477aa55ae6"
+   },
+   "360p": {
+    "lado_px": 360,
+    "bytes": 2964946,
+    "kb_min": 507.42,
+    "kbps_total": 67.7,
+    "kbps_video": 39.7,
+    "kbps_audio": 21.5,
+    "sha256_por_noticia": {
+     "1": "09f4d0de3a2ff68d22f1c824b1157fb3c2957f2bf3b7e28860845ecb68e07752",
+     "2": "a3c2ca7d40682125c67f8c8a4bd38b999bdeaa8032e98c4432735a879fd0d808",
+     "3": "57c6f4365652b1def23eb4fff544438ecb8c522760b0e56c2953f616d5ce0124",
+     "4": "743a098cb5751d5900271327d5aa969e3d69e611d4ae555d76c9bfd9d0ef060f",
+     "5": "70744c44ff06ff8822aa91111dd5048f1cc1319aa535fa320edc7ac09912f106",
+     "6": "7047d89189be2c240e062bd45d0b48382f865b6429e54b89ab72b60cfa9cb625",
+     "7": "9e413fd1cdffa783ae458e7aa190c2b7402098c3f7867b39b7577cc71ce1df7e",
+     "8": "9269d5c3c33f6b4213c5aed2f3a7ec554ca1268d2bdd6f4c260859028a8be64b",
+     "9": "cb31ef380f82c70ab05cd387b1df1540423c0e45565b45c76fa09526ac79dc8e",
+     "10": "d11c95453b800739cc0d38223be21ea090cc5318bdc10e32b12a84b6d485dff7",
+     "11": "702b4077372bbfc91ebd98e2d68042b6ee928928664287e44194247ab0ce9883",
+     "12": "6d742f85cf798facb10406eb573f30f913d6f64a64abaf3309b923848a69fc85",
+     "13": "6d7df512d4681e721694081faee15e354572ef1ea4b98132b1aa80f114cc6979",
+     "14": "297d8257bd88ae6cf059d901354737e2bec1d6d575db3378f1a1a65b0e3528e4",
+     "15": "009de89b8ea3230ebc3cb412659de3e1114c2594225fd3d106ab6342fe5e9301",
+     "16": "55e65037eccea0440be72682718382aa8ee80bdcb4f657b53eb1eb8eb304d94e",
+     "17": "d9573491b8c9b5ac9f5eeb6e06f65f8126180801456e90de458d0ce70f526f3a",
+     "18": "83e482d1c9a0a749bdda80919fdc48184557df955a2ad5ec7123bd593334270b",
+     "19": "99c33be8195c250385b959ccb4aff8460c4e553797a7428aac08a3ebd8fb9c22",
+     "20": "bd7fabba7fd9581bca1a5d3697cdaafb590f17f91c48b10ef831b84e04e6bc58",
+     "21": "ae64d125f96d3f10d698ecacb81b07579bad7a97f8e1905881a58dd640e47e8b",
+     "22": "4eea0742e779260d029b84e61c079a3d30baa2ba288f27dc49bd20993a98831e",
+     "23": "a5ebcdd3738c7f222dee3b782e9f473679814e3c8c53aa956c2e75ec83256783",
+     "24": "a2f232f5c5302341ef6017efc7acc79019559ab7964f23f25c0c84aafe277ddb",
+     "25": "45a40af065f106111e85d255370851184d470e685338c77a62af37ec6e392fc0",
+     "26": "97aa2192e8704fb9ef5c780eb66081162ef47ae85a04e050f4760368236f14bb",
+     "27": "42a7be5f59a547b82e6adaddc7cd8c9d3caa4b85129d3f527867071acb6f9223",
+     "28": "5b205c99d8b5aaa705bb412c6b65019037bef50b7b0928ea052fe8bb342872b6",
+     "29": "fe8308670188bb2cf8a206efc64a98a5bcbb6ff506fa61214f1c3589afcfb1e8",
+     "30": "d8aa1d77808fdcf6d14f9723d2c0f2a66c6ecdfe4a7b1750c9b471ecb2031574"
+    },
+    "sha256_lista": "b2a5b413a3f613fd4ebccb84d152c02223618f90e355096e0b29ecc3dde11db6"
+   },
+   "sha256_repetido_igual": true
+  },
+  "parametros": {
+   "x264": "-c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -threads 1",
+   "audio": "-c:a libopus -b:a 24k -ac 1",
+   "fps": 25,
+   "render": "visor.html determinista, busto, SwiftShader, lienzo cuadrado"
+  },
+  "sesgo": "lienzo cuadrado y avatar sin gestos: el video codificado sale más pequeño que un noticiero real; el ahorro es conservador"
+ },
+ "kb_min_pvna_gzip": {
+  "C1": 3.3,
+  "C2": 196.55,
+  "C3": 236.26,
+  "C4": 236.26
+ },
+ "referencias_kb_min": {
+  "480p_nominal": 7500.0,
+  "360p_nominal": 4215.0,
+  "480p_codificado": 586.18,
+  "360p_codificado": 507.42
+ },
+ "ahorro": {
+  "C2": {
+   "480p_nominal": 0.9738,
+   "360p_nominal": 0.9534,
+   "480p_codificado": 0.6647,
+   "360p_codificado": 0.6126
+  },
+  "C3": {
+   "480p_nominal": 0.9685,
+   "360p_nominal": 0.9439,
+   "480p_codificado": 0.5969,
+   "360p_codificado": 0.5344
+  },
+  "C4": {
+   "480p_nominal": 0.9685,
+   "360p_nominal": 0.9439,
+   "480p_codificado": 0.5969,
+   "360p_codificado": 0.5344
+  }
+ },
+ "minutos_para_amortizar_avatar_C4": {
+  "480p_nominal": 0.38,
+  "360p_nominal": 0.69,
+  "480p_codificado": 7.89,
+  "360p_codificado": 10.18
+ },
+ "descarga_3_8": {
+  "supuesto": "3 noticias de 2 min (6 min) a 256 kbps; t = 8·S/B; capa 1 con gzip",
+  "C3": {
+   "bytes": 1417560,
+   "s": 44.3
+  },
+  "C4_sin_avatar": {
+   "bytes": 1417560,
+   "s": 44.3
+  },
+  "C4_con_avatar_primera_vez": {
+   "bytes": 4178892,
+   "s": 130.6
+  }
+ }
+}

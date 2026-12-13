@@ -1,5 +1,71 @@
 # Changelog
 
+## Cierre del artefacto v1.0 (2026-12-13, rama `feat/cierre-v1`)
+
+### Añadido
+- **E2E de C4 sin conexión** (`frontend/e2e/avatar-offline.spec.ts`). El protocolo y sus revisiones están en
+  `docs/metrics.md`, «Cierre del artefacto v1.0»; no cambia el código de la PWA.
+  - **Con la caché HTTP del navegador (uso real en Chromium):** pasa. Tras abrir C4 una vez con red, three,
+    three-vrm, el visor y el VRM quedan en `na-runtime-v1`; sin red, el avatar queda en `avatar` y el
+    audio se reproduce completo. Incluye un control que comprueba que la emulación sin red corta también
+    las peticiones del SW.
+  - **Control negativo:** la prueba también pasa si se borra `na-runtime-v1`, así que no atribuye el
+    resultado al SW.
+  - **Versión estricta, sin caché HTTP:** fallaba por un defecto del SW (limitación 84). Pasa desde su
+    corrección (ver «Corregido»).
+- **M2: bytes reales por minuto frente a video.** Lo forman `eval/fase6/bytes.py`,
+  `frontend/scripts/bytes_m2.mjs` y `backend/tests/unit/test_bytes_m2.py`, con el resultado en
+  `eval/results/bytes.json`. El protocolo y el resultado están en `docs/metrics.md`.
+  - **Capas:** archivos con gzip 6; red en Chromium con CDP, contra la app local; video del mismo avatar con
+    libx264 CRF 23, de un hilo y con el SHA-256 verificado.
+  - **KB/min:** C1 3,30; C2 196,55; C3/C4 236,26. El avatar cuesta 2,76 MB una sola vez.
+  - **Ahorro de C4 frente al video:** 96,9 % con la referencia nominal de 480p, pero solo **59,7 %** con
+    480p codificado y 53,4 % con 360p. El avatar se amortiza tras 7,9 min frente a 480p codificado.
+  - **Validación:** la capa 2 se aparta más de un 10 % en C1 y en C3/C4. La diferencia son las cabeceras
+    HTTP (633–787 B por respuesta, de ellos 271 B de CSP), que la capa 1 no cuenta.
+
+### Corregido
+- **El shell de la PWA no arrancaba sin red desde la caché del SW** (limitación 84, detectada y corregida
+  el 2026-12-13, con aprobación del responsable del proyecto).
+  - **Causa:** `strategyFor()` manda `/assets/*` a `runtime-cache-first`, que no consultaba el precaché
+    (`na-shell-*`). Sin red, la app arrancaba solo gracias a la caché HTTP del navegador.
+  - **Cambio:** `runtimeCacheFirst()` pasa a `src/sw-logic.ts`, con la Cache Storage y `fetch` inyectados.
+    Consulta primero el precaché del shell, después `na-runtime-v1` y luego la red. Las demás estrategias
+    no cambian.
+  - **Pruebas:**
+    - 4 vitest en `tests/app-logic.test.ts`; la del precaché falló antes del cambio.
+    - Se quita el `fixme` de la versión estricta de `avatar-offline.spec.ts` (C4).
+    - `e2e/offline-sw-estricto.spec.ts` (nueva): C1–C3 sin red y sin la caché HTTP.
+  - **Controles negativos:**
+    - Sin la corrección, las 4 pruebas estrictas fallan.
+    - Con la corrección, C4 falla si se borran `na-shell-*` y `na-runtime-v1`, o solo los `/assets/*` del
+      precaché.
+  - **Documentación:** `docs/metrics.md`, «C4 sin conexión tras la primera carga».
+
+### Verificación
+- **`scripts/verify.sh` completo** sobre `ab56e`: código 0 en 7 min 29 s (2026-12-13).
+  `eval/results/fase_6.json` queda con 14 criterios cumplidos, 5 pendientes y 0 en fallo.
+  - **pytest:** 400/403 (+10 de M2). Las 3 omitidas son las mismas: servicio BiTAM no levantado, sin
+    binario de Caddy y la prueba que solo corre sin eSpeak-NG.
+  - **vitest:** 99/99 (+4 del SW).
+  - **E2E:** 40/40, 0 omitidas (+5 sin conexión: 2 de C4 y 3 de C1–C3).
+  - **Documentación:** `test_docs_fase6.py` 14/14.
+  - **Sin cambios:** carga inicial 0,030 MB gzip, regresión de la Fase 5 (13 cumplidos) y hashes de los
+    modelos (12/12). `docker build` sigue pendiente porque el demonio estaba apagado.
+  - **Actualizados:** las dos copias de `resumen_fase6.md` y la tabla B.6 de la guía del artículo.
+    `docs/architecture.md` no cambia al regenerarlo.
+
+### Documentación
+- `resumen_fase3.md` (las dos copias): nota de procedencia de `fase_3.json`.
+- **`docs/articulo_correcciones_y_resultados.md`**, una guía para corregir el artículo sin tocar el
+  `.docx`:
+  - **Bloque A:** textos de reemplazo para las 19 discrepancias de la auditoría, más la fila
+    «7. Servicio web» de la tabla de limitaciones. La A17 (preentrenamiento de MMS) queda marcada para
+    verificar en Pratap et al. (2024).
+  - **Bloque B:** tablas de resultados de `fase_1`–`fase_6`, `bytes.json`, el traductor y TV Perú, con el
+    archivo y la clave de cada cifra y su estado (medido en desarrollo, simulado o pendiente en campo).
+  - **Bloque C:** lista de correcciones editoriales.
+
 ## Estabilización de la rama `mejora` (2026-12-12)
 
 ### Corregido

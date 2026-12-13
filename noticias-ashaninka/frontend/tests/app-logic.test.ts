@@ -5,7 +5,7 @@ import { pendingCount, translate } from "../src/app/i18n";
 import { blockedBetween, clampRate, nextParagraphStart, nextPlayable, paragraphStart, pickSource, type PlayerItem } from "../src/app/queue";
 import { NEWS_HREF, parseHash, newsHref } from "../src/app/router";
 import type { Span } from "../src/app/types";
-import { parseRange, rangeResponse, strategyFor } from "../src/sw-logic";
+import { parseRange, rangeResponse, runtimeCacheFirst, strategyFor } from "../src/sw-logic";
 
 const item = (idx: number, paragraph: number, url: string | null): PlayerItem => ({ idx, paragraph, url, blockedReason: url ? null : "bloqueado" });
 
@@ -166,5 +166,84 @@ describe("Service Worker (lógica pura)", () => {
     expect(strategyFor(u("/assets/three.js"), "GET", false)).toBe("runtime-cache-first");
     expect(strategyFor(u("/models/a.vrm"), "GET", false)).toBe("runtime-cache-first");
     expect(strategyFor(u("/"), "GET", true)).toBe("shell");
+  });
+});
+
+describe("Service Worker: runtime-cache-first (limitación 84)", () => {
+  const NOMBRES = { shell: "na-shell-abc123", runtime: "na-runtime-v1" };
+  const ORIGEN = "http://x";
+
+  /** Cache Storage en memoria, indexada por URL (como la Cache API sin Vary). */
+  function almacen(inicial: Record<string, Record<string, string>> = {}) {
+    const datos = new Map<string, Map<string, string>>();
+    for (const [nombre, entradas] of Object.entries(inicial)) datos.set(nombre, new Map(Object.entries(entradas)));
+    const storage = {
+      async open(nombre: string) {
+        if (!datos.has(nombre)) datos.set(nombre, new Map());
+        const c = datos.get(nombre)!;
+        return {
+          async match(req: Request) {
+            const cuerpo = c.get(new URL(req.url).pathname);
+            return cuerpo === undefined ? undefined : new Response(cuerpo, { status: 200 });
+          },
+          async put(req: Request, res: Response) {
+            c.set(new URL(req.url).pathname, await res.text());
+          },
+        };
+      },
+    };
+    return { storage, datos };
+  }
+
+  function redCortada() {
+    const pedidas: string[] = [];
+    const fetchFn = async (req: Request): Promise<Response> => {
+      pedidas.push(new URL(req.url).pathname);
+      throw new TypeError("Failed to fetch");
+    };
+    return { fetchFn, pedidas };
+  }
+
+  it("sirve desde el precaché del shell un asset que no está en na-runtime-v1, sin ir a la red", async () => {
+    for (const ruta of ["/assets/index-AbC123.js", "/assets/index-DeF456.css", "/assets/preload-helper-GhI789.js"]) {
+      const { storage, datos } = almacen({ [NOMBRES.shell]: { [ruta]: `precache:${ruta}` } });
+      const { fetchFn, pedidas } = redCortada();
+      const r = await runtimeCacheFirst(new Request(ORIGEN + ruta), storage, NOMBRES, fetchFn);
+      expect(await r.text()).toBe(`precache:${ruta}`);
+      expect(pedidas).toEqual([]);
+      expect(datos.get(NOMBRES.runtime)?.has(ruta) ?? false).toBe(false); // no se duplica en runtime
+    }
+  });
+
+  it("sigue sirviendo desde na-runtime-v1 lo que el precaché no incluye (three, VRM)", async () => {
+    const ruta = "/models/presentadora_provisional.vrm";
+    const { storage } = almacen({ [NOMBRES.shell]: {}, [NOMBRES.runtime]: { [ruta]: "vrm" } });
+    const { fetchFn, pedidas } = redCortada();
+    const r = await runtimeCacheFirst(new Request(ORIGEN + ruta), storage, NOMBRES, fetchFn);
+    expect(await r.text()).toBe("vrm");
+    expect(pedidas).toEqual([]);
+  });
+
+  it("si no está en ninguna caché va a la red y lo guarda en na-runtime-v1 (solo respuestas 200)", async () => {
+    const { storage, datos } = almacen();
+    const pedidas: string[] = [];
+    const fetchFn = async (req: Request) => {
+      pedidas.push(new URL(req.url).pathname);
+      return new URL(req.url).pathname.includes("falta") ? new Response("", { status: 404 }) : new Response("red", { status: 200 });
+    };
+    const r = await runtimeCacheFirst(new Request(ORIGEN + "/assets/three.module-X.js"), storage, NOMBRES, fetchFn);
+    expect(await r.text()).toBe("red");
+    expect(datos.get(NOMBRES.runtime)?.get("/assets/three.module-X.js")).toBe("red");
+    expect(datos.get(NOMBRES.shell)?.has("/assets/three.module-X.js") ?? false).toBe(false);
+    const r404 = await runtimeCacheFirst(new Request(ORIGEN + "/assets/falta.js"), storage, NOMBRES, fetchFn);
+    expect(r404.status).toBe(404);
+    expect(datos.get(NOMBRES.runtime)?.has("/assets/falta.js")).toBe(false);
+    expect(pedidas).toEqual(["/assets/three.module-X.js", "/assets/falta.js"]);
+  });
+
+  it("sin red y sin el asset en ninguna caché, el fallo de red llega a la página", async () => {
+    const { storage } = almacen({ [NOMBRES.shell]: {}, [NOMBRES.runtime]: {} });
+    const { fetchFn } = redCortada();
+    await expect(runtimeCacheFirst(new Request(ORIGEN + "/assets/x.js"), storage, NOMBRES, fetchFn)).rejects.toThrow("Failed to fetch");
   });
 });

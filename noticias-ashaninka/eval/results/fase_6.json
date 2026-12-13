@@ -1,7 +1,7 @@
 {
  "fase": 6,
- "commit": "8639c4ed0f6246867e57ea3d5d2763271386668d",
- "fecha": "2026-12-13T07:24:32+00:00",
+ "commit": "ab56e24f3b2ce98c775993fe4067facc65c603b1",
+ "fecha": "2026-12-13T14:18:13+00:00",
  "hardware": {
   "so": "Windows-10-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
@@ -159,7 +159,7 @@
    "assets/three.module-C8enonVg.js",
    "assets/viewer-BhSFwk5o.js"
   ],
-  "sw_js_gzip_bytes": 1303,
+  "sw_js_gzip_bytes": 1357,
   "precache_sw_archivos": [
    "/",
    "/assets/index-CU1dkHHk.css",
@@ -229,19 +229,19 @@
  },
  "pruebas": {
   "pytest": {
-   "total": 393,
-   "pasaron": 390,
+   "total": 403,
+   "pasaron": 400,
    "fallaron": 0,
    "omitidas": 3
   },
   "vitest": {
-   "total": 95,
-   "pasaron": 95,
+   "total": 99,
+   "pasaron": 99,
    "fallaron": 0
   },
   "e2e": {
-   "total": 35,
-   "pasaron": 35,
+   "total": 40,
+   "pasaron": 40,
    "fallaron": 0,
    "omitidas": 0
   }
@@ -340,19 +340,19 @@
   },
   "pruebas_pytest": {
    "meta": "0 fallos",
-   "valor": "390/393",
+   "valor": "400/403",
    "cumple": true,
    "nota": ""
   },
   "pruebas_vitest": {
    "meta": "0 fallos",
-   "valor": "95/95",
+   "valor": "99/99",
    "cumple": true,
    "nota": ""
   },
   "pruebas_e2e": {
    "meta": "0 fallos",
-   "valor": "35/35",
+   "valor": "40/40",
    "cumple": true,
    "nota": ""
   },
