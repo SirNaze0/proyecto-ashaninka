@@ -4,8 +4,8 @@
 //  - /static/news y /static/audio: caché primero (el audio se nombra por su hash: inmutable).
 //    Se guarda el archivo completo y se contesta 206 a las peticiones `Range`.
 //  - /api/catalog: red primero con la caché de respaldo (sin conexión).
-//  - /assets y /models (avatar): se guardan al usarse por primera vez.
-import { rangeResponse, strategyFor } from "./sw-logic";
+//  - /assets y /models: primero el precaché del shell; lo demás (avatar) se guarda al usarse por primera vez.
+import { rangeResponse, runtimeCacheFirst, strategyFor } from "./sw-logic";
 
 declare const self: ServiceWorkerGlobalScope;
 declare const __PRECACHE__: string[];
@@ -67,15 +67,6 @@ async function catalogNetworkFirst(req: Request): Promise<Response> {
   }
 }
 
-async function runtimeCacheFirst(req: Request): Promise<Response> {
-  const cache = await caches.open(RUNTIME);
-  const hit = await cache.match(req);
-  if (hit) return hit;
-  const net = await fetch(req);
-  if (net.ok && net.status === 200) await cache.put(req, net.clone());
-  return net;
-}
-
 async function shell(req: Request): Promise<Response> {
   const cache = await caches.open(SHELL);
   if (req.mode === "navigate") {
@@ -92,7 +83,7 @@ const HANDLERS = {
   shell,
   "news-cache-first": newsCacheFirst,
   "catalog-network-first": catalogNetworkFirst,
-  "runtime-cache-first": runtimeCacheFirst,
+  "runtime-cache-first": (req: Request) => runtimeCacheFirst(req, caches, { shell: SHELL, runtime: RUNTIME }, (r) => fetch(r)),
 };
 
 self.addEventListener("fetch", (e) => {

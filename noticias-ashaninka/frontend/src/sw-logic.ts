@@ -52,3 +52,34 @@ export function strategyFor(url: URL, method: string, isNavigation: boolean): St
   if (p.startsWith("/assets/") || p.startsWith("/models/")) return "runtime-cache-first";
   return "shell";
 }
+
+/** Lo que las estrategias usan de la Cache API (se inyecta para probarlas con vitest sin navegador). */
+export interface CacheLike {
+  match(req: Request): Promise<Response | undefined>;
+  put(req: Request, res: Response): Promise<void>;
+}
+export interface CacheStorageLike {
+  open(name: string): Promise<CacheLike>;
+}
+
+/**
+ * /assets y /models: caché primero. Mira antes el precaché del shell (index-*.js, *.css y los chunks que
+ * importa, guardados al instalar el SW) y después la caché de ejecución (three, VRM: se guardan al usarse).
+ * Solo si no está en ninguna va a la red y lo guarda en la de ejecución. Antes solo miraba la de ejecución
+ * y, sin la caché HTTP del navegador, el shell no arrancaba sin red (limitación 84, corregida 2026-12-13).
+ */
+export async function runtimeCacheFirst(
+  req: Request,
+  storage: CacheStorageLike,
+  names: { shell: string; runtime: string },
+  fetchFn: (req: Request) => Promise<Response>,
+): Promise<Response> {
+  const precache = await (await storage.open(names.shell)).match(req);
+  if (precache) return precache;
+  const cache = await storage.open(names.runtime);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const net = await fetchFn(req);
+  if (net.ok && net.status === 200) await cache.put(req, net.clone());
+  return net;
+}

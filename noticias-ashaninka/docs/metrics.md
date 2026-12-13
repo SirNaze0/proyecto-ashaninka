@@ -543,6 +543,31 @@ Entre configuraciones cambiaron de 2 a 3 de las 13 salidas. De este ensayo sale 
   2. La versión estricta queda en el mismo archivo con `test.fixme`: cuenta como **omitida**, no como
      aprobada, y es la prueba de aceptación de la corrección.
   3. El criterio de esta sección **no se da por cumplido**.
+- **Corrección y cierre (2026-12-13, aprobada por el responsable del proyecto; sustituye a la decisión
+  anterior).** Ni el criterio ni los tiempos de espera cambian.
+  - **Cambio.** `runtimeCacheFirst()` pasa de `sw.ts` a `sw-logic.ts`, con la Cache Storage y `fetch`
+    inyectados. Consulta primero el precaché del shell (`na-shell-*`), después `na-runtime-v1` y solo
+    entonces la red, y guarda en `na-runtime-v1` lo que baja. Las demás estrategias no cambian.
+  - **Prueba unitaria** (`tests/app-logic.test.ts`, 4 casos). La de un asset que solo está en el precaché
+    falló antes del cambio (`TypeError: Failed to fetch`: iba a la red) y pasa después.
+  - **Versión estricta** (paso 3b, sin `fixme`). **Pasa** (10,2 s), igual que la 1.ª prueba (12,9 s):
+    `avatar-offline.spec.ts` da 2 de 2, ninguna omitida.
+  - **Ampliación a C1–C3.** `e2e/offline-sw-estricto.spec.ts` aplica el mismo esquema: con red, SW al mando
+    y «Guardar»; luego borrar la caché HTTP, cortar la red con su control y recargar. C1 comprueba el
+    texto; C2 y C3 reproducen los 3 segmentos. Sin red no falla ninguna petición, salvo `POST /api/events`.
+    **Pasan** las 3.
+  - **Controles negativos** (ejecuciones temporales, no versionadas):
+    1. **Sin la corrección**, desactivada en el código, la versión estricta de C4 y las 3 de C1–C3
+       **fallan**: tras recargar sin red la app no arranca (no aparecen `[data-avatar-mode]`, `body` ni
+       `play`). La 1.ª prueba, con la caché HTTP, sigue pasando.
+    2. **Con la corrección**, la versión estricta de C4 **falla** si se borran también `na-shell-*` y
+       `na-runtime-v1`: la recarga da `net::ERR_FAILED`.
+    3. **Con la corrección**, la versión estricta de C4 **falla** si solo se quitan del precaché las 3
+       entradas `/assets/*` (`index-*.css`, `index-*.js` y `preload-helper-*.js`) y se conserva
+       `index.html`: la app no arranca en 60 s. Esos 3 archivos no estaban en `na-runtime-v1`, así que
+       el arranque sin red se debe a la consulta del precaché.
+  - **Resultado.** El criterio de esta sección **se cumple** en Chromium de escritorio con GPU, y C1–C4 se
+    abren sin red solo desde la Cache Storage del SW. **Queda pendiente** comprobarlo en un teléfono.
 
 ## M2: bytes reales por minuto frente a video (definido el 2026-12-13, antes de implementar y medir)
 

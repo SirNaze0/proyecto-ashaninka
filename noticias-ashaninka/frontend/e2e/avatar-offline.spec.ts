@@ -4,10 +4,10 @@
 //
 // 1.ª prueba: el uso real en Chromium, con la caché HTTP del navegador. Pasa, pero no atribuye el
 //    resultado al SW: también pasa si se borra na-runtime-v1 (control negativo del 2026-12-13).
-// 2.ª prueba: la versión estricta, sin caché HTTP. Hoy falla por un defecto conocido (limitación 84):
-//    strategyFor() manda /assets/* a runtime-cache-first, que no mira el precaché (na-shell-*), así que
-//    sin la caché HTTP el shell no arranca sin red. Queda en `fixme` (cuenta como omitida, no como
-//    aprobada) y es la prueba de aceptación de la corrección de sw-logic.ts.
+// 2.ª prueba: la versión estricta, sin caché HTTP: todo sale de la Cache Storage del SW. Fallaba por la
+//    limitación 84 (runtime-cache-first no miraba el precaché na-shell-* y el shell no arrancaba sin red);
+//    corregida el 2026-12-13 en sw-logic.ts. Control negativo (docs/metrics.md): si además se borran
+//    na-shell-* y na-runtime-v1, falla.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { clickPlay, emittedTypes, waitFinished } from "./helpers";
 
@@ -79,11 +79,6 @@ test("C4 sin conexión: tras abrirlo una vez con red, el avatar y el audio funci
 });
 
 test("C4 sin conexión solo desde la Cache Storage del SW, sin la caché HTTP del navegador", async ({ page, context }) => {
-  test.fixme(
-    true,
-    "defecto conocido (limitación 84): strategyFor() manda /assets/* a runtime-cache-first y el precaché del shell " +
-      "vive en na-shell-*; sin la caché HTTP la PWA no arranca sin red. Quitar este fixme al corregir sw-logic.ts.",
-  );
   await requireVrm(page);
   await primeraCargaConRed(page);
   // la caché HTTP del navegador también serviría C4 sin red; se borra (no toca la Cache Storage del SW)

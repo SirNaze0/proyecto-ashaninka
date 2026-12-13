@@ -104,7 +104,7 @@ Escrito a mano (no `vite-plugin-pwa`) para controlar las peticiones `Range` de `
 | *shell* (HTML, JS, CSS iniciales, manifiesto web, íconos) | precarga; lista inyectada al compilar (`vite.config.ts`); **sin el avatar** |
 | `/static/news/**`, `/static/audio/**` | caché primero; guarda el archivo **completo** y contesta **206** con `Content-Range` a las peticiones `Range` |
 | `/api/catalog**` | red primero; sin conexión, la última respuesta guardada |
-| `/assets/**`, `/models/**` (three, three-vrm, VRM) | se guardan al usarse por primera vez (C4 sin conexión) |
+| `/assets/**`, `/models/**` | caché primero: antes el precaché del *shell* (`index-*.js`, `*.css`), después `na-runtime-v1` (three, three-vrm, VRM, que se guardan al usarse por primera vez) y solo entonces la red (limitación 84, corregida el 2026-12-13) |
 | `POST /api/events`, `/api/synthesize` | directo a la red |
 
 «Guardar para escuchar sin conexión» (`src/app/offline.ts`) baja el manifiesto, los tiempos y el audio

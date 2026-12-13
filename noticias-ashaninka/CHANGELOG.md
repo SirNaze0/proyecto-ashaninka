@@ -11,8 +11,8 @@
     las peticiones del SW.
   - **Control negativo:** la prueba también pasa si se borra `na-runtime-v1`, así que no atribuye el
     resultado al SW.
-  - **Versión estricta, sin caché HTTP:** falla por un defecto del SW y queda en `test.fixme` (cuenta como
-    omitida).
+  - **Versión estricta, sin caché HTTP:** fallaba por un defecto del SW (limitación 84). Pasa desde su
+    corrección (ver «Corregido»).
 - **M2: bytes reales por minuto frente a video.** Lo forman `eval/fase6/bytes.py`,
   `frontend/scripts/bytes_m2.mjs` y `backend/tests/unit/test_bytes_m2.py`, con el resultado en
   `eval/results/bytes.json`. El protocolo y el resultado están en `docs/metrics.md`.
@@ -24,11 +24,23 @@
   - **Validación:** la capa 2 se aparta más de un 10 % en C1 y en C3/C4. La diferencia son las cabeceras
     HTTP (633–787 B por respuesta, de ellos 271 B de CSP), que la capa 1 no cuenta.
 
-### Detectado (sin corregir)
-- **El shell de la PWA no arranca sin red desde la caché del SW** (limitación 84). `strategyFor()` manda
-  `/assets/*` a `runtime-cache-first`, que no consulta el precaché (`na-shell-*`). Sin red, la app arranca
-  solo gracias a la caché HTTP del navegador. La corrección (en `sw-logic.ts`) queda pendiente de
-  aprobación, porque este cierre no toca código de la PWA.
+### Corregido
+- **El shell de la PWA no arrancaba sin red desde la caché del SW** (limitación 84, detectada y corregida
+  el 2026-12-13, con aprobación del responsable del proyecto).
+  - **Causa:** `strategyFor()` manda `/assets/*` a `runtime-cache-first`, que no consultaba el precaché
+    (`na-shell-*`). Sin red, la app arrancaba solo gracias a la caché HTTP del navegador.
+  - **Cambio:** `runtimeCacheFirst()` pasa a `src/sw-logic.ts`, con la Cache Storage y `fetch` inyectados.
+    Consulta primero el precaché del shell, después `na-runtime-v1` y luego la red. Las demás estrategias
+    no cambian.
+  - **Pruebas:**
+    - 4 vitest en `tests/app-logic.test.ts`; la del precaché falló antes del cambio.
+    - Se quita el `fixme` de la versión estricta de `avatar-offline.spec.ts` (C4).
+    - `e2e/offline-sw-estricto.spec.ts` (nueva): C1–C3 sin red y sin la caché HTTP.
+  - **Controles negativos:**
+    - Sin la corrección, las 4 pruebas estrictas fallan.
+    - Con la corrección, C4 falla si se borran `na-shell-*` y `na-runtime-v1`, o solo los `/assets/*` del
+      precaché.
+  - **Documentación:** `docs/metrics.md`, «C4 sin conexión tras la primera carga».
 
 ### Documentación
 - `resumen_fase3.md` (las dos copias): nota de procedencia de `fase_3.json`.

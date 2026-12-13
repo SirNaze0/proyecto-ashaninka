@@ -79,16 +79,18 @@ significativa que usa el artículo.
 
 - **Actual:** «Así, el hablante ve, escucha y lee la noticia en su lengua aunque en ese momento no
   disponga de internet.»
-- **Propuesto:** «Una vez abierta o guardada con conexión, la noticia se reproduce sin internet en las
-  cuatro condiciones, avatar incluido. Así lo verifican pruebas de extremo a extremo en Chromium de
-  escritorio. Hoy, el arranque de la aplicación sin red depende de la caché HTTP del navegador: existe un
-  defecto conocido del service worker, con corrección pendiente, que le impide arrancar solo desde su
-  propia caché. Falta comprobarlo en teléfonos.»
+- **Propuesto:** «Una vez abierta o guardada con conexión, la noticia se abre y se reproduce sin internet
+  en las cuatro condiciones, avatar incluido, solo desde la caché del service worker, sin depender de la
+  caché del navegador. Así lo verifican pruebas de extremo a extremo en Chromium de escritorio. Falta
+  comprobarlo en teléfonos.»
 - **Evidencia:**
-  - `fase_4.json`, `offline`: C1–C3, 9 casos.
-  - `frontend/e2e/avatar-offline.spec.ts`: C4 sin red pasa con la caché HTTP. La versión estricta (solo
-    Cache Storage) queda en `fixme`.
-  - `docs/limitations.md`, limitación 84, y `docs/metrics.md`, «C4 sin conexión tras la primera carga».
+  - `fase_4.json`, `offline`: C1–C3, 9 casos, con la caché HTTP del navegador.
+  - `frontend/e2e/offline-sw-estricto.spec.ts` (C1–C3) y `frontend/e2e/avatar-offline.spec.ts` (C4):
+    pasan sin la caché HTTP, solo con la Cache Storage del SW.
+  - Controles negativos: sin la corrección, las cuatro pruebas estrictas fallan. La de C4 también falla
+    si se borran las cachés del SW o solo los `/assets/*` del precaché.
+  - `docs/limitations.md`, limitación 84 (corregida el 2026-12-13), y `docs/metrics.md`, «C4 sin conexión
+    tras la primera carga».
 
 ### A6 · §3.7 «Proceso y estructura»: despliegue
 
@@ -147,13 +149,13 @@ significativa que usa el artículo.
   |---|---|---|
   | 7. Servicio web | Construcción y arranque de la imagen Docker; HTTPS con dominio real; repetir las mediciones en el servidor desplegado; autenticación de las rutas de escritura y exportación; síntesis en vivo con primer audio en menos de 2 s | Servidor y dominio; desarrollo |
 
-- **Fila «8. Caché»:** añadir a «Pendiente»: «arranque sin red solo desde la caché del service worker
-  (defecto conocido)».
+- **Fila «8. Caché»:** añadir a «Pendiente»: «comprobar en teléfonos el uso sin conexión, que en
+  Chromium de escritorio ya funciona solo desde la caché del service worker».
 - **Evidencia:**
   - `fase_6.json`, `criterios`: `docker_build_y_arranque`, `https_real_dominio` y
     `banco_en_servidor_6_3` están pendientes.
   - `fase_2.json`, `metas.ttfa_p95_menor_2s_c1` = `false`.
-  - Limitaciones 59, 65, 77 y 84.
+  - Limitaciones 59, 65 y 77, y la 84, corregida el 2026-12-13.
 
 ### A11 · §3.4 «Algoritmo»: alternativa de síntesis
 
@@ -311,8 +313,9 @@ significativa que usa el artículo.
 | Hueco entre segmentos (peor mediana / peor p95) | 7,6 / 20,1 ms | Medido (Chromium) | `fase_4.json`, `criterios.hueco_entre_segmentos` |
 | FPS en C4 con GPU (normal / CPU 4×) | 60 / 60 | Medido (RTX 3060 Ti) | `fase_4.json`, `criterios.fps_60_c4_con_gpu` |
 | Degradación (sin WebGL / FPS bajos / normal) | imagen fija / imagen fija / avatar | Medido (Chromium) | `fase_4.json`, `criterios.degradacion_probada` |
-| Sin conexión C1–C3 | 9 casos correctos (con la caché HTTP del navegador; ver A5) | Medido (Chromium) | `fase_4.json`, `offline` |
-| Sin conexión C4 | pasa con la caché HTTP; la versión estricta falla por la limitación 84 | Medido (E2E, 2026-12-13) | `frontend/e2e/avatar-offline.spec.ts`; `docs/metrics.md` |
+| Sin conexión C1–C3 | 9 casos correctos (con la caché HTTP del navegador) | Medido (Chromium) | `fase_4.json`, `offline` |
+| Sin conexión C1–C3, solo desde la caché del SW | 3 de 3 pasan; sin la corrección, fallan | Medido (E2E, 2026-12-13) | `frontend/e2e/offline-sw-estricto.spec.ts`; `docs/metrics.md` |
+| Sin conexión C4 (avatar), con la caché HTTP y solo desde la caché del SW | 2 de 2 pasan; los controles negativos fallan como se espera | Medido (E2E, 2026-12-13) | `frontend/e2e/avatar-offline.spec.ts`; `docs/metrics.md`; limitación 84 (corregida) |
 | Android de gama media real | — | **Pendiente (dispositivo)** | `fase_4.json`, `criterios.android_gama_media_real` |
 
 ### B.5 Fase 5: diseño experimental (commit `1052fef`)
@@ -339,7 +342,8 @@ significativa que usa el artículo.
 | Build de Docker, HTTPS real, banco en servidor, README probado por otra persona, escucha real | — | **Pendiente (infraestructura o personas)** | `fase_6.json`, `criterios` |
 
 `fase_6.json` es anterior a este cierre. La rama `feat/cierre-v1` añade 10 pruebas pytest (M2) y 2 E2E:
-una pasa y otra queda en `fixme`. Se contarán al volver a ejecutar `scripts/verify.sh`.
+las dos pasan tras corregir el SW, que además añade 4 pruebas vitest y 3 E2E de C1–C3 sin red. Se contarán
+al volver a ejecutar `scripts/verify.sh`.
 
 ### B.7 M2: bytes por minuto frente a video (`eval/results/bytes.json`)
 
