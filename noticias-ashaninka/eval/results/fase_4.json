@@ -1,9 +1,9 @@
 {
  "fase": 4,
- "commit": "c8faa73772d2284b138242c5b5449405c8551ceb",
- "fecha": "2026-10-13T01:39:14+00:00",
+ "commit": "34af88ef83aef7f2604458488b641d53be984c28",
+ "fecha": "2026-12-13T01:21:15+00:00",
  "hardware": {
-  "so": "Windows-10-10.0.26200-SP0",
+  "so": "Windows-10-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
   "nucleos_logicos": 12,
   "ram_gb": 15.8,
@@ -290,35 +290,35 @@
   "regla": "30 pseudo-noticias de 3 líneas consecutivas del split dev (docs/metrics.md)"
  },
  "paquete": {
-  "inicial_gzip_bytes": 18707,
+  "inicial_gzip_bytes": 31880,
   "inicial_archivos": [
-   "assets/index-DXybdssm.css",
-   "assets/index-DxElneLw.js",
-   "assets/preload-helper-16o3wP52.js",
+   "assets/index-CU1dkHHk.css",
+   "assets/index-LzTuMRdD.js",
+   "assets/preload-helper-B0uLj6Uu.js",
    "index.html"
   ],
-  "diferido_gzip_bytes": 234154,
+  "diferido_gzip_bytes": 234351,
   "diferido_archivos": [
-   "assets/AvatarPanel-DoxGZN4Z.js",
+   "assets/AvatarPanel-BimBNCiO.js",
    "assets/GLTFLoader-BIuxjdlN.js",
-   "assets/create-avatar-Y-WuXu0O.js",
+   "assets/create-avatar-Cq94d2iw.js",
    "assets/three-vrm.module-6fMmVtoZ.js",
    "assets/three.module-C8enonVg.js",
-   "assets/viewer-BoX87CjN.js"
+   "assets/viewer-CQA5n_kJ.js"
   ],
-  "sw_js_gzip_bytes": 1290,
+  "sw_js_gzip_bytes": 1304,
   "precache_sw_archivos": [
    "/",
-   "/assets/index-DXybdssm.css",
-   "/assets/index-DxElneLw.js",
-   "/assets/preload-helper-16o3wP52.js",
+   "/assets/index-CU1dkHHk.css",
+   "/assets/index-LzTuMRdD.js",
+   "/assets/preload-helper-B0uLj6Uu.js",
    "/icon-192.png",
    "/icon.svg",
    "/index.html",
    "/manifest.webmanifest",
    "/presentadora_fija.svg"
   ],
-  "precache_sw_gzip_bytes": 20415,
+  "precache_sw_gzip_bytes": 33588,
   "precache_sw_incluye_avatar": false,
   "presupuesto_inicial_bytes": 3145728,
   "cumple_presupuesto_inicial": true,
@@ -326,7 +326,7 @@
   "vrm_provisional_bytes": 2525972,
   "vrm_meta_final_bytes": 2097152,
   "vrm_cumple_meta_2mb": false,
-  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2778833
+  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2792203
  },
  "carga": {
   "filas": [
@@ -334,1457 +334,1458 @@
     "perfil": "sin-limite",
     "condicion": "C1",
     "news_id": 1,
-    "bytes_iniciales": 21115,
+    "bytes_iniciales": 37591,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21115,
+    "bytes_total": 37591,
     "peticiones": 6,
     "por_extension": {
-     "api": 2043,
-     "css": 1507,
-     "js": 17565
+     "api": 3640,
+     "js": 28685,
+     "css": 5266
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C1",
     "news_id": 2,
-    "bytes_iniciales": 21123,
+    "bytes_iniciales": 37598,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21123,
+    "bytes_total": 37598,
     "peticiones": 6,
     "por_extension": {
-     "api": 2051,
-     "css": 1507,
-     "js": 17565
+     "api": 3647,
+     "js": 28685,
+     "css": 5266
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C1",
     "news_id": 3,
-    "bytes_iniciales": 21050,
+    "bytes_iniciales": 37526,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21050,
+    "bytes_total": 37526,
     "peticiones": 6,
     "por_extension": {
-     "api": 1978,
-     "js": 17565,
-     "css": 1507
+     "api": 3575,
+     "js": 28685,
+     "css": 5266
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C1",
     "news_id": 4,
-    "bytes_iniciales": 21133,
+    "bytes_iniciales": 37608,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21133,
+    "bytes_total": 37608,
     "peticiones": 6,
     "por_extension": {
-     "api": 2061,
-     "css": 1507,
-     "js": 17565
+     "api": 3657,
+     "js": 28685,
+     "css": 5266
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C1",
     "news_id": 5,
-    "bytes_iniciales": 21228,
+    "bytes_iniciales": 37703,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21228,
+    "bytes_total": 37703,
     "peticiones": 6,
     "por_extension": {
-     "api": 2156,
-     "css": 1507,
-     "js": 17565
+     "api": 3752,
+     "js": 28685,
+     "css": 5266
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C2",
     "news_id": 1,
-    "bytes_iniciales": 33528,
+    "bytes_iniciales": 51017,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 33528,
+    "bytes_total": 51017,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 1467,
-     "opus": 11613
+     "api": 2972,
+     "js": 28685,
+     "css": 5266,
+     "json": 1974,
+     "opus": 12120
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C2",
     "news_id": 2,
-    "bytes_iniciales": 28601,
+    "bytes_iniciales": 46089,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 28601,
+    "bytes_total": 46089,
     "peticiones": 8,
     "por_extension": {
-     "api": 1375,
-     "css": 1507,
-     "js": 17565,
-     "json": 1507,
-     "opus": 6647
+     "api": 2971,
+     "css": 5266,
+     "js": 28685,
+     "json": 2013,
+     "opus": 7154
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C2",
     "news_id": 3,
-    "bytes_iniciales": 28728,
+    "bytes_iniciales": 46216,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 28728,
+    "bytes_total": 46216,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "js": 17565,
-     "css": 1507,
-     "json": 1429,
-     "opus": 6851
+     "api": 2972,
+     "js": 28685,
+     "css": 5266,
+     "json": 1935,
+     "opus": 7358
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C2",
     "news_id": 4,
-    "bytes_iniciales": 39005,
+    "bytes_iniciales": 56494,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 39005,
+    "bytes_total": 56494,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "js": 17565,
-     "css": 1507,
-     "json": 1439,
-     "opus": 17118
+     "api": 2972,
+     "js": 28685,
+     "css": 5266,
+     "json": 1946,
+     "opus": 17625
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C2",
     "news_id": 5,
-    "bytes_iniciales": 34638,
+    "bytes_iniciales": 52127,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 34638,
+    "bytes_total": 52127,
     "peticiones": 8,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 1560,
-     "opus": 12628
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 2067,
+     "opus": 13135
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 1,
-    "bytes_iniciales": 44975,
+    "bytes_iniciales": 63985,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 44975,
+    "bytes_total": 63985,
     "peticiones": 11,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 12914,
-     "opus": 11613
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 14942,
+     "opus": 12120
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 2,
-    "bytes_iniciales": 37387,
+    "bytes_iniciales": 56903,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 37387,
+    "bytes_total": 56903,
     "peticiones": 12,
     "por_extension": {
-     "api": 1375,
-     "css": 1507,
-     "js": 17565,
-     "json": 10293,
-     "opus": 6647
+     "api": 2971,
+     "js": 28685,
+     "css": 5266,
+     "json": 12827,
+     "opus": 7154
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 3,
-    "bytes_iniciales": 37172,
+    "bytes_iniciales": 56181,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 37172,
+    "bytes_total": 56181,
     "peticiones": 11,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 9873,
-     "opus": 6851
+     "api": 2972,
+     "js": 28685,
+     "css": 5266,
+     "json": 11900,
+     "opus": 7358
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 4,
-    "bytes_iniciales": 45675,
+    "bytes_iniciales": 64178,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 45675,
+    "bytes_total": 64178,
     "peticiones": 10,
     "por_extension": {
-     "api": 1376,
-     "js": 17565,
-     "css": 1507,
-     "json": 8109,
-     "opus": 17118
+     "api": 2972,
+     "js": 28685,
+     "css": 5266,
+     "json": 9630,
+     "opus": 17625
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 5,
-    "bytes_iniciales": 48213,
+    "bytes_iniciales": 67730,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 48213,
+    "bytes_total": 67730,
     "peticiones": 12,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 15135,
-     "opus": 12628
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 17670,
+     "opus": 13135
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 6,
-    "bytes_iniciales": 45085,
+    "bytes_iniciales": 64095,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 45085,
+    "bytes_total": 64095,
     "peticiones": 11,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 12111,
-     "opus": 12524
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 14139,
+     "opus": 13031
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 7,
-    "bytes_iniciales": 32305,
+    "bytes_iniciales": 50301,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 32305,
+    "bytes_total": 50301,
     "peticiones": 9,
     "por_extension": {
-     "api": 1377,
-     "js": 17565,
-     "css": 1507,
-     "json": 3599,
-     "opus": 8257
+     "api": 2973,
+     "css": 5266,
+     "js": 28685,
+     "json": 4613,
+     "opus": 8764
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 8,
-    "bytes_iniciales": 62180,
+    "bytes_iniciales": 80683,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 62180,
+    "bytes_total": 80683,
     "peticiones": 10,
     "por_extension": {
-     "api": 1377,
-     "js": 17565,
-     "css": 1507,
-     "json": 10864,
-     "opus": 30867
+     "api": 2973,
+     "js": 28685,
+     "css": 5266,
+     "json": 12385,
+     "opus": 31374
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 9,
-    "bytes_iniciales": 41333,
+    "bytes_iniciales": 60343,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 41333,
+    "bytes_total": 60343,
     "peticiones": 11,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 10011,
-     "opus": 10872
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 12039,
+     "opus": 11379
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 10,
-    "bytes_iniciales": 34641,
+    "bytes_iniciales": 53145,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 34641,
+    "bytes_total": 53145,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 6400,
-     "opus": 7790
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 7922,
+     "opus": 8297
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 11,
-    "bytes_iniciales": 48861,
+    "bytes_iniciales": 67871,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 48861,
+    "bytes_total": 67871,
     "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 13054,
-     "opus": 15355
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 15082,
+     "opus": 15862
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 12,
-    "bytes_iniciales": 48622,
+    "bytes_iniciales": 67633,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 48622,
+    "bytes_total": 67633,
     "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 14661,
-     "opus": 13509
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 16690,
+     "opus": 14016
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 13,
-    "bytes_iniciales": 50893,
+    "bytes_iniciales": 69903,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 50893,
+    "bytes_total": 69903,
     "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 10799,
-     "opus": 19642
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 12827,
+     "opus": 20149
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 14,
-    "bytes_iniciales": 46857,
+    "bytes_iniciales": 65867,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 46857,
+    "bytes_total": 65867,
     "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 11761,
-     "opus": 14644
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 13789,
+     "opus": 15151
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 15,
-    "bytes_iniciales": 60794,
+    "bytes_iniciales": 79298,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 60794,
+    "bytes_total": 79298,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 14947,
-     "opus": 25395
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 16469,
+     "opus": 25902
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 16,
-    "bytes_iniciales": 42202,
+    "bytes_iniciales": 60705,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 42202,
+    "bytes_total": 60705,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 8980,
-     "opus": 12770
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 10501,
+     "opus": 13277
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 17,
-    "bytes_iniciales": 35698,
+    "bytes_iniciales": 53694,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 35698,
+    "bytes_total": 53694,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 4127,
-     "opus": 11120
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 5141,
+     "opus": 11627
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 18,
-    "bytes_iniciales": 53787,
+    "bytes_iniciales": 72796,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 53787,
+    "bytes_total": 72796,
     "peticiones": 11,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 14330,
-     "opus": 19006
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 16357,
+     "opus": 19513
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 19,
-    "bytes_iniciales": 38671,
+    "bytes_iniciales": 56667,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 38671,
+    "bytes_total": 56667,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 4629,
-     "opus": 13591
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 5643,
+     "opus": 14098
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 20,
-    "bytes_iniciales": 54253,
+    "bytes_iniciales": 73264,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 54253,
+    "bytes_total": 73264,
     "peticiones": 11,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 13458,
-     "opus": 20345
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 15487,
+     "opus": 20852
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 21,
-    "bytes_iniciales": 99237,
+    "bytes_iniciales": 117740,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 99237,
+    "bytes_total": 117740,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 16276,
-     "opus": 62509
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 17797,
+     "opus": 63016
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 22,
-    "bytes_iniciales": 33295,
+    "bytes_iniciales": 51798,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 33295,
+    "bytes_total": 51798,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 5796,
-     "opus": 7048
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 7317,
+     "opus": 7555
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 23,
-    "bytes_iniciales": 36151,
+    "bytes_iniciales": 54655,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 36151,
+    "bytes_total": 54655,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 7025,
-     "opus": 8675
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 8547,
+     "opus": 9182
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 24,
-    "bytes_iniciales": 44260,
+    "bytes_iniciales": 62763,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 44260,
+    "bytes_total": 62763,
     "peticiones": 10,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 8024,
-     "opus": 15786
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 9545,
+     "opus": 16293
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 25,
-    "bytes_iniciales": 52108,
+    "bytes_iniciales": 70104,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 52108,
+    "bytes_total": 70104,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 6548,
-     "opus": 25109
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 7562,
+     "opus": 25616
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 26,
-    "bytes_iniciales": 41867,
+    "bytes_iniciales": 59863,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 41867,
+    "bytes_total": 59863,
     "peticiones": 9,
     "por_extension": {
-     "api": 1378,
-     "js": 17565,
-     "css": 1507,
-     "json": 5231,
-     "opus": 16186
+     "api": 2974,
+     "js": 28685,
+     "css": 5266,
+     "json": 6245,
+     "opus": 16693
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 27,
-    "bytes_iniciales": 57800,
+    "bytes_iniciales": 76810,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 57800,
+    "bytes_total": 76810,
     "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "js": 17565,
-     "css": 1507,
-     "json": 14127,
-     "opus": 23221
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 16155,
+     "opus": 23728
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 28,
-    "bytes_iniciales": 36838,
+    "bytes_iniciales": 54834,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 36838,
+    "bytes_total": 54834,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 4089,
-     "opus": 12298
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 5103,
+     "opus": 12805
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 29,
-    "bytes_iniciales": 37442,
+    "bytes_iniciales": 55945,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 37442,
+    "bytes_total": 55945,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 8043,
-     "opus": 8948
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 9564,
+     "opus": 9455
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C3",
     "news_id": 30,
-    "bytes_iniciales": 44099,
+    "bytes_iniciales": 62602,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 44099,
+    "bytes_total": 62602,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 8371,
-     "opus": 15277
+     "api": 2975,
+     "js": 28685,
+     "css": 5266,
+     "json": 9892,
+     "opus": 15784
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C4",
     "news_id": 1,
-    "bytes_iniciales": 44975,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2807826,
-    "peticiones": 18,
+    "bytes_iniciales": 65100,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2832009,
+    "peticiones": 19,
     "por_extension": {
-     "api": 1376,
-     "js": 254196,
-     "css": 1507,
-     "json": 12914,
-     "opus": 11613,
-     "vrm": 2526220
+     "api": 2972,
+     "css": 5266,
+     "js": 268867,
+     "json": 14942,
+     "opus": 12120,
+     "vrm": 2526727,
+     "svg": 1115
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C4",
     "news_id": 2,
-    "bytes_iniciales": 37387,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2800238,
+    "bytes_iniciales": 56903,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2823812,
     "peticiones": 19,
     "por_extension": {
-     "api": 1375,
-     "js": 254196,
-     "css": 1507,
-     "json": 10293,
-     "opus": 6647,
-     "vrm": 2526220
+     "api": 2971,
+     "js": 268867,
+     "css": 5266,
+     "json": 12827,
+     "opus": 7154,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C4",
     "news_id": 3,
-    "bytes_iniciales": 37172,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2800023,
+    "bytes_iniciales": 56181,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2823090,
     "peticiones": 18,
     "por_extension": {
-     "api": 1376,
-     "js": 254196,
-     "css": 1507,
-     "json": 9873,
-     "opus": 6851,
-     "vrm": 2526220
+     "api": 2972,
+     "js": 268867,
+     "css": 5266,
+     "json": 11900,
+     "opus": 7358,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C4",
     "news_id": 4,
-    "bytes_iniciales": 45675,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2808526,
+    "bytes_iniciales": 64178,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2831087,
     "peticiones": 17,
     "por_extension": {
-     "api": 1376,
-     "js": 254196,
-     "css": 1507,
-     "json": 8109,
-     "opus": 17118,
-     "vrm": 2526220
+     "api": 2972,
+     "css": 5266,
+     "js": 268867,
+     "json": 9630,
+     "opus": 17625,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "sin-limite",
     "condicion": "C4",
     "news_id": 5,
-    "bytes_iniciales": 48213,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2811064,
+    "bytes_iniciales": 67730,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2834639,
     "peticiones": 19,
     "por_extension": {
-     "api": 1378,
-     "js": 254196,
-     "css": 1507,
-     "json": 15135,
-     "opus": 12628,
-     "vrm": 2526220
+     "api": 2974,
+     "js": 268867,
+     "css": 5266,
+     "json": 17670,
+     "opus": 13135,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C1",
     "news_id": 1,
-    "bytes_iniciales": 21115,
+    "bytes_iniciales": 37591,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21115,
+    "bytes_total": 37591,
     "peticiones": 6,
     "por_extension": {
-     "api": 2043,
-     "css": 1507,
-     "js": 17565
+     "api": 3640,
+     "css": 5266,
+     "js": 28685
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C1",
     "news_id": 2,
-    "bytes_iniciales": 21123,
+    "bytes_iniciales": 37598,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21123,
+    "bytes_total": 37598,
     "peticiones": 6,
     "por_extension": {
-     "api": 2051,
-     "css": 1507,
-     "js": 17565
+     "api": 3647,
+     "css": 5266,
+     "js": 28685
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C1",
     "news_id": 3,
-    "bytes_iniciales": 21050,
+    "bytes_iniciales": 37526,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21050,
+    "bytes_total": 37526,
     "peticiones": 6,
     "por_extension": {
-     "api": 1978,
-     "css": 1507,
-     "js": 17565
+     "api": 3575,
+     "css": 5266,
+     "js": 28685
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C1",
     "news_id": 4,
-    "bytes_iniciales": 21133,
+    "bytes_iniciales": 37608,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21133,
+    "bytes_total": 37608,
     "peticiones": 6,
     "por_extension": {
-     "api": 2061,
-     "css": 1507,
-     "js": 17565
+     "api": 3657,
+     "css": 5266,
+     "js": 28685
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C1",
     "news_id": 5,
-    "bytes_iniciales": 21228,
+    "bytes_iniciales": 37703,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 21228,
+    "bytes_total": 37703,
     "peticiones": 6,
     "por_extension": {
-     "api": 2156,
-     "css": 1507,
-     "js": 17565
+     "api": 3752,
+     "css": 5266,
+     "js": 28685
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C2",
     "news_id": 1,
-    "bytes_iniciales": 33528,
+    "bytes_iniciales": 51017,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 33528,
+    "bytes_total": 51017,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 1467,
-     "opus": 11613
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 1974,
+     "opus": 12120
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C2",
     "news_id": 2,
-    "bytes_iniciales": 28601,
+    "bytes_iniciales": 46089,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 28601,
+    "bytes_total": 46089,
     "peticiones": 8,
     "por_extension": {
-     "api": 1375,
-     "css": 1507,
-     "js": 17565,
-     "json": 1507,
-     "opus": 6647
+     "api": 2971,
+     "css": 5266,
+     "js": 28685,
+     "json": 2013,
+     "opus": 7154
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C2",
     "news_id": 3,
-    "bytes_iniciales": 28728,
+    "bytes_iniciales": 46216,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 28728,
+    "bytes_total": 46216,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 1429,
-     "opus": 6851
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 1935,
+     "opus": 7358
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C2",
     "news_id": 4,
-    "bytes_iniciales": 39005,
+    "bytes_iniciales": 56494,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 39005,
+    "bytes_total": 56494,
     "peticiones": 8,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 1439,
-     "opus": 17118
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 1946,
+     "opus": 17625
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C2",
     "news_id": 5,
-    "bytes_iniciales": 34638,
+    "bytes_iniciales": 52127,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 34638,
+    "bytes_total": 52127,
     "peticiones": 8,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 1560,
-     "opus": 12628
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 2067,
+     "opus": 13135
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 1,
-    "bytes_iniciales": 43523,
+    "bytes_iniciales": 63985,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 43523,
-    "peticiones": 10,
+    "bytes_total": 63985,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 11462,
-     "opus": 11613
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 14942,
+     "opus": 12120
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 2,
-    "bytes_iniciales": 32360,
+    "bytes_iniciales": 50862,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 32360,
+    "bytes_total": 50862,
     "peticiones": 10,
     "por_extension": {
-     "api": 1375,
-     "css": 1507,
-     "js": 17565,
-     "json": 5266,
-     "opus": 6647
+     "api": 2971,
+     "css": 5266,
+     "js": 28685,
+     "json": 6786,
+     "opus": 7154
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 3,
-    "bytes_iniciales": 34895,
+    "bytes_iniciales": 53397,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 34895,
+    "bytes_total": 53397,
     "peticiones": 10,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 7596,
-     "opus": 6851
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 9116,
+     "opus": 7358
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 4,
-    "bytes_iniciales": 45675,
+    "bytes_iniciales": 64178,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 45675,
+    "bytes_total": 64178,
     "peticiones": 10,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 17565,
-     "json": 8109,
-     "opus": 17118
+     "api": 2972,
+     "css": 5266,
+     "js": 28685,
+     "json": 9630,
+     "opus": 17625
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 5,
-    "bytes_iniciales": 41735,
+    "bytes_iniciales": 60238,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 41735,
+    "bytes_total": 60238,
     "peticiones": 10,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 8657,
-     "opus": 12628
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 10178,
+     "opus": 13135
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 6,
-    "bytes_iniciales": 39456,
+    "bytes_iniciales": 57959,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 39456,
+    "bytes_total": 57959,
     "peticiones": 10,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 6482,
-     "opus": 12524
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 8003,
+     "opus": 13031
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 7,
-    "bytes_iniciales": 32305,
+    "bytes_iniciales": 50301,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 32305,
+    "bytes_total": 50301,
     "peticiones": 9,
     "por_extension": {
-     "api": 1377,
-     "css": 1507,
-     "js": 17565,
-     "json": 3599,
-     "opus": 8257
+     "api": 2973,
+     "css": 5266,
+     "js": 28685,
+     "json": 4613,
+     "opus": 8764
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 8,
-    "bytes_iniciales": 62180,
+    "bytes_iniciales": 80683,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 62180,
+    "bytes_total": 80683,
     "peticiones": 10,
     "por_extension": {
-     "api": 1377,
-     "css": 1507,
-     "js": 17565,
-     "json": 10864,
-     "opus": 30867
+     "api": 2973,
+     "css": 5266,
+     "js": 28685,
+     "json": 12385,
+     "opus": 31374
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 9,
-    "bytes_iniciales": 38425,
+    "bytes_iniciales": 56928,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 38425,
+    "bytes_total": 56928,
     "peticiones": 10,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 7103,
-     "opus": 10872
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 8624,
+     "opus": 11379
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 10,
-    "bytes_iniciales": 34641,
+    "bytes_iniciales": 53145,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 34641,
+    "bytes_total": 53145,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 6400,
-     "opus": 7790
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 7922,
+     "opus": 8297
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 11,
-    "bytes_iniciales": 43720,
+    "bytes_iniciales": 67871,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 43720,
-    "peticiones": 10,
+    "bytes_total": 67871,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 7913,
-     "opus": 15355
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 15082,
+     "opus": 15862
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 12,
-    "bytes_iniciales": 41788,
+    "bytes_iniciales": 67633,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 41788,
-    "peticiones": 10,
+    "bytes_total": 67633,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 7827,
-     "opus": 13509
+     "api": 2976,
+     "js": 28685,
+     "css": 5266,
+     "json": 16690,
+     "opus": 14016
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 13,
-    "bytes_iniciales": 47808,
+    "bytes_iniciales": 66311,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 47808,
+    "bytes_total": 66311,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 7714,
-     "opus": 19642
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 9235,
+     "opus": 20149
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 14,
-    "bytes_iniciales": 43615,
+    "bytes_iniciales": 65867,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 43615,
-    "peticiones": 10,
+    "bytes_total": 65867,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 8519,
-     "opus": 14644
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 13789,
+     "opus": 15151
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 15,
-    "bytes_iniciales": 60794,
+    "bytes_iniciales": 79298,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 60794,
+    "bytes_total": 79298,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 14947,
-     "opus": 25395
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 16469,
+     "opus": 25902
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 16,
-    "bytes_iniciales": 42202,
+    "bytes_iniciales": 60705,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 42202,
+    "bytes_total": 60705,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 8980,
-     "opus": 12770
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 10501,
+     "opus": 13277
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 17,
-    "bytes_iniciales": 35698,
+    "bytes_iniciales": 53694,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 35698,
+    "bytes_total": 53694,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 4127,
-     "opus": 11120
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 5141,
+     "opus": 11627
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 18,
-    "bytes_iniciales": 49383,
+    "bytes_iniciales": 67885,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 49383,
+    "bytes_total": 67885,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 9926,
-     "opus": 19006
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 11446,
+     "opus": 19513
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 19,
-    "bytes_iniciales": 38671,
+    "bytes_iniciales": 56667,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 38671,
+    "bytes_total": 56667,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 4629,
-     "opus": 13591
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 5643,
+     "opus": 14098
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 20,
-    "bytes_iniciales": 49613,
+    "bytes_iniciales": 73264,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 49613,
-    "peticiones": 10,
+    "bytes_total": 73264,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 8818,
-     "opus": 20345
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 15487,
+     "opus": 20852
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 21,
-    "bytes_iniciales": 99237,
+    "bytes_iniciales": 117740,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 99237,
+    "bytes_total": 117740,
     "peticiones": 10,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 16276,
-     "opus": 62509
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 17797,
+     "opus": 63016
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 22,
-    "bytes_iniciales": 33295,
+    "bytes_iniciales": 51798,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 33295,
+    "bytes_total": 51798,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 5796,
-     "opus": 7048
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 7317,
+     "opus": 7555
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 23,
-    "bytes_iniciales": 36151,
+    "bytes_iniciales": 54655,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 36151,
+    "bytes_total": 54655,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 7025,
-     "opus": 8675
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 8547,
+     "opus": 9182
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 24,
-    "bytes_iniciales": 44260,
+    "bytes_iniciales": 62763,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 44260,
+    "bytes_total": 62763,
     "peticiones": 10,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 8024,
-     "opus": 15786
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 9545,
+     "opus": 16293
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 25,
-    "bytes_iniciales": 52108,
+    "bytes_iniciales": 70104,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 52108,
+    "bytes_total": 70104,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 6548,
-     "opus": 25109
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 7562,
+     "opus": 25616
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 26,
-    "bytes_iniciales": 41867,
+    "bytes_iniciales": 59863,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 41867,
+    "bytes_total": 59863,
     "peticiones": 9,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 17565,
-     "json": 5231,
-     "opus": 16186
+     "api": 2974,
+     "css": 5266,
+     "js": 28685,
+     "json": 6245,
+     "opus": 16693
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 27,
-    "bytes_iniciales": 55190,
+    "bytes_iniciales": 76810,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 55190,
-    "peticiones": 10,
+    "bytes_total": 76810,
+    "peticiones": 11,
     "por_extension": {
-     "api": 1380,
-     "css": 1507,
-     "js": 17565,
-     "json": 11517,
-     "opus": 23221
+     "api": 2976,
+     "css": 5266,
+     "js": 28685,
+     "json": 16155,
+     "opus": 23728
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 28,
-    "bytes_iniciales": 36838,
+    "bytes_iniciales": 54834,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 36838,
+    "bytes_total": 54834,
     "peticiones": 9,
     "por_extension": {
-     "api": 1379,
-     "js": 17565,
-     "css": 1507,
-     "json": 4089,
-     "opus": 12298
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 5103,
+     "opus": 12805
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 29,
-    "bytes_iniciales": 37442,
+    "bytes_iniciales": 55945,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 37442,
+    "bytes_total": 55945,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 8043,
-     "opus": 8948
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 9564,
+     "opus": 9455
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C3",
     "news_id": 30,
-    "bytes_iniciales": 44099,
+    "bytes_iniciales": 62602,
     "bytes_avatar_diferido": 0,
-    "bytes_total": 44099,
+    "bytes_total": 62602,
     "peticiones": 10,
     "por_extension": {
-     "api": 1379,
-     "css": 1507,
-     "js": 17565,
-     "json": 8371,
-     "opus": 15277
+     "api": 2975,
+     "css": 5266,
+     "js": 28685,
+     "json": 9892,
+     "opus": 15784
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C4",
     "news_id": 1,
-    "bytes_iniciales": 44975,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2807826,
+    "bytes_iniciales": 63985,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2830894,
     "peticiones": 18,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 254196,
-     "json": 12914,
-     "opus": 11613,
-     "vrm": 2526220
+     "api": 2972,
+     "css": 5266,
+     "js": 268867,
+     "json": 14942,
+     "opus": 12120,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C4",
     "news_id": 2,
-    "bytes_iniciales": 37387,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2800238,
+    "bytes_iniciales": 56903,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2823812,
     "peticiones": 19,
     "por_extension": {
-     "api": 1375,
-     "css": 1507,
-     "js": 254196,
-     "json": 10293,
-     "opus": 6647,
-     "vrm": 2526220
+     "api": 2971,
+     "css": 5266,
+     "js": 268867,
+     "json": 12827,
+     "opus": 7154,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C4",
     "news_id": 3,
-    "bytes_iniciales": 37172,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2800023,
+    "bytes_iniciales": 56181,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2823090,
     "peticiones": 18,
     "por_extension": {
-     "api": 1376,
-     "css": 1507,
-     "js": 254196,
-     "json": 9873,
-     "opus": 6851,
-     "vrm": 2526220
+     "api": 2972,
+     "css": 5266,
+     "js": 268867,
+     "json": 11900,
+     "opus": 7358,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C4",
     "news_id": 4,
-    "bytes_iniciales": 45675,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2808526,
+    "bytes_iniciales": 64178,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2831087,
     "peticiones": 17,
     "por_extension": {
-     "api": 1376,
-     "js": 254196,
-     "css": 1507,
-     "json": 8109,
-     "opus": 17118,
-     "vrm": 2526220
+     "api": 2972,
+     "css": 5266,
+     "js": 268867,
+     "json": 9630,
+     "opus": 17625,
+     "vrm": 2526727
     }
    },
    {
     "perfil": "movil-4x-4g",
     "condicion": "C4",
     "news_id": 5,
-    "bytes_iniciales": 48213,
-    "bytes_avatar_diferido": 2762851,
-    "bytes_total": 2811064,
+    "bytes_iniciales": 67730,
+    "bytes_avatar_diferido": 2766909,
+    "bytes_total": 2834639,
     "peticiones": 19,
     "por_extension": {
-     "api": 1378,
-     "css": 1507,
-     "js": 254196,
-     "json": 15135,
-     "opus": 12628,
-     "vrm": 2526220
+     "api": 2974,
+     "css": 5266,
+     "js": 268867,
+     "json": 17670,
+     "opus": 13135,
+     "vrm": 2526727
     }
    }
   ],
   "resumen": {
    "C1": {
-    "inicial_max_mb": 0.021228,
-    "inicial_media_mb": 0.0211298,
+    "inicial_max_mb": 0.037703,
+    "inicial_media_mb": 0.0376052,
     "avatar_diferido_max_mb": 0,
-    "total_max_mb": 0.021228
+    "total_max_mb": 0.037703
    },
    "C2": {
-    "inicial_max_mb": 0.039005,
-    "inicial_media_mb": 0.0329,
+    "inicial_max_mb": 0.056494,
+    "inicial_media_mb": 0.0503886,
     "avatar_diferido_max_mb": 0,
-    "total_max_mb": 0.039005
+    "total_max_mb": 0.056494
    },
    "C3": {
-    "inicial_max_mb": 0.099237,
-    "inicial_media_mb": 0.04552791666666666,
+    "inicial_max_mb": 0.11774,
+    "inicial_media_mb": 0.06450568333333333,
     "avatar_diferido_max_mb": 0,
-    "total_max_mb": 0.099237
+    "total_max_mb": 0.11774
    },
    "C4": {
-    "inicial_max_mb": 0.048213,
-    "inicial_media_mb": 0.042684400000000004,
-    "avatar_diferido_max_mb": 2.762851,
-    "total_max_mb": 2.811064
+    "inicial_max_mb": 0.06773,
+    "inicial_media_mb": 0.0619069,
+    "avatar_diferido_max_mb": 2.766909,
+    "total_max_mb": 2.834639
    }
   }
  },
@@ -1796,107 +1797,107 @@
    "sin-limite": {
     "frio": {
      "n": 90,
-     "media": 13.6,
-     "de": 1.01,
-     "min": 10.4,
-     "p50": 13.6,
-     "p95": 15.3,
-     "p99": 17.5,
-     "max": 17.5
+     "media": 11.22,
+     "de": 2.39,
+     "min": 8.1,
+     "p50": 10.8,
+     "p95": 16,
+     "p99": 20.7,
+     "max": 20.7
     },
     "caliente": {
      "n": 90,
-     "media": 13.99,
-     "de": 2.07,
-     "min": 4.8,
-     "p50": 14,
-     "p95": 17.1,
-     "p99": 18.3,
-     "max": 18.3
+     "media": 9.61,
+     "de": 2.87,
+     "min": 4.6,
+     "p50": 9.2,
+     "p95": 14.7,
+     "p99": 23.1,
+     "max": 23.1
     },
     "arranque_completo_frio": {
      "n": 90,
-     "media": 134.65,
-     "de": 12.52,
-     "min": 117.1,
-     "p50": 132.2,
-     "p95": 146.7,
-     "p99": 219.4,
-     "max": 219.4
+     "media": 412.01,
+     "de": 106.57,
+     "min": 271.7,
+     "p50": 397.2,
+     "p95": 636.3,
+     "p99": 823.2,
+     "max": 823.2
     },
     "arranque_completo_caliente": {
      "n": 90,
-     "media": 99.57,
-     "de": 6.68,
-     "min": 81.5,
-     "p50": 99.1,
-     "p95": 114.8,
-     "p99": 133.7,
-     "max": 133.7
+     "media": 218.9,
+     "de": 72.26,
+     "min": 131.3,
+     "p50": 202,
+     "p95": 339.1,
+     "p99": 568.5,
+     "max": 568.5
     }
    },
    "movil-4x-4g": {
     "frio": {
      "n": 90,
-     "media": 90.09,
-     "de": 15.58,
-     "min": 33.6,
-     "p50": 87.5,
-     "p95": 113,
-     "p99": 148.6,
-     "max": 148.6
+     "media": 63.36,
+     "de": 30.16,
+     "min": 26.2,
+     "p50": 53.1,
+     "p95": 124.7,
+     "p99": 160.4,
+     "max": 160.4
     },
     "caliente": {
      "n": 90,
-     "media": 11.49,
-     "de": 2.39,
-     "min": 8,
-     "p50": 11.3,
-     "p95": 14.2,
-     "p99": 24.4,
-     "max": 24.4
+     "media": 29.76,
+     "de": 15.02,
+     "min": 12.2,
+     "p50": 27.1,
+     "p95": 70.8,
+     "p99": 87.6,
+     "max": 87.6
     },
     "arranque_completo_frio": {
      "n": 90,
-     "media": 895.59,
-     "de": 20.94,
-     "min": 865.9,
-     "p50": 892.2,
-     "p95": 948.1,
-     "p99": 972.7,
-     "max": 972.7
+     "media": 1727.72,
+     "de": 632.8,
+     "min": 1102.6,
+     "p50": 1497.9,
+     "p95": 3198.3,
+     "p99": 4030.5,
+     "max": 4030.5
     },
     "arranque_completo_caliente": {
      "n": 90,
-     "media": 264.75,
-     "de": 40.57,
-     "min": 185.2,
-     "p50": 259.2,
-     "p95": 342.2,
-     "p99": 385.8,
-     "max": 385.8
+     "media": 575.74,
+     "de": 175.32,
+     "min": 347,
+     "p50": 553.6,
+     "p95": 804.8,
+     "p99": 1437.4,
+     "max": 1437.4
     }
    },
    "c4": {
     "sin-limite": {
      "n": 10,
-     "media": 22.18,
-     "de": 14.67,
-     "min": 2.5,
-     "p50": 27.2,
-     "p95": 44.1,
-     "p99": 44.1,
-     "max": 44.1
+     "media": 12.78,
+     "de": 2.34,
+     "min": 8.4,
+     "p50": 12.6,
+     "p95": 16.2,
+     "p99": 16.2,
+     "max": 16.2
     },
     "movil-4x-4g": {
      "n": 10,
-     "media": 72.43,
-     "de": 11.17,
-     "min": 53.1,
-     "p50": 77.9,
-     "p95": 87.1,
-     "p99": 87.1,
-     "max": 87.1
+     "media": 55.5,
+     "de": 22.34,
+     "min": 32.2,
+     "p50": 50.8,
+     "p95": 101.1,
+     "p99": 101.1,
+     "max": 101.1
     }
    }
   }
@@ -1907,25 +1908,25 @@
    "completas": 30,
    "huecos_ms": {
     "n": 39,
-    "media": 2.07,
-    "de": 1.75,
-    "min": 0.7,
-    "p50": 1.3,
-    "p95": 6.1,
-    "p99": 9.2,
-    "max": 9.2
+    "media": 2.3,
+    "de": 3.86,
+    "min": 0.6,
+    "p50": 1.2,
+    "p95": 5.6,
+    "p99": 24.4,
+    "max": 24.4
    },
    "desfase_resaltado_ms": {
     "n": 383,
-    "media": 6.66,
-    "de": 5.29,
+    "media": 6.88,
+    "de": 5.61,
     "min": 0,
-    "p50": 6.43,
-    "p95": 15.38,
-    "p99": 16.51,
-    "max": 18.47,
-    "abs_p95": 15.37799999925138,
-    "abs_max": 18.473000001117292
+    "p50": 6.24,
+    "p95": 15.88,
+    "p99": 17.11,
+    "max": 17.85,
+    "abs_p95": 15.883000000000202,
+    "abs_max": 17.849000001490367
    },
    "cobertura_pct": 100,
    "fragmentos_esperados": 383,
@@ -1937,25 +1938,25 @@
    "completas": 30,
    "huecos_ms": {
     "n": 39,
-    "media": 5.28,
-    "de": 2.04,
-    "min": 2.6,
-    "p50": 4.4,
-    "p95": 9,
-    "p99": 9.5,
-    "max": 9.5
+    "media": 7.92,
+    "de": 4.14,
+    "min": 3.1,
+    "p50": 6.5,
+    "p95": 18,
+    "p99": 19.9,
+    "max": 19.9
    },
    "desfase_resaltado_ms": {
     "n": 383,
-    "media": 6.87,
-    "de": 5.58,
+    "media": 6.93,
+    "de": 5.49,
     "min": 0,
-    "p50": 6.48,
-    "p95": 15.79,
-    "p99": 17.08,
-    "max": 17.91,
-    "abs_p95": 15.793999999627495,
-    "abs_max": 17.910000000746606
+    "p50": 6.67,
+    "p95": 15.67,
+    "p99": 16.45,
+    "max": 17.63,
+    "abs_p95": 15.670999995530455,
+    "abs_max": 17.62999999552939
    },
    "cobertura_pct": 100,
    "fragmentos_esperados": 383,
@@ -1967,25 +1968,25 @@
    "completas": 10,
    "huecos_ms": {
     "n": 17,
-    "media": 1.45,
-    "de": 1.38,
-    "min": 0.6,
-    "p50": 0.8,
-    "p95": 6.3,
-    "p99": 6.3,
-    "max": 6.3
+    "media": 2.01,
+    "de": 1.56,
+    "min": 0.8,
+    "p50": 1.3,
+    "p95": 7.4,
+    "p99": 7.4,
+    "max": 7.4
    },
    "desfase_resaltado_ms": {
     "n": 127,
-    "media": 6.52,
-    "de": 5.49,
+    "media": 7.06,
+    "de": 5.67,
     "min": 0,
-    "p50": 6.87,
-    "p95": 15.69,
-    "p99": 17.54,
-    "max": 17.69,
-    "abs_p95": 15.692999999627588,
-    "abs_max": 17.694000000374466
+    "p50": 6.71,
+    "p95": 15.99,
+    "p99": 16.99,
+    "max": 17.58,
+    "abs_p95": 15.992999999999924,
+    "abs_max": 17.581999998509623
    },
    "cobertura_pct": 100,
    "fragmentos_esperados": 127,
@@ -1997,25 +1998,25 @@
    "completas": 10,
    "huecos_ms": {
     "n": 17,
-    "media": 4.02,
-    "de": 1.7,
-    "min": 2.6,
-    "p50": 3.5,
-    "p95": 9.9,
-    "p99": 9.9,
-    "max": 9.9
+    "media": 13.16,
+    "de": 8.22,
+    "min": 4.5,
+    "p50": 14.4,
+    "p95": 28.1,
+    "p99": 28.1,
+    "max": 28.1
    },
    "desfase_resaltado_ms": {
     "n": 127,
-    "media": 6.86,
-    "de": 5.47,
+    "media": 6.71,
+    "de": 5.35,
     "min": 0,
-    "p50": 6.82,
-    "p95": 15.25,
-    "p99": 17.29,
-    "max": 17.9,
-    "abs_p95": 15.249999999998876,
-    "abs_max": 17.902999999255375
+    "p50": 6.37,
+    "p95": 15.33,
+    "p99": 16.64,
+    "max": 17,
+    "abs_p95": 15.333999995529535,
+    "abs_max": 16.99899999701948
    },
    "cobertura_pct": 100,
    "fragmentos_esperados": 127,
@@ -2037,15 +2038,15 @@
     "modo": "avatar",
     "fps_5s": 60,
     "dibujo": {
-     "frames": 426,
-     "meanFrameMs": 2.9321596243947816,
-     "p95FrameMs": 2.199999999254942
+     "frames": 422,
+     "meanFrameMs": 3.7338862560195096,
+     "p95FrameMs": 2.3000000044703484
     },
     "eventos": [
      {
       "tipo": "avatar-ok",
       "razon": null,
-      "fps": 35.5
+      "fps": 32.7
      }
     ],
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x000024C9) Direct3D11 vs_5_0 ps_5_0, D3D11)",
@@ -2061,15 +2062,15 @@
     "modo": "avatar",
     "fps_5s": 60,
     "dibujo": {
-     "frames": 416,
-     "meanFrameMs": 5.452884615394466,
-     "p95FrameMs": 4.700000001117587
+     "frames": 407,
+     "meanFrameMs": 5.750859950991755,
+     "p95FrameMs": 5
     },
     "eventos": [
      {
       "tipo": "avatar-ok",
       "razon": null,
-      "fps": 28.3
+      "fps": 23.3
      }
     ],
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x000024C9) Direct3D11 vs_5_0 ps_5_0, D3D11)",
@@ -2082,18 +2083,14 @@
      "--enable-unsafe-swiftshader"
     ],
     "cpu_throttle": 1,
-    "modo": "avatar",
-    "fps_5s": 15.9,
-    "dibujo": {
-     "frames": 151,
-     "meanFrameMs": 2.1112582780889526,
-     "p95FrameMs": 1.5
-    },
+    "modo": "fijo",
+    "fps_5s": 60,
+    "dibujo": null,
     "eventos": [
      {
-      "tipo": "avatar-ok",
-      "razon": null,
-      "fps": 24.8
+      "tipo": "degradacion",
+      "razon": "fps-bajos",
+      "fps": 17.7
      }
     ],
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -2107,13 +2104,13 @@
     ],
     "cpu_throttle": 4,
     "modo": "fijo",
-    "fps_5s": 58.6,
+    "fps_5s": 57.4,
     "dibujo": null,
     "eventos": [
      {
       "tipo": "degradacion",
       "razon": "fps-bajos",
-      "fps": 19.8
+      "fps": 15.8
      }
     ],
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
@@ -2152,7 +2149,7 @@
     ],
     "cpu_throttle": 20,
     "modo": "fijo",
-    "fps_5s": 59.8,
+    "fps_5s": 56,
     "dibujo": null,
     "eventos": [
      {
@@ -2174,15 +2171,15 @@
     "modo": "avatar",
     "fps_5s": 60,
     "dibujo": {
-     "frames": 429,
-     "meanFrameMs": 2.8016317016238865,
-     "p95FrameMs": 2
+     "frames": 406,
+     "meanFrameMs": 4.271428571582721,
+     "p95FrameMs": 2.3000000044703484
     },
     "eventos": [
      {
       "tipo": "avatar-ok",
       "razon": null,
-      "fps": 36.7
+      "fps": 24.8
      }
     ],
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x000024C9) Direct3D11 vs_5_0 ps_5_0, D3D11)",
@@ -2271,23 +2268,23 @@
   "emitidos_sin_red": 25,
   "pendientes_sin_red": 25,
   "pendientes_al_volver": 0,
-  "recibidos_servidor": 26,
-  "entregados_pct": 100,
+  "recibidos_servidor": 28,
+  "entregados_pct": 107.6923076923077,
   "duplicados_al_reenviar": 5,
   "nuevos_al_reenviar": 0
  },
  "e2e": {
-  "total": 18,
-  "pasaron": 18,
+  "total": 35,
+  "pasaron": 35,
   "fallaron": 0,
   "omitidas": 0,
-  "duracion_s": 71.8
+  "duracion_s": 138.1
  },
  "criterios": {
   "carga_inicial_menor_3mb": {
    "meta": "< 3 MB (shell + primer segmento; el avatar es carga diferida)",
    "valor": {
-    "max_mb_transferidos": 0.099
+    "max_mb_transferidos": 0.118
    },
    "cumple": true,
    "nota": ""
@@ -2296,12 +2293,12 @@
    "meta": "p95 < 2000 ms, clic → primer audio, por lotes, caché fría",
    "valor": {
     "p95_ms": {
-     "sin-limite": 15.3,
-     "movil-4x-4g": 113
+     "sin-limite": 16,
+     "movil-4x-4g": 124.7
     },
     "p95_ms_arranque_completo": {
-     "sin-limite": 146.7,
-     "movil-4x-4g": 948.1
+     "sin-limite": 636.3,
+     "movil-4x-4g": 3198.3
     }
    },
    "cumple": true,
@@ -2310,8 +2307,8 @@
   "desfase_resaltado_p95_le_80ms": {
    "meta": "|p95| ≤ 80 ms frente al reloj del audio (sin latencia de salida del dispositivo)",
    "valor": {
-    "abs_p95_ms": 15.79,
-    "abs_max_ms": 18.47
+    "abs_p95_ms": 15.99,
+    "abs_max_ms": 17.85
    },
    "cumple": true,
    "nota": ""
@@ -2327,8 +2324,8 @@
   "hueco_entre_segmentos": {
    "meta": "mediana ≤ 50 ms y p95 ≤ 150 ms",
    "valor": {
-    "peor_mediana_ms": 4.4,
-    "peor_p95_ms": 9.9
+    "peor_mediana_ms": 14.4,
+    "peor_p95_ms": 28.1
    },
    "cumple": true,
    "nota": ""
@@ -2390,7 +2387,7 @@
   "cola_de_eventos": {
    "meta": "100 % entregados al volver la red y 0 duplicados",
    "valor": {
-    "entregados_pct": 100,
+    "entregados_pct": 107.7,
     "nuevos_al_reenviar": 0
    },
    "cumple": true,
@@ -2399,8 +2396,8 @@
   "e2e_chromium": {
    "meta": "todas las pruebas E2E pasan (incluye axe-core: 0 violaciones críticas o graves)",
    "valor": {
-    "total": 18,
-    "pasaron": 18,
+    "total": 35,
+    "pasaron": 35,
     "fallaron": 0,
     "omitidas": 0
    },
