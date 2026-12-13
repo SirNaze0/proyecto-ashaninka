@@ -180,6 +180,54 @@ con 1 a 6 oraciones» no existe tal cual. La selección definitiva (`eval/fase4/
 bloqueados (sin P2d) entran tal como vienen. Reemplaza al párrafo «Noticias» de la sección *Material*.
 El split test no se usa.
 
+## Revisión del sondeo de degradación (2026-12-12, antes de volver a medir)
+
+> Se escribió el 2026-12-12, **antes** de volver a medir los FPS y la degradación de la Fase 4 con este
+> cambio. No cambian `FPS_MIN` (20 FPS), la ventana del sondeo (2 s), las metas ni los casos de
+> degradación.
+
+**Motivo.** La E2E `[gpu] avatar.spec.ts:17` es la primera de la tanda y corre en un navegador recién
+abierto. Falló en las dos ejecuciones de `scripts/verify.sh` de ese día porque el avatar pasó a imagen
+fija. Se probaron 4 navegadores nuevos con la GPU del equipo:
+- en la 1.ª carga de C4, el sondeo dio 13,4 · 6 · 11,9 · 1,5 FPS (`fps-bajos`);
+- en la 2.ª carga del mismo navegador, dio 52–55 FPS.
+
+`create-avatar.ts` lanzaba `probeFps()` justo después de `viewer.start()`, así que la ventana de 2 s
+incluía el arranque en frío del primer dibujo: compilación de shaders y subida de texturas. Ese coste se
+paga una sola vez y no es el rendimiento en régimen que el umbral pretende medir. El banco ya lo reflejaba,
+porque abre un navegador por caso: en la medición del 2026-12-12, el sondeo con GPU dio 32,7, 23,3 y
+24,8 FPS, frente a 60 FPS en régimen.
+
+**Definición nueva del sondeo** (solo fuera del modo determinista; la captura de la Fase 3 no cambia):
+1. Tras cargar el VRM, se compilan los shaders de la escena con `renderer.compileAsync(escena, cámara)`
+   (three 0.186). Si el renderizador no ofrece ese método, se usa `renderer.compile()`. Un fallo de
+   compilación no se oculta: el avatar degrada con el motivo `error-carga` y el evento se registra.
+2. Se dibujan **3 cuadros de calentamiento**, cada uno en su propio `requestAnimationFrame` y sin
+   avanzar el reloj del avatar. Es un número fijo, decidido aquí antes de medir.
+3. Después arranca el bucle del visor y el sondeo de **2 s**, con el mismo criterio:
+   **< 20 FPS → `fps-bajos`**.
+
+**Qué se vuelve a medir.**
+- Solo las secciones del banco que dependen del sondeo: `fps` (GPU, CPU 4× y SwiftShader) y
+  `degradacion` (sus 3 casos).
+- El resto de `fase_4.json` (carga, TTFA, reproducción, sin conexión y cola de eventos) no pasa por el
+  sondeo y se conserva de la medición de ese mismo día.
+
+**Controles negativos.** Deben seguir degradando a imagen fija:
+- sin WebGL (`sin-webgl`);
+- SwiftShader con la CPU 20× más lenta (`fps-bajos`);
+- los dos casos sin GPU del banco de FPS: SwiftShader sin limitar y SwiftShader con CPU 4×.
+
+SwiftShader sin limitar es un caso límite: en octubre (c8faa73) no degradó, porque el sondeo dio 24,8 FPS
+y el avatar se mostró a 15,9 FPS durante la reproducción; el 2026-12-12 sí degradó, con 17,7 FPS.
+
+Si alguno deja de degradar, se informa y se revisa antes de seguir. No se ajusta el umbral ni el número
+de cuadros para recuperarlo.
+
+**Comprobación de la corrección.** Para comprobar la corrección se repite el diagnóstico en frío (3 o más
+navegadores nuevos con GPU) y se ejecuta la E2E. No es una medición de la tesis y no se usa para elegir
+parámetros.
+
 ---
 
 # Fase 5: instrumentación del experimento y plan de análisis

@@ -12,6 +12,20 @@
   Limitaciones 46 y 83.
 - **i18n:** `cni.json` no tenía la clave `studio.onAir` (añadida en `es.json` con el estudio C4). Se añade
   en `null` (sin texto en asháninka; se muestra el castellano).
+- **Sondeo de FPS del avatar en C4:** con GPU, la 1.ª carga de C4 en un navegador recién abierto
+  degradaba a imagen fija (`fps-bajos`). El sondeo de 2 s empezaba justo después de `viewer.start()` y
+  medía la compilación de shaders y la subida de texturas: 13,4 · 6 · 11,9 · 1,5 FPS en 4 navegadores
+  nuevos, frente a 52–55 FPS en la 2.ª carga.
+  - **Cambio:** `createAvatar` llama a `AvatarViewer.warmUp()` antes del bucle y del sondeo. El nuevo
+    `src/avatar/warmup.ts` compila con `renderer.compileAsync` (o `compile` si no existe) y dibuja 3
+    cuadros fijos de calentamiento. Si ahí algo falla, el avatar degrada con `error-carga`.
+  - **Lo que no cambia:** `FPS_MIN` (20), la ventana de 2 s y el modo determinista (captura de la Fase 3).
+  - **Protocolo:** la revisión se fechó en `docs/metrics.md` antes de volver a medir.
+  - **Pruebas:** `avatar-sondeo.test.ts` y `avatar-warmup.test.ts`. En 4 navegadores nuevos, la 1.ª carga
+    da 60 FPS en el sondeo. Pasa la E2E `[gpu] avatar.spec.ts`, y los controles negativos siguen
+    degradando: sin WebGL y SwiftShader con CPU 20×.
+  - **Coste:** el arranque en frío no desaparece, sale del sondeo. En la 1.ª carga el avatar tarda unos
+    2 s más en aparecer.
 
 ### Añadido
 - `frontend/tests/i18n-paridad.test.ts`: `cni.json` debe tener exactamente las claves de `es.json`
