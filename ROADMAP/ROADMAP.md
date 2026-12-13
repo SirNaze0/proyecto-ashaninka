@@ -21,7 +21,7 @@ se verifica y qué sección del artículo actualiza.
 |---|---|---|
 | Error de sincronía acotado (≤ 33 ms a 30 fps) | Medido solo en el equipo de desarrollo (Fase 3): −10,8 ms sistemático; 26 ms en régimen y 55 ms al arrancar; por clip, no concluyente | M1 |
 | Unos 190 KB/min, alrededor de 97 % menos que un video 480p | Calculado, sin medir de punta a punta | M2 |
-| Se reproduce en teléfonos de gama baja | No probado en un teléfono | M3 |
+| Se reproduce en teléfonos Android de gama media (dispositivo objetivo, `PLAN_DESARROLLO.md` §1 y §11.4) | No probado en un teléfono | M3 |
 | La tri-modalidad mejora la comprensión | Solo hay simulación (Fase 5) | H3 |
 | La voz es inteligible y natural | Kit de escucha listo, sin oyentes | H2 |
 | Las reglas lingüísticas son auditables y correctas | Casi todo es `SUPUESTO-LING` | L1–L5 |
@@ -55,7 +55,7 @@ M = medición · R = reproducibilidad.
 | H5 | Preregistro del análisis confirmatorio | Evaluación | R | A | H3 (antes de recoger datos) |
 | M1 | Completar la medición de sincronía: por clip, latencia de audio y teléfonos | 5, 9 | M | A | M3 |
 | M2 | Medir los bytes reales por minuto frente a un video 480p | 6, 7 | M | A | D4 |
-| M3 | Rendimiento en teléfonos de gama baja | 9 | M | A | — |
+| M3 | Rendimiento en teléfonos Android de gama media | 9 | M | A | — |
 | M4 | TTFA del modo en vivo dentro de la meta (p95 < 2 s) | 4, 7 | M/D | B | — |
 | M5 | Ablación y línea base: eSpeak-NG frente a MMS, y C1–C4 | 4, 9 | M | A | H2, H3 |
 | L1 | Alfabeto e inventario fonológico validados (P1) | 3 | P | A | — |
@@ -116,10 +116,12 @@ avanzan en paralelo M1–M3, R1–R2 y los ítems D de prioridad B.
 - *Verificación:* `eval/fase6/bytes.py` → `eval/results/bytes.json` con KB/min por modalidad.
 - *Artículo:* Novedad (el 97 %), 3.6 y 3.8 (tiempo de descarga).
 
-**M3. Teléfonos de gama baja.**
+**M3. Teléfonos Android de gama media.**
 - *Qué hay:* la Fase 3 midió 60 fps con GPU (también con la CPU 4× más lenta) y solo 17–18 fps sin GPU, en
   el equipo de desarrollo. No se probó en un Android. Hay que probarlo en dos o tres teléfonos Android
-  reales de gama baja (anotar modelo, RAM y versión de Chrome).
+  reales de **gama media**, el dispositivo objetivo del plan (§1 y §11.4); hay que anotar modelo, RAM y
+  versión de Chrome. Un teléfono de gama baja sirve solo como prueba adicional de estrés: no se afirman
+  60 fps en gama baja sin esa medición.
 - *Cómo:* medir fps del avatar, tiempo hasta el primer cuadro, memoria, cuántas veces se activa la imagen
   fija (`degradation.ts`) y consumo de batería en 10 minutos.
 - *Verificación:* `eval/fase4/dispositivos.json` con el protocolo en `docs/metrics.md`.

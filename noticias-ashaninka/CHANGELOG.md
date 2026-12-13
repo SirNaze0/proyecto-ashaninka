@@ -18,6 +18,24 @@
   (comparación recursiva) y todos sus valores en `null` salvo los que figuren, con su fuente, en
   `TRADUCCIONES_VALIDADAS` (hoy vacía a propósito).
 
+### Evidencia
+- **Fase 4 re-medida sobre la interfaz actual** (`eval/results/fase_4.json`; mismo protocolo, material
+  y equipo que en octubre). Se cumplen los 11 criterios medibles y pasan 35/35 E2E.
+- **Lo que empeora**, guardado sin alterar (detalle y causas probables en `resumen_fase4.md` §3.6):
+  - arranque completo, que es informativo;
+  - huecos entre segmentos con CPU 4×;
+  - coste por cuadro del avatar; sin GPU ahora degrada a imagen fija.
+- **Sincronía de la Fase 3:** sin cambios, verificada byte a byte con 2 clips.
+
+### Documentación
+- `PLAN_DESARROLLO.md` v1.3, anexo §11:
+  - BiTAM, TV Perú, QuitarAdmin y la opción B como desvío aislado del experimento;
+  - estado de la Fase 1;
+  - P4 = 4 noticias y dispositivo Android de gama media;
+  - evidencia y pendientes.
+- `ROADMAP/ROADMAP.md`: M3 pasa a gama media.
+- Resúmenes de fase: P4 = 4. Las copias de la raíz y de `noticias-ashaninka/` son idénticas, con tablas Markdown corregidas.
+
 ## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
 
 ### Añadido

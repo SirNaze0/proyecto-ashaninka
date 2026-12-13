@@ -36,7 +36,7 @@ Las cifras vienen de ejecuciones reales (`eval/results/fase_5.json`, `eval/fase5
 | 5.3 | Sesiones, bloques, eventos nuevos, tiempos, repeticiones, pausas, abandono y degradación del avatar | `api/experiment.py`, `api/events.py`, `export.py` |
 | 5.4 | Cuestionarios (definidos en YAML con estado por ítem) | `resources/questionnaire.yaml`, `instrumentos.py` |
 | 5.5 | Verificación de privacidad con control negativo | `privacy.py` |
-| 5.6 | CSV + JSON + Parquet, `manifest.json` con hashes, `data/DATA_DICTIONARY.md` generado | `export.py`, CLI `experiment export|dictionary` |
+| 5.6 | CSV + JSON + Parquet, `manifest.json` con hashes, `data/DATA_DICTIONARY.md` generado | `export.py`, CLI `experiment export\|dictionary` |
 | 5.7 (análisis) | Simulación por la API real, modelo mixto, no paramétricos, bootstrap, sensibilidad, potencia y cobertura | `eval/fase5/` |
 | 5.7 (escucha), 5.8 | Inteligibilidad, MOS y piloto con personas | **Pendientes** (requieren personas) |
 | PWA | IndexedDB v2, controlador, guardia de rutas, cola de respuestas | `frontend/src/app/{db,experiment}.ts` |
@@ -109,7 +109,7 @@ uv run python -m eval.fase5.run                            # simulación + anál
 | Carga inicial < 3 MB | **Cumple** (0,024 MB) |
 | Consentimiento aprobado por el comité, con audio en asháninka (5.1) | **Pendiente** (marcador) |
 | Ítems de comprensión redactados por un hablante, oral (5.4) | **Pendiente** (marcador) |
-| ≥ 8 noticias revisadas por un hablante (P4) | **Pendiente**: sin ellas el modo real no inicia |
+| 4 noticias revisadas por un hablante (P4; ≥ 8 antes del anexo v1.3 del plan) | **Pendiente**: sin ellas el modo real no inicia |
 | Guiones de escucha: inteligibilidad y MOS (5.7) | **Pendiente** (requiere personas) |
 
 ## 6. Pendientes que se arrastran
@@ -118,7 +118,7 @@ uv run python -m eval.fase5.run                            # simulación + anál
 |---|---|---|
 | **Texto del consentimiento y su audio** | La pantalla muestra un marcador | Comité de ética + hablante que grabe el audio |
 | **Ítems de comprensión y sus claves** | Sin ellos no hay variable de comprensión real | Hablante, con modalidad oral |
-| **Noticias revisadas (P4)** | El experimento real no puede arrancar | ≥ 8 noticias, revisadas por un hablante |
+| **Noticias revisadas (P4)** | El experimento real no puede arrancar | 4 noticias revisadas por un hablante (`PLAN_DESARROLLO.md` §11.3) |
 | **Piloto con 2–3 personas (5.8)** y **escucha (5.7)** | No hay datos reales ni de MOS | Reclutar participantes y un hablante |
 | **Interfaz en asháninka**, **Android físico**, **VRM final** | Heredados de la Fase 4 | Hablante, dispositivo, pista de VRoid |
 | **P1, P2a–P2d, P5, Praat** | Heredados de las Fases 1 a 3 | Lingüista, hablantes, compañera |

@@ -4,7 +4,7 @@
 > **Fecha:** 2026-10-12 · **Repositorio:** `Proyecto` (código en `noticias-ashaninka/`) · **Rama:** `feat/fase4-pwa` · **Base:** Fase 3 (`fc8b9`)
 > **Estado:** **APROBADA el 2026-10-12.** Cumplen todos los criterios medibles en simulación. Pendientes externos que no bloquean la aprobación: verificación en un **Android de gama media físico** (requiere el dispositivo), **traducción de la interfaz al asháninka** por un hablante y **modelo VRM final** (≤ 2 MB).
 
-Todas las cifras vienen de ejecuciones reales (`eval/results/fase_4.json` y `eval/fase4/out/*.json`). Las definiciones de las métricas se escribieron **antes** de medir, en `docs/metrics.md` (sección «Fase 4»); la única revisión (el material de 30 pseudo-noticias de 3 líneas) se fechó antes de la primera medición.
+Todas las cifras vienen de ejecuciones reales (`eval/results/fase_4.json` y `eval/fase4/out/*.json`). Las tablas de la sección 3, salvo la 3.6, son de la ejecución de aprobación de octubre (commit `c8faa73`). Desde el 2026-12-12, `eval/results/fase_4.json` contiene la **re-medición sobre la interfaz de la rama `mejora`** (sección 3.6, con su comparación). Las definiciones de las métricas se escribieron **antes** de medir, en `docs/metrics.md` (sección «Fase 4»); la única revisión (el material de 30 pseudo-noticias de 3 líneas) se fechó antes de la primera medición.
 
 **Cierre previo (eSpeak-NG).** La línea base quedó cerrada el 2026-10-12: RTF de eSpeak 0,0105; CER sobre test 0,2291 [0,2203; 0,2382]; tareas 2.3, 2.8 y 2.10 al 100 %. La reejecución en el equipo Intel de 12 núcleos cambió el RTF de `mms_vits` a 0,2546 (antes 0,19). Con eSpeak instalado hay 139 pruebas de Python pasando y 1 omitida por diseño (la que solo corre sin eSpeak).
 
@@ -106,6 +106,63 @@ Con SwiftShader sin limitar la CPU, el sondeo de 2 s dejó pasar el avatar (≥ 
 | Cola de eventos | 25 eventos sin red → 25 pendientes → 100 % entregados al volver (26 en el servidor con el `view-start`), 0 pendientes, 0 duplicados al reenviar |
 | axe-core (WCAG 2.1 A/AA) en lista, ajustes y C1–C4 | **0 violaciones críticas o graves** (se corrigió un `aria-prohibited-attr` real del avatar) |
 
+### 3.6 Re-medición del 2026-12-12 (interfaz de la rama `mejora`)
+
+**Condiciones de la medición:**
+
+- **Protocolo:** mismo banco (`eval.fase4.prepare` → `serve` → `fase4_bench.mjs all` → E2E → `eval.fase4.run`), con el mismo material: 30 pseudo-noticias, `seg_*.json` y MP3 idénticos byte a byte.
+- **Equipo:** el mismo (i5-12400F, RTX 3060 Ti, Chromium 156.0.8078.4).
+- **Interfaz medida:** estudio C4, `noticiero.css`, gestos procedurales acotados (`ae111`), FeedBar de TV Perú y API sin rol administrativo.
+- **Commit:** `34af88e` (`fase_4.json` se guardó en `85c7e`).
+
+| Métrica | Octubre (`c8faa73`) | Hoy | Meta | Cumple |
+|---|---|---|---|---|
+| Carga inicial, máx. transferido (C3) | 0,099 MB | 0,118 MB | < 3 MB | sí |
+| Paquete inicial (gzip) | 18,7 KB | **31,9 KB** | — | — |
+| Inicial + avatar + VRM (gzip) | 2 778 833 B | 2 792 203 B | — | — |
+| VRM provisional | 2 525 972 B | 2 525 972 B (sin cambios) | ≤ 2 MB (VRM final) | no (pendiente) |
+| TTFA p95 clic → audio, frío, sin límite | 15,3 ms | 16,0 ms | — | — |
+| **TTFA p95 clic → audio, frío, móvil 4× + 4G** | 113 ms | **124,7 ms** | < 2 s | sí |
+| TTFA p95 en C4, sin límite / móvil | 44,1 / 87,1 ms | 16,2 / 101,1 ms | — | — |
+| Arranque completo p95, sin límite / móvil (informativo) | 147 / 948 ms | **636 / 3 198 ms** | informativa (`docs/metrics.md`) | — |
+| Desfase del resaltado \|p95\| (máx.) | 15,79 (18,47) ms | 15,99 (17,85) ms | ≤ 80 ms | sí |
+| Cobertura del resaltado | 100 % | 100 % | 100 % | sí |
+| Huecos entre segmentos, peor mediana / peor p95 | 4,4 / 9,9 ms | **14,4 / 28,1 ms** | ≤ 50 / ≤ 150 ms | sí |
+| FPS en C4 con GPU, CPU normal / CPU 4× | 60 / 60 | 60 / 60 | 60 | sí |
+| Dibujo medio por cuadro con GPU | 2,93 ms | **3,73 ms** | — | — |
+| Sondeo de FPS (2 s): GPU / GPU + CPU 4× / software | 35,5 / 28,3 / 24,8 | 32,7 / **23,3** / **17,7** | ≥ 20 para mostrar el avatar | — |
+| Software (SwiftShader) sin limitar la CPU | avatar a 15,9 FPS | **imagen fija** (`fps-bajos`) | degradación correcta | sí |
+| Degradación (sin WebGL, CPU 20×, GPU normal) | 3/3 | 3/3 | — | sí |
+| Sin conexión | 9/9 | 9/9 | — | sí |
+| Cola de eventos | 100 % | 107,7 % (ver abajo) | 100 % y 0 duplicados | sí |
+| E2E en Chromium (incluye axe-core) | 18/18 | 35/35 | todas | sí |
+
+**Lectura honesta de lo que empeora** (los valores se guardaron sin alterar):
+
+- **Arranque completo.**
+  - **Qué mide:** el tiempo desde la navegación hasta el primer audio, incluida la acción automática de Playwright entre «botón listo» y «clic».
+  - **Cuánto sube:** en las dos tandas del 2026-12-12 sale peor que en octubre.
+    - La tanda oficial dio un p95 móvil de 3 198 ms.
+    - Una repetición diagnóstica del mismo banco dio 1 554 ms en móvil y 286 ms sin límite.
+    - La variación entre tandas es grande y depende del estado del equipo.
+  - **Qué no lo explica:** con la CPU sin limitar y medido directamente, el botón queda habilitado 100–150 ms después de navegar, sin tareas largas del hilo principal.
+  - **Causa probable, no aislada:** el *shell* pesa más: JS de 17,6 a 28,7 KB, CSS de 1,5 a 5,3 KB y `/api/catalog/{id}/meta` de 1,4 a 3,0 KB, lo que cuesta más con CPU 4× + 4G.
+  - **Lo que no cambia:** el TTFA de la meta (clic → audio) sigue en el orden de 100 ms.
+  - **Discrepancia:** `docs/architecture.md`, que se genera automáticamente, rotula esta fila con «p95 < 2 s», en contra de la definición registrada antes de medir. No se cambió el rótulo después de medir; queda para decisión del responsable.
+- **Huecos entre segmentos.** Solo empeoran con la CPU 4× más lenta. Sin límite no cambian: 1,2–1,3 ms de mediana.
+  - **Causa probable:** más trabajo en el hilo principal durante la reproducción, por los indicadores animados del estudio (`.wave-on` y `.on-air-live`) y, en C4, los gestos procedurales.
+  - **Margen:** siguen muy por debajo del umbral.
+- **Coste del avatar.**
+  - **Cuánto sube:** el dibujo por cuadro con GPU sube un 27 % y el sondeo de FPS baja. Con CPU 4× queda a 3,3 FPS del umbral de degradación, un riesgo para el Android de gama media que hay que medir en el dispositivo.
+  - **Sin GPU:** el sondeo da 17,7 FPS y la página **degrada a imagen fija** en lugar de mostrar el avatar a ~16 FPS sostenidos como en octubre. Es la regla de degradación prevista, pero cambia lo que verá un equipo sin GPU.
+  - **Causa probable:** los gestos procedurales y el estudio.
+- **Cola de eventos al 107,7 %.** No hay duplicados ni pérdidas.
+  - **Qué se encontró:** la sesión de la prueba tiene los mismos 28 eventos únicos que en octubre: 25 pausas, `view-start`, `rate` y `offline-sync`.
+  - **Por qué sale más de 100:** el banco divide `después − antes` del contador del servidor entre 26. Hoy `view-start` y `rate` llegaron después de la foto «antes».
+  - **Conclusión:** es una carrera del banco, no de la aplicación.
+
+**Sincronía de la Fase 3: sin cambios.** Se capturaron de nuevo 2 clips (noticias 1 y 6) con `capture.mjs` sobre la interfaz actual. La señal de boca y los 170 JPEG coinciden byte a byte con octubre: el modo determinista no aplica gestos y `REST_POSE` no cambió. Por eso `fase_3.json` no se regeneró.
+
 ---
 
 ## 4. Cómo se usa
@@ -152,7 +209,7 @@ Detalle de la arquitectura en `docs/pwa.md`.
 |---|---|---|
 | **Android de gama media real** | CPU 4× y 4G son simuladas; FPS y TTFA reales pueden ser peores | Medir con `fase4_bench.mjs` apuntando `BASE` al servidor desde el teléfono (Chrome remoto) |
 | **Interfaz en asháninka** | `cni.json` vacío (`PENDIENTE-TRADUCCION`) | Lo traduce un hablante; no se inventa |
-| **Noticias reales revisadas (P4)** | Se midió con pseudo-noticias del corpus | ≥ 8 noticias revisadas por un hablante |
+| **Noticias reales revisadas (P4)** | Se midió con pseudo-noticias del corpus | 4 noticias revisadas por un hablante (`PLAN_DESARROLLO.md` §11.3) |
 | **C2 omite los bloqueados** | Amenaza a la validez entre condiciones (23 % de la muestra) | En el experimento usar noticias sin bloqueados o tratarlo como covariable |
 | **VRM final de la presentadora** | El provisional pesa 2,53 MB (meta ≤ 2 MB) | Pista paralela (VRoid) |
 | **Praat (20 oraciones), P1, P2d, P2a–P2c, P5** | Pendientes de la Fase 3 | Lingüista, hablantes, compañera |
