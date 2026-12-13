@@ -1,5 +1,16 @@
 # Changelog
 
+## Estabilización de la rama `mejora` (2026-12-12)
+
+### Corregido
+- **Piloto del experimento (alerta A1):** `app/experiment/pool.py` admitía en el modo piloto cualquier
+  noticia con audio; como la opción B deja sin bloquear los segmentos de TV Perú, esas noticias se
+  elegían antes que las pseudo-noticias del corpus. Ahora `excluidas()` saca del modo real y del piloto
+  la traducción automática sin revisar y toda noticia con algún segmento procesado con
+  `es_to_cni_provisional.yaml` (rastreado por `Segment.resources_hash` → `ResourceVersion`), registra
+  cada exclusión con su motivo y la cuenta en el error 409. Pruebas: `test_experiment_pool.py`.
+  Limitaciones 46 y 83.
+
 ## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
 
 ### Añadido

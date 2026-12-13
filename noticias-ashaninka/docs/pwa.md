@@ -187,8 +187,9 @@ diseño y del análisis en `docs/metrics.md` («Fase 5»); datos exportados en `
   bloquear a las demás. El cierre de la sesión solo se acepta cuando están las 5 respuestas.
 - **Pendientes (no se inventan).** El texto del consentimiento y su audio (`PENDIENTE-COMITE-ETICA`) y los
   ítems de comprensión (`PENDIENTE-HABLANTE`) son marcadores; `cni.json` conserva las claves nuevas en `null`.
-- **Servidor.** `NA_EXPERIMENT_PILOTO=true` admite pseudo-noticias y marca todo como piloto. Sin ese modo
-  el servidor exige 4 noticias revisadas por un hablante (P4). La exportación (`GET /api/experiment/export`)
+- **Servidor.** `NA_EXPERIMENT_PILOTO=true` admite pseudo-noticias del corpus y marca todo como piloto. Sin ese
+  modo el servidor exige 4 noticias revisadas por un hablante (P4). En ningún modo entran la traducción
+  automática sin revisar (TV Perú) ni lo procesado con la tabla P2d provisional (`pool.excluidas`). La exportación (`GET /api/experiment/export`)
   es pública desde QuitarAdmin (sin token ni modo piloto); también se puede usar la CLI: `uv run python -m app.cli experiment export --out DIR`.
 - **Pruebas.** `tests/experiment.test.ts` (vitest) y `e2e/experiment.spec.ts` (Chromium real, servidor propio
   `scripts/e2e_server.py --experimento`, proyecto `experimento` de Playwright).

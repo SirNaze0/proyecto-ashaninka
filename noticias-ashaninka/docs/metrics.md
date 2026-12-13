@@ -200,7 +200,7 @@ El split test no se usa.
 
 - **Asignación determinista** a partir del índice `i` del participante (0, 1, 2…): fila = `i mod 4`; desplazamiento de noticias `s = ⌊i/4⌋ mod 4`; en la posición `k` (0..3) se presenta la noticia con índice `(k + s) mod 4` del conjunto fijo de 4 noticias del experimento. El patrón se repite cada 16 participantes. En cada ciclo de 16, cada par condición×posición, condición×noticia y noticia×posición aparece exactamente 4 veces.
 - **El índice** sale del código anónimo del participante (`P007` → 6). No se guarda ningún dato personal.
-- **Noticias:** 4 aptas (revisadas por un hablante, `apta_experimento`) y, por defecto, **sin segmentos bloqueados** (limitación 42). Si una noticia tiene bloqueados, la proporción `bloqueados_prop` se registra como covariable. El **modo piloto** (`NA_EXPERIMENT_PILOTO=true`) admite pseudo-noticias del corpus y marca todo lo generado como `piloto`; los datos piloto **nunca** entran en el análisis confirmatorio.
+- **Noticias:** 4 aptas (revisadas por un hablante, `apta_experimento`) y, por defecto, **sin segmentos bloqueados** (limitación 42). Si una noticia tiene bloqueados, la proporción `bloqueados_prop` se registra como covariable. El **modo piloto** (`NA_EXPERIMENT_PILOTO=true`) admite pseudo-noticias del corpus y marca todo lo generado como `piloto`; los datos piloto **nunca** entran en el análisis confirmatorio. *Revisión del 2026-12-12 (no cambia el análisis):* ni el modo real ni el piloto admiten la traducción automática sin revisar ni las noticias con algún segmento procesado con la tabla P2d provisional (`pool.excluidas`, limitaciones 46 y 83).
 
 ## Variables
 
