@@ -55,6 +55,14 @@
   - **Variación entre tandas:** el TTFA y el arranque (C3, sin avatar) varían sin cambio de código (p95
     móvil de 73,5 y 1 454 ms).
 - **Sincronía de la Fase 3:** sin cambios, verificada byte a byte con 2 clips.
+- **Verificación completa (`scripts/verify.sh`, código 0, 2026-12-13, commit `8639c`).**
+  `eval/results/fase_6.json`: 14 criterios cumplidos, 5 pendientes y 0 en fallo.
+  - pytest 390/393 (3 omitidas: servicio BiTAM no levantado, sin binario de Caddy y la prueba que
+    solo corre sin eSpeak-NG), vitest 95/95, E2E 35/35 y `test_docs_fase6.py` 14/14.
+  - Carga inicial 0,030 MB gzip. Regresión de la Fase 5: 13 cumplidos, 0 en fallo (`fase_5.json`
+    regenerado).
+  - La prueba del `.dockerignore` que fallaba el 2026-11-02 vuelve a pasar.
+  - `docker build` sigue pendiente: el demonio estaba apagado y la imagen no se construyó.
 
 ### Documentación
 - `PLAN_DESARROLLO.md` v1.3, anexo §11:
@@ -64,6 +72,8 @@
   - evidencia y pendientes.
 - `ROADMAP/ROADMAP.md`: M3 pasa a gama media.
 - Resúmenes de fase: P4 = 4. Las copias de la raíz y de `noticias-ashaninka/` son idénticas, con tablas Markdown corregidas.
+- `resumen_fase6.md` (las dos copias): nota posterior fechada (2026-12-13) con el resultado de la
+  verificación completa; las cifras de octubre no se reescriben.
 
 ## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
 

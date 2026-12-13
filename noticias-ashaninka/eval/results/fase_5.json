@@ -1,9 +1,9 @@
 {
  "fase": 5,
- "commit": "79cc55d1fa17725c81c0f39799987eec2132384e",
- "fecha": "2026-10-13T05:07:32+00:00",
+ "commit": "1052fef98e85827591e55332d63f929dfb069d08",
+ "fecha": "2026-12-13T01:36:57+00:00",
  "hardware": {
-  "so": "Windows-10-10.0.26200-SP0",
+  "so": "Windows-10-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
   "nucleos_logicos": 12,
   "ram_gb": 15.8,
@@ -640,27 +640,27 @@
   "nota": "con abandono simulado (p = 0.06) y el mismo modelo del análisis primario"
  },
  "paquete": {
-  "inicial_gzip_bytes": 24988,
+  "inicial_gzip_bytes": 31880,
   "inicial_archivos": [
-   "assets/index-Cc9FYswb.css",
-   "assets/index-DZbclvoM.js",
+   "assets/index-CU1dkHHk.css",
+   "assets/index-LzTuMRdD.js",
    "assets/preload-helper-B0uLj6Uu.js",
    "index.html"
   ],
-  "diferido_gzip_bytes": 234155,
+  "diferido_gzip_bytes": 234351,
   "diferido_archivos": [
-   "assets/AvatarPanel-5UK-lCLs.js",
+   "assets/AvatarPanel-BimBNCiO.js",
    "assets/GLTFLoader-BIuxjdlN.js",
-   "assets/create-avatar-bkGZEMwh.js",
+   "assets/create-avatar-Cq94d2iw.js",
    "assets/three-vrm.module-6fMmVtoZ.js",
    "assets/three.module-C8enonVg.js",
-   "assets/viewer-1Wau1Vz8.js"
+   "assets/viewer-CQA5n_kJ.js"
   ],
-  "sw_js_gzip_bytes": 1293,
+  "sw_js_gzip_bytes": 1304,
   "precache_sw_archivos": [
    "/",
-   "/assets/index-Cc9FYswb.css",
-   "/assets/index-DZbclvoM.js",
+   "/assets/index-CU1dkHHk.css",
+   "/assets/index-LzTuMRdD.js",
    "/assets/preload-helper-B0uLj6Uu.js",
    "/icon-192.png",
    "/icon.svg",
@@ -668,7 +668,7 @@
    "/manifest.webmanifest",
    "/presentadora_fija.svg"
   ],
-  "precache_sw_gzip_bytes": 26696,
+  "precache_sw_gzip_bytes": 33588,
   "precache_sw_incluye_avatar": false,
   "presupuesto_inicial_bytes": 3145728,
   "cumple_presupuesto_inicial": true,
@@ -676,7 +676,7 @@
   "vrm_provisional_bytes": 2525972,
   "vrm_meta_final_bytes": 2097152,
   "vrm_cumple_meta_2mb": false,
-  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2785115
+  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2792203
  },
  "pruebas": {
   "pytest": {
@@ -788,7 +788,7 @@
   },
   "carga_inicial": {
    "meta": "carga inicial de la PWA < 3 MB con el flujo del experimento incluido",
-   "valor": 0.0238,
+   "valor": 0.0304,
    "cumple": true,
    "nota": ""
   },

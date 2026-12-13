@@ -1,22 +1,22 @@
 {
  "fase": 6,
- "commit": "4052bbd39b5be52d2cf902badac566d100015e8d",
- "fecha": "2026-11-02T21:50:16+00:00",
+ "commit": "8639c4ed0f6246867e57ea3d5d2763271386668d",
+ "fecha": "2026-12-13T07:24:32+00:00",
  "hardware": {
-  "so": "Windows-10-10.0.26200-SP0",
-  "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
-  "nucleos_logicos": 16,
-  "ram_gb": 23.9,
+  "so": "Windows-10-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+  "nucleos_logicos": 12,
+  "ram_gb": 15.8,
   "gpu_chromium": null
  },
  "docker": {
   "cli": {
    "disponible": true,
-   "version": "Docker version 29.7.2, build a7dcaa6"
+   "version": "Docker version 29.8.0, build 88096ef"
   },
   "compose": {
    "disponible": true,
-   "version": "Docker Compose version v5.3.1"
+   "version": "Docker Compose version v5.5.1"
   },
   "compose_config": {
    "valido": true,
@@ -52,11 +52,9 @@
  },
  "modelos": {
   "codigo": 0,
-  "archivos_ok": 5,
-  "archivos_total": 6,
-  "omitidos": [
-   "facebook/mms-1b-all"
-  ],
+  "archivos_ok": 12,
+  "archivos_total": 12,
+  "omitidos": [],
   "fallos": []
  },
  "escucha_simulada": {
@@ -131,46 +129,60 @@
   }
  },
  "kit_real": {
-  "construido": false,
-  "nota": "ejecute: uv run python -m eval.listening.inteligibilidad_mos.build"
+  "construido": true,
+  "oraciones": 24,
+  "items": 53,
+  "repetidos": 5,
+  "regla_clave": "3 primeras palabras de 5 o más letras",
+  "rms_objetivo": 0.08,
+  "audios_en_zip": 53,
+  "clave_fuera_del_zip": true,
+  "motores": [
+   "mms_vits",
+   "espeak_ng"
+  ]
  },
  "paquete": {
-  "inicial_gzip_bytes": 39980,
+  "inicial_gzip_bytes": 31883,
   "inicial_archivos": [
-   "assets/index-C8fOZksS.css",
-   "assets/index-CoCRMYOc.js",
-   "assets/preload-helper-Dk3gvHhv.js",
+   "assets/index-CU1dkHHk.css",
+   "assets/index-Cgy6D7fO.js",
+   "assets/preload-helper-B0uLj6Uu.js",
    "index.html"
   ],
-  "diferido_gzip_bytes": 234349,
+  "diferido_gzip_bytes": 234493,
   "diferido_archivos": [
-   "assets/AvatarPanel-B3SRWYsT.js",
+   "assets/AvatarPanel-B5rJDFt3.js",
    "assets/GLTFLoader-BIuxjdlN.js",
-   "assets/create-avatar-uIO28kXt.js",
+   "assets/create-avatar-WhogGQWd.js",
    "assets/three-vrm.module-6fMmVtoZ.js",
    "assets/three.module-C8enonVg.js",
-   "assets/viewer-Bsgen4Ps.js"
+   "assets/viewer-BhSFwk5o.js"
   ],
   "sw_js_gzip_bytes": 1303,
   "precache_sw_archivos": [
    "/",
-   "/assets/index-C8fOZksS.css",
-   "/assets/index-CoCRMYOc.js",
-   "/assets/preload-helper-Dk3gvHhv.js",
+   "/assets/index-CU1dkHHk.css",
+   "/assets/index-Cgy6D7fO.js",
+   "/assets/preload-helper-B0uLj6Uu.js",
    "/icon-192.png",
    "/icon.svg",
    "/index.html",
    "/manifest.webmanifest",
    "/presentadora_fija.svg"
   ],
-  "precache_sw_gzip_bytes": 41688,
+  "precache_sw_gzip_bytes": 33591,
   "precache_sw_incluye_avatar": false,
   "presupuesto_inicial_bytes": 3145728,
   "cumple_presupuesto_inicial": true,
-  "nota": "el avatar va FUERA del presupuesto inicial (carga diferida, PLAN §4.7)"
+  "nota": "el avatar va FUERA del presupuesto inicial (carga diferida, PLAN §4.7)",
+  "vrm_provisional_bytes": 2525972,
+  "vrm_meta_final_bytes": 2097152,
+  "vrm_cumple_meta_2mb": false,
+  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2792348
  },
  "regresion_fase5": {
-  "commit_fase5": "79cc55d1fa17725c81c0f39799987eec2132384e",
+  "commit_fase5": "1052fef98e85827591e55332d63f929dfb069d08",
   "criterios_automaticos_en_fallo": {},
   "criterios_cumplidos": 13,
   "criterios_pendientes": 5
@@ -191,8 +203,8 @@
     "test_deploy_artifacts.py",
     "test_imagen_simulada.py"
    ],
-   "pasaron": 29,
-   "fallaron": 1,
+   "pasaron": 30,
+   "fallaron": 0,
    "omitidas": 1,
    "total": 31
   },
@@ -209,29 +221,29 @@
    "archivos": [
     "test_docs_fase6.py"
    ],
-   "pasaron": 13,
+   "pasaron": 14,
    "fallaron": 0,
    "omitidas": 0,
-   "total": 13
+   "total": 14
   }
  },
  "pruebas": {
   "pytest": {
-   "total": 371,
-   "pasaron": 362,
-   "fallaron": 1,
-   "omitidas": 8
+   "total": 393,
+   "pasaron": 390,
+   "fallaron": 0,
+   "omitidas": 3
   },
   "vitest": {
-   "total": 117,
-   "pasaron": 117,
+   "total": 95,
+   "pasaron": 95,
    "fallaron": 0
   },
   "e2e": {
-   "total": 48,
-   "pasaron": 44,
+   "total": 35,
+   "pasaron": 35,
    "fallaron": 0,
-   "omitidas": 4
+   "omitidas": 0
   }
  },
  "criterios": {
@@ -243,8 +255,8 @@
   },
   "pruebas_despliegue": {
    "meta": "Dockerfile, Compose, Caddyfile, .dockerignore, variables, modelos y arranque con el layout de la imagen: 0 fallos",
-   "valor": "29/31",
-   "cumple": false,
+   "valor": "30/31",
+   "cumple": true,
    "nota": ""
   },
   "pruebas_escucha": {
@@ -255,7 +267,7 @@
   },
   "pruebas_documentacion": {
    "meta": "documentación de despliegue, arquitectura y README consistentes con el código y las mediciones: 0 fallos",
-   "valor": "13/13",
+   "valor": "14/14",
    "cumple": true,
    "nota": ""
   },
@@ -285,9 +297,9 @@
   },
   "modelos_sha256": {
    "meta": "los pesos descargados coinciden con models.lock.json",
-   "valor": "5/6",
+   "valor": "12/12",
    "cumple": true,
-   "nota": "modelos de evaluación no descargados: facebook/mms-1b-all"
+   "nota": ""
   },
   "escucha_recupera_valores_simulados": {
    "meta": "el kit recupera el acierto y el MOS verdaderos dentro del IC 95 % (oyentes simulados)",
@@ -303,17 +315,17 @@
   "kit_real_construido": {
    "meta": "kit con audio real de MMS y eSpeak construido, con la clave fuera del zip",
    "valor": {
-    "construido": false,
-    "items": null,
-    "audios_en_zip": null,
-    "clave_fuera_del_zip": null
+    "construido": true,
+    "items": 53,
+    "audios_en_zip": 53,
+    "clave_fuera_del_zip": true
    },
-   "cumple": "pendiente",
-   "nota": "ejecute: uv run python -m eval.listening.inteligibilidad_mos.build"
+   "cumple": true,
+   "nota": ""
   },
   "carga_inicial": {
    "meta": "carga inicial de la PWA < 3 MB tras añadir seguridad y el flujo del experimento",
-   "valor": 0.0381,
+   "valor": 0.0304,
    "cumple": true,
    "nota": ""
   },
@@ -328,19 +340,19 @@
   },
   "pruebas_pytest": {
    "meta": "0 fallos",
-   "valor": "362/371",
-   "cumple": false,
+   "valor": "390/393",
+   "cumple": true,
    "nota": ""
   },
   "pruebas_vitest": {
    "meta": "0 fallos",
-   "valor": "117/117",
+   "valor": "95/95",
    "cumple": true,
    "nota": ""
   },
   "pruebas_e2e": {
    "meta": "0 fallos",
-   "valor": "44/48",
+   "valor": "35/35",
    "cumple": true,
    "nota": ""
   },

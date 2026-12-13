@@ -152,3 +152,31 @@ Las limitaciones completas están en `docs/limitations.md` (puntos 59 a 69, nuev
 > `test_dockerignore_deja_pasar_lo_que_el_runtime_necesita_y_excluye_lo_sensible` exige
 > `frontend/public/models/presentadora_provisional.vrm`, que no está en git ni en esa máquina (el
 > avatar provisional se copia aparte). Con el archivo presente, la prueba vuelve a pasar.
+
+> **Nota posterior (estabilización de la rama `mejora`, 2026-12-13).** `scripts/verify.sh` se volvió a
+> ejecutar completo sobre el commit `8639c`, después de corregir el sondeo de FPS del avatar (`c6014`),
+> y terminó con **código 0** (6 min 10 s). `eval/results/fase_6.json` queda con **14 criterios
+> cumplidos, 5 pendientes y 0 en fallo**. Las cifras de octubre de arriba no se reescriben.
+>
+> | Comprobación (2026-12-13)                | Resultado                                                                                                  |
+> | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+> | `ruff check` y `ruff format --check`     | **0 errores**                                                                                              |
+> | `uv run pytest`                          | **390 pasaron de 393**, 3 omitidas, 0 fallos (servicio BiTAM no levantado, sin binario de Caddy y la prueba que solo corre sin eSpeak-NG) |
+> | · seguridad                              | 36 de 36                                                                                                   |
+> | · despliegue                             | 30 de 31 (la omitida es `caddy validate`)                                                                  |
+> | · kit de escucha                         | 22 de 22                                                                                                   |
+> | · documentación (`test_docs_fase6.py`)   | 14 de 14                                                                                                   |
+> | `npm test` (vitest)                      | **95 de 95**                                                                                               |
+> | `npm run typecheck` / `npm run build`    | **0 errores**                                                                                              |
+> | `npm run e2e` (Chromium real)            | **35 de 35**                                                                                               |
+> | Carga inicial de la PWA                  | **0,030 MB** gzip (31 883 B; < 3 MB); three, three-vrm y el VRM siguen fuera del paquete inicial y del precaché |
+> | Regresión de la Fase 5                   | 13 criterios cumplidos, 0 en fallo (`fase_5.json` regenerado sobre `1052f`)                                |
+> | Hashes de los modelos                    | 12 de 12                                                                                                   |
+> | `docker build` y `docker compose up`     | **PENDIENTE**: el demonio de Docker seguía apagado; la imagen **no se construyó** ni se arrancó            |
+>
+> - Los totales por área no coinciden con los de octubre porque el conjunto de pruebas cambió después
+>   (QuitarAdmin, MejoraEIntegracion y esta estabilización); en ningún área hay fallos.
+> - La prueba del `.dockerignore` que dejó en «NO» `pruebas_despliegue` y `pruebas_pytest` el
+>   2026-11-02 vuelve a pasar: el VRM provisional está presente en esta máquina.
+> - Siguen pendientes, sin simularse: `docker build` y arranque, HTTPS con dominio real, banco en un
+>   servidor (6.3), README seguido por una persona ajena (6.4) y escucha con hablantes (5.7).
