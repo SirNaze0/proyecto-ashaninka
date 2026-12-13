@@ -121,7 +121,7 @@ def render(r: dict[int, dict]) -> str:
         "|---|---|---|---|",
         f"| Carga inicial (paquete, gzip) | {n(f4['paquete']['inicial_gzip_bytes'] / 1000, 1)} KB; transferido hasta el primer audio, máx. {n(carga_c3, 3)} MB (C3) | < 3 MB | `fase_4.json` |",
         f"| TTFA clic → primer audio, por lotes, en frío | p50 {n(movil['frio']['p50'], 1)} ms · p95 {n(movil['frio']['p95'], 1)} ms | p95 < 2 s | `fase_4.json` |",
-        f"| Arranque completo (navegación → primer audio), en frío | p50 {n(movil['arranque_completo_frio']['p50'], 0)} ms · p95 {n(movil['arranque_completo_frio']['p95'], 0)} ms | p95 < 2 s | `fase_4.json` |",
+        f"| Arranque completo (navegación → primer audio), en frío | p50 {n(movil['arranque_completo_frio']['p50'], 0)} ms · p95 {n(movil['arranque_completo_frio']['p95'], 0)} ms | informativa (docs/metrics.md) | `fase_4.json` |",
         f"| Desfase del resaltado | |p95| {n(rep['desfase_resaltado_ms']['abs_p95'], 1)} ms | ≤ 80 ms | `fase_4.json` |",
         f"| Cuadros por segundo con avatar (con GPU) | {n(fps_gpu, 0)} | 60 | `fase_4.json` |",
         "",

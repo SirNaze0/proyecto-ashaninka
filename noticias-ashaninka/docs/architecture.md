@@ -56,8 +56,8 @@ RAM pico del servicio en síntesis (4 hilos × 4 trabajadores): 1484 MB con 1 cl
 | Medida | Resultado | Meta | Fuente |
 |---|---|---|---|
 | Carga inicial (paquete, gzip) | 31,9 KB; transferido hasta el primer audio, máx. 0,118 MB (C3) | < 3 MB | `fase_4.json` |
-| TTFA clic → primer audio, por lotes, en frío | p50 53,1 ms · p95 124,7 ms | p95 < 2 s | `fase_4.json` |
-| Arranque completo (navegación → primer audio), en frío | p50 1498 ms · p95 3198 ms | p95 < 2 s | `fase_4.json` |
+| TTFA clic → primer audio, por lotes, en frío | p50 50,3 ms · p95 73,5 ms | p95 < 2 s | `fase_4.json` |
+| Arranque completo (navegación → primer audio), en frío | p50 1205 ms · p95 1454 ms | informativa (docs/metrics.md) | `fase_4.json` |
 | Desfase del resaltado | |p95| 15,7 ms | ≤ 80 ms | `fase_4.json` |
 | Cuadros por segundo con avatar (con GPU) | 60 | 60 | `fase_4.json` |
 

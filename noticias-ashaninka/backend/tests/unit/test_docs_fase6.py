@@ -33,6 +33,21 @@ def test_architecture_md_dice_que_no_esta_medido():
     assert "pendiente" in doc and "<!--" not in doc
 
 
+def test_architecture_md_respeta_las_metas_fijadas_en_metrics_md():
+    # docs/metrics.md (fijado antes de medir) declara el arranque completo «informativa»; el
+    # generador no puede ponerle una meta que no existía. El TTFA por lotes sí tiene p95 < 2 s.
+    from eval.fase6 import architecture
+
+    filas = {
+        f.split("|")[1].strip(): [c.strip() for c in f.split("|")[1:-1]]
+        for f in architecture.render(architecture.cargar()).splitlines()
+        if f.startswith("| ")
+    }
+    arranque = filas["Arranque completo (navegación → primer audio), en frío"]
+    assert arranque[2] == "informativa (docs/metrics.md)"
+    assert filas["TTFA clic → primer audio, por lotes, en frío"][2] == "p95 < 2 s"
+
+
 # ------------------------------------------------------------------ rutas (sin roles)
 @pytest.fixture
 def respuestas_sin_token(temp_db, monkeypatch):

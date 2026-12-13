@@ -26,6 +26,10 @@
     degradando: sin WebGL y SwiftShader con CPU 20×.
   - **Coste:** el arranque en frío no desaparece, sale del sondeo. En la 1.ª carga el avatar tarda unos
     2 s más en aparecer.
+- **Rótulo del arranque completo en `docs/architecture.md`:** el generador (`eval/fase6/architecture.py`)
+  le ponía la meta «p95 < 2 s», pero `docs/metrics.md`, fijado antes de medir, lo define como
+  informativa. Ahora figura `informativa (docs/metrics.md)`. No cambia ninguna cifra ni la meta del TTFA
+  por lotes (p95 < 2 s). Prueba: `test_architecture_md_respeta_las_metas_fijadas_en_metrics_md`.
 
 ### Añadido
 - `frontend/tests/i18n-paridad.test.ts`: `cni.json` debe tener exactamente las claves de `es.json`
@@ -39,6 +43,17 @@
   - arranque completo, que es informativo;
   - huecos entre segmentos con CPU 4×;
   - coste por cuadro del avatar; sin GPU ahora degrada a imagen fija.
+- **Fase 4 tras corregir el sondeo (commit `c6014`).** Es la versión vigente de `fase_4.json`.
+  - **Qué se repitió:** las secciones del banco que abren C4 (`carga`, `ttfa`, `reproduccion`, `fps` y
+    `degradacion`) y las 35 E2E. Se conservaron `offline` y `eventos`.
+  - **Resultado:** se cumplen los 11 criterios y pasan 35/35 E2E.
+    - El sondeo con GPU da 60 FPS, también con CPU 4×.
+    - Sin GPU degrada con 12,9 FPS.
+    - Los 3 casos de degradación siguen siendo correctos.
+  - **Lectura corregida:** el «+27 % por cuadro» era un artefacto de los cuadros en frío (p95 de 2,2 a
+    2,3 ms; ahora 1,3 ms). Con CPU 4×, el p95 del dibujo sube a 7,8 ms.
+  - **Variación entre tandas:** el TTFA y el arranque (C3, sin avatar) varían sin cambio de código (p95
+    móvil de 73,5 y 1 454 ms).
 - **Sincronía de la Fase 3:** sin cambios, verificada byte a byte con 2 clips.
 
 ### Documentación

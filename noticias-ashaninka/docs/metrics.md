@@ -224,6 +224,17 @@ y el avatar se mostró a 15,9 FPS durante la reproducción; el 2026-12-12 sí de
 Si alguno deja de degradar, se informa y se revisa antes de seguir. No se ajusta el umbral ni el número
 de cuadros para recuperarlo.
 
+**Corrección del alcance (2026-12-12, también antes de medir).** La lista de «Qué se vuelve a medir» era
+incompleta. Además de `fps` y `degradacion`, abren C4 y pasan por `createAvatar` (y, por tanto, por el
+calentamiento):
+- `carga`: 5 noticias en C4, con los bytes del avatar diferido;
+- `ttfa`: el bloque de C4, con el avatar cargándose en paralelo;
+- `reproduccion`: el bloque de C4, del que sale el peor caso de los huecos.
+
+El banco solo ejecuta secciones completas, así que se repiten enteras: `carga`, `ttfa`, `reproduccion`,
+`fps` y `degradacion`, con sus partes de C1–C3. Se conservan `offline` y `eventos`, que solo usan C1–C3.
+Las E2E se repiten sobre el código corregido.
+
 **Comprobación de la corrección.** Para comprobar la corrección se repite el diagnóstico en frío (3 o más
 navegadores nuevos con GPU) y se ejecuta la E2E. No es una medición de la tesis y no se usa para elegir
 parámetros.

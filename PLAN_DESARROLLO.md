@@ -572,11 +572,22 @@ No se inventó ningún dato lingüístico para cerrarla.
   - **Protocolo:** el banco del cliente se repitió igual que en octubre (30 pseudo-noticias de dev, 3 repeticiones, perfil «sin límite» y perfil móvil con CPU 4× + 4G simulada). Se midió sobre la interfaz actual (estudio C4, `noticiero.css`, gestos del avatar) y en el mismo equipo que en octubre (i5-12400F, RTX 3060 Ti, Chromium 156). El material regenerado es idéntico: los `seg_*.json` y los MP3 coinciden byte a byte.
   - **Resultado:** se cumplen los **11 criterios medibles**, con 35/35 pruebas E2E.
   - **Cifras que empeoran** (se guardaron sin alterar; detalle en `resumen_fase4.md` §3.6):
-    - El **arranque completo** (navegación → primer audio, informativo según `docs/metrics.md`) tiene un p95 móvil de 948 → **3 198 ms**. Una repetición diagnóstica dio 1 554 ms: la métrica es muy sensible al estado del equipo, pero en las dos tandas sale peor que en octubre. El TTFA de la meta (clic → audio) pasa de 113 a 124,7 ms. `docs/architecture.md` rotula este arranque con «p95 < 2 s», en contradicción con `docs/metrics.md`; no se cambió el rótulo después de medir.
+    - El **arranque completo** (navegación → primer audio, informativo según `docs/metrics.md`) tiene un p95 móvil de 948 → **3 198 ms**. Una repetición diagnóstica dio 1 554 ms: la métrica es muy sensible al estado del equipo, pero en las dos tandas sale peor que en octubre. El TTFA de la meta (clic → audio) pasa de 113 a 124,7 ms. `docs/architecture.md` rotulaba este arranque con «p95 < 2 s», en contradicción con `docs/metrics.md`; por decisión del responsable, ahora lo rotula `informativa (docs/metrics.md)`, sin cambiar ninguna cifra.
     - Los **huecos entre segmentos** con CPU 4× tienen una peor mediana de 4,4 → 14,4 ms y un peor p95 de 9,9 → 28,1 ms. El umbral es 50/150 ms.
     - El **coste del avatar** sube un 27 % por cuadro con GPU (2,9 → 3,7 ms). El sondeo de FPS con CPU 4× baja de 28,3 a 23,3, cerca del umbral de 20. **Sin GPU (SwiftShader) el avatar ya no se muestra**: el sondeo da 17,7 FPS y la página degrada a imagen fija, cuando en octubre mostraba el avatar a 15,9 FPS sostenidos.
     - Es **probable**, aunque no se aisló, que se deba a lo que pesa más hoy: el *shell* (paquete inicial de 18,7 → 31,9 KB gzip), los indicadores animados del estudio durante la reproducción y los gestos procedurales.
     - La cola de eventos marca un 107,7 %, pero no hay duplicados: es una carrera del banco al tomar la foto «antes», porque la sesión tiene los mismos 28 eventos únicos que en octubre.
+- **Fase 4 tras corregir el sondeo de FPS del avatar (commit `c6014`).** Es la versión vigente de `eval/results/fase_4.json`.
+  - **Defecto encontrado:** con GPU, la 1.ª carga de C4 en un navegador recién abierto degradaba a imagen fija, porque el sondeo de 2 s medía la compilación de shaders: 1,5–13,4 FPS en 4 navegadores nuevos, frente a 52–55 FPS en la 2.ª carga. Rompía la E2E `[gpu] avatar.spec.ts` en `scripts/verify.sh`.
+  - **Corrección:** el sondeo empieza tras `compileAsync` y 3 cuadros de calentamiento. `FPS_MIN` (20) y la ventana de 2 s no cambian. La revisión se fechó en `docs/metrics.md` antes de volver a medir.
+  - **Qué se repitió:** las secciones del banco que abren C4 y las E2E.
+  - **Resultado:** se cumplen los 11 criterios y pasan 35/35 E2E.
+    - El sondeo da 60 FPS con GPU y también con CPU 4× (antes 32,7 y 23,3).
+    - Sin GPU degrada con más margen: 12,9 FPS.
+    - Los 3 casos de degradación siguen siendo correctos.
+  - **Lectura corregida:** el «+27 % por cuadro» de arriba era un artefacto. La media incluía los cuadros en frío, mientras que el p95 pasó de 2,2 a 2,3 ms; tras el fix, la media es 0,81 ms y el p95 1,3 ms. Con CPU 4×, el p95 sube a 7,8 ms y se reporta tal cual.
+  - **Variación entre tandas:** el TTFA y el arranque (C3, sin avatar) varían entre tandas sin cambio de código: TTFA p95 móvil de 73,5 ms y arranque de 1 454 ms.
+  - **Coste:** en la 1.ª carga, el avatar tarda unos 2 s más en aparecer. Detalle en `resumen_fase4.md` §3.6.
 - **Sincronía de la Fase 3: no se repitió, porque no hacía falta.**
   - **Comprobación:** se capturaron de nuevo 2 clips (noticias 1 y 6) con `capture.mjs` sobre la interfaz actual. La señal de apertura de la boca y los 170 JPEG coinciden **byte a byte** con la captura de octubre.
   - **Motivo:** el modo determinista no aplica gestos ni parpadeo, y `REST_POSE` no cambió, así que el desfase de `fase_3.json` (26 ms en régimen) sigue siendo válido.
