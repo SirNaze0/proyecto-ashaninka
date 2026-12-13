@@ -10,6 +10,13 @@
   `es_to_cni_provisional.yaml` (rastreado por `Segment.resources_hash` → `ResourceVersion`), registra
   cada exclusión con su motivo y la cuenta en el error 409. Pruebas: `test_experiment_pool.py`.
   Limitaciones 46 y 83.
+- **i18n:** `cni.json` no tenía la clave `studio.onAir` (añadida en `es.json` con el estudio C4). Se añade
+  en `null` (sin texto en asháninka; se muestra el castellano).
+
+### Añadido
+- `frontend/tests/i18n-paridad.test.ts`: `cni.json` debe tener exactamente las claves de `es.json`
+  (comparación recursiva) y todos sus valores en `null` salvo los que figuren, con su fuente, en
+  `TRADUCCIONES_VALIDADAS` (hoy vacía a propósito).
 
 ## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
 
