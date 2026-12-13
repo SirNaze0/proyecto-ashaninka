@@ -13,6 +13,16 @@
     resultado al SW.
   - **Versión estricta, sin caché HTTP:** falla por un defecto del SW y queda en `test.fixme` (cuenta como
     omitida).
+- **M2: bytes reales por minuto frente a video.** Lo forman `eval/fase6/bytes.py`,
+  `frontend/scripts/bytes_m2.mjs` y `backend/tests/unit/test_bytes_m2.py`, con el resultado en
+  `eval/results/bytes.json`. El protocolo y el resultado están en `docs/metrics.md`.
+  - **Capas:** archivos con gzip 6; red en Chromium con CDP, contra la app local; video del mismo avatar con
+    libx264 CRF 23, de un hilo y con el SHA-256 verificado.
+  - **KB/min:** C1 3,30; C2 196,55; C3/C4 236,26. El avatar cuesta 2,76 MB una sola vez.
+  - **Ahorro de C4 frente al video:** 96,9 % con la referencia nominal de 480p, pero solo **59,7 %** con
+    480p codificado y 53,4 % con 360p. El avatar se amortiza tras 7,9 min frente a 480p codificado.
+  - **Validación:** la capa 2 se aparta más de un 10 % en C1 y en C3/C4. La diferencia son las cabeceras
+    HTTP (633–787 B por respuesta, de ellos 271 B de CSP), que la capa 1 no cuenta.
 
 ### Detectado (sin corregir)
 - **El shell de la PWA no arranca sin red desde la caché del SW** (limitación 84). `strategyFor()` manda

@@ -543,3 +543,159 @@ Entre configuraciones cambiaron de 2 a 3 de las 13 salidas. De este ensayo sale 
   2. La versión estricta queda en el mismo archivo con `test.fixme`: cuenta como **omitida**, no como
      aprobada, y es la prueba de aceptación de la corrección.
   3. El criterio de esta sección **no se da por cumplido**.
+
+## M2: bytes reales por minuto frente a video (definido el 2026-12-13, antes de implementar y medir)
+
+**Pregunta.** ¿Cuántos bytes cuesta un minuto de noticia en cada condición (C1–C4) y cuánto se ahorra frente
+a distribuir la misma presentación como video? El artículo afirma hoy «≈ 97 % menos que un video 480p
+(190 KB frente a 7,5 MB por minuto)», un cálculo sin medir (ROADMAP, M2).
+
+- **Material.** Las 30 pseudo-noticias de la Fase 4 (`eval/fase4/out/static` y `bench.db`; split dev):
+  90 segmentos, 69 con audio y 21 bloqueados, 350,6 s de audio. Se guarda una huella SHA-256 del conjunto
+  (ruta y tamaño de cada archivo) y el commit. Se mide el audio **actual, sin normalizar la sonoridad**:
+  D4 sigue pendiente y, si se implementa, M2 se repite.
+- **Unidades.** La duración de cada noticia es su `total_duration_s`, la suma de su audio. La C1 se
+  normaliza con esa misma duración. KB = 1 000 B y MB = 10⁶ B. La tasa es KB/min = bytes / 1 000 /
+  (duración / 60).
+- **Capa 1 · archivos (determinista).** Qué pide cada condición, según `Presentation.tsx`:
+  - **C1:** `GET /api/catalog/{id}`.
+  - **C2:** `GET /api/catalog/{id}/meta`, `manifest.json` y el Opus de cada segmento con audio.
+  - **C3:** lo de C2 y el `seg_NNN.json` de cada segmento con tiempos.
+  - **C4:** lo de C3 por noticia y, **una sola vez**, los fragmentos diferidos del avatar (`frontend/dist`)
+    y el VRM.
+
+  El audio se cuenta tal cual. El texto (JSON y JS) se cuenta sin comprimir y con gzip de nivel 6 y
+  `mtime = 0`, como hace `_Files` en la app; Caddy, que también comprime el texto, puede usar otro nivel.
+  Hay una tercera variante, **como sirve la app local**: estáticos de texto con gzip 6 y JSON del API sin
+  comprimir; es la que se compara con la capa 2. Los cuerpos del API se piden al servidor de la Fase 4.
+  Esta capa no cuenta cabeceras HTTP. **Es la cifra
+  principal**, porque modela el despliegue, que comprime todo el texto.
+- **Capa 2 · red (Chromium real).** `frontend/scripts/bytes_m2.mjs red` contra `eval.fase4.serve`:
+  - **Entorno:** puerto 8766, argumentos de GPU del proyecto `gpu` y un contexto nuevo por condición.
+  - **Sin Service Worker** (`?nosw=1`), para que todo el tráfico se vea desde la página. La caché HTTP
+    queda activa, así que el avatar se descarga una sola vez.
+  - **Recorrido:** se abre la lista (cuenta como arranque, una vez) y luego cada noticia en el mismo
+    documento. En C1 se espera al texto; en C2–C4 se reproduce a 1× hasta «Fin de la noticia».
+  - **Conteo:** suma de `encodedDataLength` de CDP (`Network.loadingFinished`), que incluye las
+    cabeceras. Las respuestas servidas desde la caché del navegador cuentan 0. Se separan el arranque,
+    el avatar (una vez), lo de cada noticia y `POST /api/events`, que se informa aparte.
+  - **Compresión:** la app local comprime los estáticos de texto (gzip 6), pero no las respuestas JSON
+    del API. Caddy no se ejecutó. Si un tramo supera el tiempo de una ejecución, se reanuda por noticia.
+- **Capa 3 · video de referencia.**
+  - **Nominal (supuesto, no es una medición):**
+    - 480p a 1 000 kbps en total, que son los 7,5 MB/min que usa el artículo;
+    - 360p a 562 kbps, con los mismos bits por píxel (640×360 frente a 854×480).
+  - **Codificado (medición):**
+    - **Captura:** la misma narración, con el avatar renderizado en `visor.html` en modo determinista
+      (sin parpadeo, mirada ni gestos), encuadre de busto y SwiftShader para que el render se pueda
+      reproducir. Las 30 noticias, fotograma a fotograma a 25 fps (`renderAt(t)` por cada segmento con
+      audio), con los segmentos seguidos y sin pausas.
+    - **Formato:** lienzo cuadrado de **480×480** («480p» = 480 líneas); el 360p sale de escalarlo con
+      lanczos a 360×360. Intermedio sin pérdida (FFV1).
+    - **Codificación:** libx264, preset `medium`, CRF 23, `yuv420p`, un hilo y banderas `bitexact`. El
+      audio es la misma narración, decodificada de los Opus y vuelta a codificar con libopus a 24 kbps,
+      mono, en MP4.
+    - **Registro:** bytes del MP4, kbps de cada pista y SHA-256 de cada video. La primera noticia se
+      codifica dos veces para comprobar que el SHA-256 se repite.
+  - **Sesgo declarado:** el lienzo cuadrado y un avatar sin gestos se comprimen mejor que un noticiero
+    real de 854×480 con movimiento. El video codificado sale más pequeño de lo normal, así que **el ahorro
+    medido es conservador**: no favorece al PVNA.
+- **Métricas derivadas** (capa 1 con gzip; la capa 2 valida y se informa al lado).
+  - KB/min de C1–C4 y coste único: el avatar (JS diferido + VRM) y el arranque.
+  - **Ahorro** = 1 − r_PVNA / r_video, para C2, C3 y C4 frente a cada referencia (480p y 360p, nominal y
+    codificado).
+  - **Minutos para amortizar el avatar:** m* = avatar / (r_video − r_C4). Si r_video ≤ r_C4, se anota
+    «no se amortiza».
+  - **Descarga (§3.8):** 3 noticias de 2 min a 256 kbps, con t = 8·S/B. Para C3 y C4, sin y con el
+    avatar de la primera vez.
+  - **Tasas de Opus y MP3:** Σ bytes · 8 / Σ duración sobre los archivos del material, y la media de
+    `opus_kbps` y `mp3_kbps` de los manifiestos.
+- **Reglas.**
+  - Una ejecución por capa. No se ajustan CRF, preset, resolución ni el material después de ver
+    resultados.
+  - Si la capa 2 se aparta más de un 10 % de la variante «como sirve la app local» de la capa 1 en alguna
+    condición, se informa y se explica antes de usar la cifra.
+  - Si el ahorro frente al video codificado es menor que el 97 %, se informa tal cual. Nunca se inventan
+    cifras.
+
+### Resultado de M2 (2026-12-13, `eval/results/bytes.json`)
+
+**Ejecución.**
+- Una ejecución por capa. C4 en red y el video se reanudaron entre noticias para no pasar de 10 min por
+  comando, sin repetir ninguna noticia.
+- **Comprobaciones:**
+  - en C4 el avatar quedó en modo `avatar` en las 30 noticias;
+  - no hubo peticiones canceladas ni fallidas;
+  - se capturaron 8 738 fotogramas a 480×480;
+  - la doble codificación de la noticia 1 dio el mismo SHA-256.
+- **Corrección antes de consolidar:** el clasificador de la capa 2 no reconocía
+  `three-vrm.module-*.js` como parte del avatar (33 551 B quedaban en «otros»). Se corrigió con una
+  prueba y se volvió a consolidar a partir de las mismas lecturas, sin medir de nuevo.
+
+**KB por minuto de noticia** (350,6 s de audio; KB = 1 000 B):
+
+| Condición | Capa 1 con gzip (despliegue) | Capa 1 como sirve la app local | Capa 2 en Chromium (con cabeceras) |
+|---|---|---|---|
+| C1 texto | 3,30 | 5,69 | 8,95 |
+| C2 voz | 196,55 | 197,21 | 213,69 |
+| C3 voz + resaltado | 236,26 | 236,92 | 262,48 |
+| C4 voz + resaltado + avatar | 236,26 | 236,92 | 262,48 |
+
+- **Coste único.**
+  - **Avatar:** 2 761 332 B (capa 1, con gzip) y 2 767 051 B (capa 2). Se reparte en:
+    - JS diferido: 235 360 B con gzip; 931 358 B sin comprimir;
+    - VRM: 2 525 972 B.
+  - **Arranque del shell:** 31 931 B con gzip. La capa 2 mide 49 842 B, porque además incluye el
+    catálogo, el estado del feed y las cabeceras.
+  - **Reutilización:** en la capa 2 el VRM se pidió en cada noticia, pero desde la segunda la sirvió la
+    caché del navegador (0 B).
+- **Validación de la capa 2.**
+  - **Desvíos de más del 10 %** frente a la capa 1 «local»: C1 (+57,3 %) y C3/C4 (+10,8 %). C2 queda en
+    +8,4 %.
+  - **Causa:** las **cabeceras HTTP**, que la capa 1 no cuenta. La diferencia por petición (634 B en C1;
+    747 B en C2; 754 B en C3/C4) coincide con las cabeceras que envía la app, medidas aparte:
+    - 633 B en el JSON del API;
+    - 769 B en un estático con gzip;
+    - 787 B en un 206 de audio.
+
+    En los tres casos, 271 B son de la CSP.
+  - **Alcance:** las cabeceras pesan más donde los cuerpos son pequeños. Caddy con HTTP/2 (HPACK) las
+    comprimiría, pero eso no se midió.
+  - **Cifra principal:** se mantiene la capa 1 con gzip, como fija el protocolo.
+- **Tasas de audio** (69 segmentos):
+  - Opus: 25,21 kbps según los archivos y 26,01 kbps de media en los manifiestos;
+  - MP3: 32,41 y 33,37 kbps.
+- **Video de referencia:**
+
+  | Referencia | kbps | KB/min | Ahorro C2 | Ahorro C3 / C4 |
+  |---|---|---|---|---|
+  | 480p nominal (supuesto) | 1 000 | 7 500 | 97,4 % | 96,9 % |
+  | 360p nominal (supuesto) | 562 | 4 215 | 95,3 % | 94,4 % |
+  | 480p codificado (480×480, CRF 23) | 78,2 (video 50,2) | 586,18 | 66,5 % | 59,7 % |
+  | 360p codificado (360×360, CRF 23) | 67,7 (video 39,7) | 507,42 | 61,3 % | 53,4 % |
+
+  SHA-256 de las listas por noticia:
+  - 480p: `abf467752064a8bacb195f48e816831c30b7449a8e424b6d06ad11477aa55ae6`;
+  - 360p: `b2a5b413a3f613fd4ebccb84d152c02223618f90e355096e0b29ecc3dde11db6`.
+
+  Los SHA-256 de los 60 MP4 están en `bytes.json`.
+- **Minutos para amortizar el avatar en C4:**
+  - frente a 480p nominal, 0,38 min;
+  - frente a 360p nominal, 0,69 min;
+  - frente a 480p codificado, **7,89 min**;
+  - frente a 360p codificado, **10,18 min**.
+- **Descarga (§3.8)** de 3 noticias de 2 min a 256 kbps:
+  - C3, y también C4 con el avatar ya en caché: 1,42 MB en **44,3 s**;
+  - C4 la primera vez, con el avatar: 4,18 MB en **130,6 s**.
+- **Lectura.**
+  - El «≈ 97 % menos que un video 480p» del artículo **solo se sostiene frente a la referencia nominal**
+    de 1 Mbps.
+  - Frente a la misma presentación codificada de verdad, el ahorro por minuto es del **59,7 % en C4**
+    (53,4 % frente a 360p) y del 66,5 % en C2. Además, el avatar solo se amortiza tras unos 8–10 min de
+    noticias.
+  - El video medido es de un avatar sin gestos sobre fondo liso en un lienzo cuadrado, así que su tasa
+    es un **límite inferior**: un noticiero real con movimiento pesa más.
+  - Por tanto, el ahorro real queda entre estas dos cotas (59,7 % y 96,9 % en C4). El artículo debe citar
+    ambas.
+- **Alcance:** audio sin normalizar la sonoridad (D4 pendiente) y servidor local sin Caddy. Si se
+  implementa D4, M2 se repite.
