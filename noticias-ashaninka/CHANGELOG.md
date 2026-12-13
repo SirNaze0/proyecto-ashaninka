@@ -42,6 +42,19 @@
       precaché.
   - **Documentación:** `docs/metrics.md`, «C4 sin conexión tras la primera carga».
 
+### Verificación
+- **`scripts/verify.sh` completo** sobre `ab56e`: código 0 en 7 min 29 s (2026-12-13).
+  `eval/results/fase_6.json` queda con 14 criterios cumplidos, 5 pendientes y 0 en fallo.
+  - **pytest:** 400/403 (+10 de M2). Las 3 omitidas son las mismas: servicio BiTAM no levantado, sin
+    binario de Caddy y la prueba que solo corre sin eSpeak-NG.
+  - **vitest:** 99/99 (+4 del SW).
+  - **E2E:** 40/40, 0 omitidas (+5 sin conexión: 2 de C4 y 3 de C1–C3).
+  - **Documentación:** `test_docs_fase6.py` 14/14.
+  - **Sin cambios:** carga inicial 0,030 MB gzip, regresión de la Fase 5 (13 cumplidos) y hashes de los
+    modelos (12/12). `docker build` sigue pendiente porque el demonio estaba apagado.
+  - **Actualizados:** las dos copias de `resumen_fase6.md` y la tabla B.6 de la guía del artículo.
+    `docs/architecture.md` no cambia al regenerarlo.
+
 ### Documentación
 - `resumen_fase3.md` (las dos copias): nota de procedencia de `fase_3.json`.
 - **`docs/articulo_correcciones_y_resultados.md`**, una guía para corregir el artículo sin tocar el

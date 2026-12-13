@@ -180,3 +180,24 @@ Las limitaciones completas están en `docs/limitations.md` (puntos 59 a 69, nuev
 >   2026-11-02 vuelve a pasar: el VRM provisional está presente en esta máquina.
 > - Siguen pendientes, sin simularse: `docker build` y arranque, HTTPS con dominio real, banco en un
 >   servidor (6.3), README seguido por una persona ajena (6.4) y escucha con hablantes (5.7).
+
+> **Nota posterior (cierre `feat/cierre-v1`, 2026-12-13).** `scripts/verify.sh` se ejecutó completo sobre
+> el commit `ab56e` y terminó con **código 0** (7 min 29 s). Antes, la rama añadió M2 (bytes por minuto,
+> `eval/results/bytes.json`), la E2E de C4 sin conexión y la corrección del Service Worker (limitación
+> 84). `eval/results/fase_6.json` sigue con **14 criterios cumplidos, 5 pendientes y 0 en fallo**.
+>
+> | Comprobación (2026-12-13, `ab56e`)       | Resultado                                                                                                  |
+> | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+> | `ruff check` y `ruff format --check`     | **0 errores**                                                                                              |
+> | `uv run pytest`                          | **400 pasaron de 403**, 3 omitidas, 0 fallos (+10: M2, `test_bytes_m2.py`). Las omitidas son las mismas: servicio BiTAM no levantado, sin binario de Caddy y la prueba que solo corre sin eSpeak-NG |
+> | · seguridad / despliegue / escucha / documentación | 36 de 36 / 30 de 31 / 22 de 22 / 14 de 14                                                        |
+> | `npm test` (vitest)                      | **99 de 99** (+4: `runtimeCacheFirst` del Service Worker)                                                  |
+> | `npm run typecheck` / `npm run build`    | **0 errores**; `sw.js` pasa de 1 303 a 1 357 B gzip                                                        |
+> | `npm run e2e` (Chromium real)            | **40 de 40**, 0 omitidas (+5: `avatar-offline.spec.ts`, 2, y `offline-sw-estricto.spec.ts`, 3: C1–C4 sin red, también sin la caché HTTP del navegador) |
+> | Carga inicial de la PWA                  | **0,030 MB** gzip (< 3 MB); sin cambios                                                                    |
+> | Regresión de la Fase 5 / hashes de los modelos | 13 criterios cumplidos, 0 en fallo / 12 de 12                                                        |
+> | `docker build` y `docker compose up`     | **PENDIENTE**: el demonio de Docker seguía apagado; la imagen **no se construyó** ni se arrancó            |
+>
+> - Los pendientes no cambian: `docker build` y arranque, HTTPS con dominio real, banco en un servidor
+>   (6.3), README seguido por una persona ajena (6.4) y escucha con hablantes (5.7). El uso sin conexión
+>   en un teléfono real tampoco está probado.

@@ -330,20 +330,20 @@ significativa que usa el artículo.
 | Criterios cumplidos | 13 de 18; los 5 restantes están pendientes | — | `fase_5.json`, `criterios` |
 | Comprensión con hablantes, ética, ítems, P4 y piloto | — | **Pendiente (campo)** | `fase_5.json`, `criterios` (pendientes) |
 
-### B.6 Fase 6: despliegue y verificación (commit `8639c4e`)
+### B.6 Fase 6: despliegue y verificación (commit `ab56e24`)
 
 | Métrica | Valor | Estado | Fuente |
 |---|---|---|---|
-| Pruebas pytest / vitest / E2E | 390 de 393 (3 omitidas) / 95 de 95 / 35 de 35 | Medido | `fase_6.json`, `pruebas` |
+| Pruebas pytest / vitest / E2E | 400 de 403 (3 omitidas) / 99 de 99 / 40 de 40 | Medido | `fase_6.json`, `pruebas` |
 | Criterios cumplidos | 14; 5 pendientes | — | `fase_6.json`, `criterios` |
 | `docker compose config` y solo Caddy publica puertos | válido; 80 y 443 | Comprobado | `fase_6.json`, `criterios` |
 | SHA-256 de los modelos | 12 de 12 | Comprobado | `fase_6.json`, `criterios.modelos_sha256` |
 | Kit de escucha (recupera acierto y MOS) | sí | **Simulado** (oyentes sintéticos) | `fase_6.json`, `criterios.escucha_recupera_valores_simulados` |
 | Build de Docker, HTTPS real, banco en servidor, README probado por otra persona, escucha real | — | **Pendiente (infraestructura o personas)** | `fase_6.json`, `criterios` |
 
-`fase_6.json` es anterior a este cierre. La rama `feat/cierre-v1` añade 10 pruebas pytest (M2) y 2 E2E:
-las dos pasan tras corregir el SW, que además añade 4 pruebas vitest y 3 E2E de C1–C3 sin red. Se contarán
-al volver a ejecutar `scripts/verify.sh`.
+`fase_6.json` se regeneró al cerrar la rama `feat/cierre-v1` (`scripts/verify.sh`, código 0, 2026-12-13).
+Frente a la verificación anterior (`8639c4e`: 390/393, 95/95 y 35/35), la rama suma 10 pruebas pytest
+(M2), 4 vitest (Service Worker) y 5 E2E sin conexión (2 de C4 y 3 de C1–C3), todas aprobadas.
 
 ### B.7 M2: bytes por minuto frente a video (`eval/results/bytes.json`)
 
