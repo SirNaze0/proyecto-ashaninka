@@ -486,3 +486,60 @@ Entre configuraciones cambiaron de 2 a 3 de las 13 salidas. De este ensayo sale 
 
 - Una sola ejecución de cada script. **No se ajusta** el tamaño del trozo después de ver los resultados.
 - Si BiTAM no responde, la medición queda **pendiente**. Nunca se inventan cifras.
+
+# Cierre del artefacto v1.0 (rama `feat/cierre-v1`)
+
+## C4 sin conexión tras la primera carga (definido el 2026-12-13, antes de ejecutar la prueba)
+
+- **Motivo.** El artículo afirma que la noticia se ve, se escucha y se lee sin internet, pero la Fase 4 solo
+  probó C1–C3 sin red (`fase_4.json`, `offline`: 9 casos). El precaché del Service Worker no incluye
+  three, three-vrm ni el VRM. `sw.ts` los guarda en `na-runtime-v1` la primera vez que se piden, y solo
+  si en ese momento el SW ya controla la página.
+- **Prueba.** `frontend/e2e/avatar-offline.spec.ts`, proyecto `gpu` de Playwright (Chromium con la GPU
+  del equipo), servidor `scripts/e2e_server.py` y noticia 1 (3 segmentos con audio). No cambia el código
+  de la PWA.
+- **Pasos.**
+  1. Con red, abrir la lista con el SW registrado y esperar a que controle la página.
+  2. En el mismo documento, entrar en C4 de la noticia 1 y esperar `data-avatar-mode="avatar"`. Pulsar
+     «Guardar para escuchar sin conexión» y esperar «Guardada».
+  3. Comprobar que `na-runtime-v1` contiene el VRM y al menos un fragmento de `three`.
+  4. Activar `context.setOffline(true)`.
+  5. **Control de que no hay red:** un `fetch` desde la página a una ruta de `/models/` que no está en
+     caché debe fallar. Si responde el servidor, la emulación no corta la red del SW y la prueba falla.
+  6. Recargar C4 sin red y reproducir la noticia.
+- **Criterio (se exigen todos).**
+  - En la carga sin red, el avatar queda en modo `avatar` y se registra un único evento `avatar-ok`.
+  - El audio se reproduce completo: aparece «Fin de la noticia» y hay 3 eventos `segment-end`.
+  - El visor avanza: `viewer.time > 0,5 s`.
+  - Sin red no falla ninguna petición, salvo `POST /api/events`, que por diseño se guarda en la cola de
+    IndexedDB.
+- **Sin GPU** (fuera de esta prueba): el avatar debe degradar a imagen fija y registrar `degradacion`.
+  Eso ya lo cubren, con red, `avatar-software.spec.ts` y `avatar-sin-webgl.spec.ts`.
+- **Reglas.** Una ejecución de la prueba aislada. Si falla, se informa tal cual: no se relaja el criterio
+  ni se tocan los tiempos de espera de las E2E existentes.
+- **Revisión (2026-12-13, tras el primer control negativo; la prueba se endurece y no se relaja ningún
+  criterio).** La prueba pasó (12,8 s). Después se repitió el mismo flujo borrando `na-runtime-v1` antes de
+  cortar la red, y **también pasó**. Chromium sirvió three y el VRM desde su caché HTTP: `/assets/*` lleva
+  `immutable` con un año de vigencia, y el VRM tiene `Last-Modified` de octubre, que el navegador toma
+  como frescura heurística. Por lo tanto, la prueba no atribuía el resultado al SW. Nuevo paso **3b**:
+  antes de cortar la red se borra la caché HTTP del navegador con CDP (`Network.clearBrowserCache`, que no
+  toca la Cache Storage del SW). Con ese paso:
+  - la prueba debe pasar;
+  - el control negativo (borrar también `na-runtime-v1`) debe fallar.
+
+  En el uso real, las dos cachés suman, pero solo la del SW es la que la PWA gestiona de forma explícita.
+- **Resultado de la versión estricta (2026-12-13).** **Falla**, pero no por C4: tras recargar sin red, la
+  página queda en blanco porque fallan `index-*.js`, `index-*.css` y `preload-helper-*.js`
+  (`net::ERR_FAILED`). Esos tres archivos están en el precaché (`na-shell-*`), pero `strategyFor()`
+  (`src/sw-logic.ts`) manda todo `/assets/*` a `runtime-cache-first`, que solo consulta `na-runtime-v1`. En la
+  primera visita se descargaron antes de que el SW controlara la página, así que nunca entraron en esa
+  caché. En cambio, las partes del avatar sí estaban en `na-runtime-v1` (three, three-vrm, el visor y el
+  VRM). Es un **defecto del SW que afecta al arranque sin red de todas las condiciones** (limitación 84).
+  La prueba sin red de la Fase 4 y la E2E de C3 no lo detectan porque no borran la caché HTTP.
+- **Decisión (2026-12-13).** Corregirlo exige cambiar `sw-logic.ts`, código de la PWA que queda fuera del
+  alcance autorizado para este cierre. Queda así:
+  1. La 1.ª prueba (con la caché HTTP del navegador, como en un teléfono) pasa. Demuestra el
+     comportamiento que ve el usuario, pero **no** que lo garantice el SW.
+  2. La versión estricta queda en el mismo archivo con `test.fixme`: cuenta como **omitida**, no como
+     aprobada, y es la prueba de aceptación de la corrección.
+  3. El criterio de esta sección **no se da por cumplido**.

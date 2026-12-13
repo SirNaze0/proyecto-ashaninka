@@ -1,5 +1,28 @@
 # Changelog
 
+## Cierre del artefacto v1.0 (2026-12-13, rama `feat/cierre-v1`)
+
+### Añadido
+- **E2E de C4 sin conexión** (`frontend/e2e/avatar-offline.spec.ts`). El protocolo y sus revisiones están en
+  `docs/metrics.md`, «Cierre del artefacto v1.0»; no cambia el código de la PWA.
+  - **Con la caché HTTP del navegador (uso real en Chromium):** pasa. Tras abrir C4 una vez con red, three,
+    three-vrm, el visor y el VRM quedan en `na-runtime-v1`; sin red, el avatar queda en `avatar` y el
+    audio se reproduce completo. Incluye un control que comprueba que la emulación sin red corta también
+    las peticiones del SW.
+  - **Control negativo:** la prueba también pasa si se borra `na-runtime-v1`, así que no atribuye el
+    resultado al SW.
+  - **Versión estricta, sin caché HTTP:** falla por un defecto del SW y queda en `test.fixme` (cuenta como
+    omitida).
+
+### Detectado (sin corregir)
+- **El shell de la PWA no arranca sin red desde la caché del SW** (limitación 84). `strategyFor()` manda
+  `/assets/*` a `runtime-cache-first`, que no consulta el precaché (`na-shell-*`). Sin red, la app arranca
+  solo gracias a la caché HTTP del navegador. La corrección (en `sw-logic.ts`) queda pendiente de
+  aprobación, porque este cierre no toca código de la PWA.
+
+### Documentación
+- `resumen_fase3.md` (las dos copias): nota de procedencia de `fase_3.json`.
+
 ## Estabilización de la rama `mejora` (2026-12-12)
 
 ### Corregido
