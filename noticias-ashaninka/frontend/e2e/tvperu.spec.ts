@@ -42,6 +42,14 @@ test("servidor real con la función apagada: la barra lo dice y desactiva los co
   await expect(page.getByTestId("feed-interval")).toBeDisabled();
 });
 
+test("modo público del servidor (editable: false): solo el estado, sin selector ni «Refrescar ahora»", async ({ page }) => {
+  await page.route("**/api/feed/status", (r) => fulfill(r, 200, { ...ESTADO, editable: false }));
+  await page.goto("/?nosw=1#/noticias");
+  await expect(page.getByTestId("feed-status")).toContainText("Aún no se ha actualizado");
+  await expect(page.getByTestId("feed-interval")).toHaveCount(0);
+  await expect(page.getByTestId("feed-refresh")).toHaveCount(0);
+});
+
 test("cambia el intervalo, refresca ahora y recarga el tablón al terminar el ciclo", async ({ page }) => {
   let estado = { ...ESTADO };
   const peticiones: { metodo: string; cuerpo: unknown }[] = [];

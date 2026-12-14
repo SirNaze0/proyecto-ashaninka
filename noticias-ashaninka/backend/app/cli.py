@@ -177,9 +177,17 @@ def cmd_corpus(args: argparse.Namespace) -> int:
 
 
 def cmd_feed(args: argparse.Namespace) -> int:
-    """Un ciclo de TV Perú ahora (espera a que termine otro en curso) o el estado del lector."""
+    """Un ciclo de TV Perú ahora (espera a que termine otro en curso), el estado del lector o su
+    configuración (intervalo y noticias por ciclo; en el modo público la PWA no la cambia)."""
     from app.feed import servicio
 
+    if args.action == "config":
+        if args.intervalo is None and args.max_por_ciclo is None:
+            print("indique --intervalo y/o --max-por-ciclo", file=sys.stderr)
+            return 2
+        est = servicio.actualizar_config(args.intervalo, args.max_por_ciclo)
+        print(json.dumps(est, ensure_ascii=False, indent=2))
+        return 0
     if args.action == "status":
         print(json.dumps(servicio.estado(), ensure_ascii=False, indent=2))
         return 0
@@ -225,8 +233,14 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument("--incluir-piloto", action="store_true", help="incluye sesiones piloto")
     exp.set_defaults(func=cmd_experiment)
 
-    fd = sub.add_parser("feed", help="noticias de TV Perú: un ciclo ahora o el estado")
-    fd.add_argument("action", choices=["run", "status"])
+    fd = sub.add_parser(
+        "feed", help="noticias de TV Perú: un ciclo ahora, el estado o la configuración"
+    )
+    fd.add_argument("action", choices=["run", "status", "config"])
+    fd.add_argument(
+        "--intervalo", type=int, choices=[0, 15, 30, 60, 180, 360], help="minutos (0 = apagado)"
+    )
+    fd.add_argument("--max-por-ciclo", type=int, choices=range(1, 6), metavar="1-5")
     fd.set_defaults(func=cmd_feed)
 
     cor = sub.add_parser("corpus")

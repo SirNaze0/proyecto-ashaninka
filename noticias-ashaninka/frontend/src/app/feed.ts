@@ -24,6 +24,8 @@ export interface FeedStatus {
   proxima_ejecucion: string | null;
   ultimo_resultado: FeedResultado | null;
   items: Record<"pendiente" | "publicada" | "error" | "descartada", number>;
+  /** false en el modo público del servidor (NA_MODO_PUBLICO): sin selector ni «Refrescar ahora». */
+  editable?: boolean;
 }
 
 export type RunResult = "iniciado" | "en-curso" | "apagado" | "error";

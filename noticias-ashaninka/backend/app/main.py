@@ -25,7 +25,13 @@ from app.api.synthesize import router as synthesize_router
 from app.config import ROOT, get_settings
 from app.db.session import get_engine, init_db
 from app.pipeline.tts.espeak import find_espeak
-from app.security import RateLimitMiddleware, SecurityHeadersMiddleware, es_produccion
+from app.security import (
+    PublicModeMiddleware,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+    es_produccion,
+    modo_publico,
+)
 
 
 @asynccontextmanager
@@ -87,12 +93,14 @@ app = FastAPI(
     description="Fases 1-6: ingesta, normalización, G2P, síntesis, visemas, API de la PWA, "
     "experimento y despliegue. La voz y el avatar son sintéticos (ver LICENSES.md).",
     lifespan=lifespan,
-    # en producción no se publica la documentación interactiva ni el esquema de la API
-    docs_url=None if es_produccion() else "/docs",
-    redoc_url=None if es_produccion() else "/redoc",
-    openapi_url=None if es_produccion() else "/openapi.json",
+    # en producción (o en modo público) no se publica la documentación ni el esquema de la API
+    docs_url=None if es_produccion() or modo_publico() else "/docs",
+    redoc_url=None if es_produccion() or modo_publico() else "/redoc",
+    openapi_url=None if es_produccion() or modo_publico() else "/openapi.json",
 )
-# El último en añadirse es el más externo: las cabeceras también llegan a las respuestas 429.
+# El último en añadirse es el más externo: las cabeceras también llegan a las respuestas 429 y 404.
+# El modo público va por dentro del límite de tasa: una ruta cerrada responde 404 sin tocar la app.
+app.add_middleware(PublicModeMiddleware)
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.include_router(news_router)

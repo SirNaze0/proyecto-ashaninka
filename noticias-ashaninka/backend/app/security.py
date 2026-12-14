@@ -1,10 +1,12 @@
-"""Seguridad de la API (Fase 6): cabeceras y límite de tasa.
+"""Seguridad de la API (Fase 6): cabeceras, límite de tasa y modo público.
 
 - **Sin roles.** Desde QuitarAdmin (2026-11) no hay token administrativo: todas las rutas son
   públicas, incluidas las de escritura de noticias y la exportación del experimento. Lo único que
   frena el abuso es el límite de tasa por IP (ver ``docs/limitations.md``).
 - **Cabeceras** de seguridad y CSP en toda respuesta. HSTS solo cuando la conexión es HTTPS.
 - **Límite de tasa** por IP, en memoria, para las rutas públicas de escritura y la síntesis.
+- **Modo público** (``NA_MODO_PUBLICO=true``, despliegue en internet): solo existen las rutas de
+  lectura que usa la PWA; el resto de la API responde 404 (ver ``docs/deployment.md``).
 
 Los middlewares son ASGI puros (no ``BaseHTTPMiddleware``) para no interferir con el streaming
 NDJSON de ``/api/synthesize`` ni con las respuestas parciales (``Range``) de ``/static``.
@@ -86,6 +88,97 @@ class SecurityHeadersMiddleware:
             await send(message)
 
         await self.app(scope, receive, enviar)
+
+
+# ------------------------------------------------------------------ modo público (despliegue)
+def modo_publico() -> bool:
+    """``NA_MODO_PUBLICO=true``: despliegue en internet de solo lectura (lista de rutas permitidas)."""
+    return _bool(os.getenv("NA_MODO_PUBLICO"))
+
+
+def experimento_publico() -> bool:
+    """Con el modo público, el experimento solo se abre con ``NA_MODO_PUBLICO_EXPERIMENTO=true``
+    (p. ej. tras la aprobación del comité de ética). La exportación nunca se abre."""
+    return _bool(os.getenv("NA_MODO_PUBLICO_EXPERIMENTO"))
+
+
+# (método, prefijo o ruta exacta). Un prefijo termina en "/": cubre todo lo que cuelga de él.
+_PERMITIDAS: tuple[tuple[str, str], ...] = (
+    ("GET", "/api/health"),
+    ("GET", "/api/health/"),
+    ("GET", "/api/catalog"),  # tablón y noticia (lo que lee la PWA)
+    ("GET", "/api/catalog/"),
+    ("GET", "/api/synthesize/"),  # respaldo en vivo de la voz (con límite de tasa)
+    ("POST", "/api/events"),  # telemetría anónima de la PWA
+    ("GET", "/api/feed/status"),  # estado de TV Perú, sin los controles
+)
+_PERMITIDAS_EXPERIMENTO: tuple[tuple[str, str], ...] = (
+    ("GET", "/api/experiment/config"),
+    ("POST", "/api/experiment/sessions"),
+    ("GET", "/api/experiment/sessions/"),
+    ("POST", "/api/experiment/sessions/"),  # .../{code}/finish
+    ("POST", "/api/experiment/responses"),
+)
+_DOCS = ("/docs", "/redoc", "/openapi.json")
+
+
+def _coincide(reglas: tuple[tuple[str, str], ...], method: str, path: str) -> bool:
+    for m, r in reglas:
+        if method != m and not (method == "HEAD" and m == "GET"):
+            continue
+        if r.endswith("/"):  # prefijo: algo debe colgar de él
+            if path.startswith(r) and len(path) > len(r):
+                return True
+        elif path == r:
+            return True
+    return False
+
+
+def ruta_publica(method: str, path: str, experimento: bool = False) -> bool:
+    """¿Existe esta ruta en el modo público? Lo que no es de la API (PWA y ``/static``) sí; de la API,
+    solo la lista de arriba. Una ruta nueva de la API queda cerrada hasta que se añada aquí."""
+    if path.startswith(_DOCS):
+        return False
+    if path != "/api" and not path.startswith("/api/"):
+        return True
+    if _coincide(_PERMITIDAS, method, path):
+        return True
+    if experimento and _coincide(_PERMITIDAS_EXPERIMENTO, method, path):
+        if path.startswith("/api/experiment/sessions/") and method == "POST":
+            return path.endswith("/finish") and path.count("/") == 5
+        return True
+    return False
+
+
+class PublicModeMiddleware:
+    """Con ``NA_MODO_PUBLICO=true`` responde 404 a toda ruta de la API fuera de la lista permitida
+    (escrituras de noticias, controles de TV Perú, traducción, exportación, ``/docs``...). No es un
+    rol ni un token: en ese despliegue esas rutas simplemente no existen. Sin la variable no hace
+    nada (desarrollo local igual que antes)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or not modo_publico()
+            or ruta_publica(scope["method"], scope["path"], experimento_publico())
+        ):
+            await self.app(scope, receive, send)
+            return
+        cuerpo = json.dumps({"detail": "Not Found"}).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 404,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(cuerpo)).encode()),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": cuerpo})
 
 
 # ------------------------------------------------------------------ límite de tasa

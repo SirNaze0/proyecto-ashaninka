@@ -100,8 +100,8 @@ curl https://su-dominio/api/events/summary
 
 - Lo que sigue protegiendo el servicio: cabeceras de seguridad y CSP, el límite de tasa por IP
   (`NA_RATE_LIMIT_PER_MIN`), `/docs` oculto en producción y las copias de SQLite (`scripts/backup.sh`).
-- Si el servicio se expone fuera de una red de confianza, ponga una autenticación delante (por ejemplo
-  `basicauth` de Caddy en `/api/news*` y `/api/experiment/export`) o restaure el rol desde el historial de git.
+- Si el servicio se expone en internet, active el **modo público** (abajo; `.env.production.example`
+  ya lo trae en `true`).
 - La exportación **por HTTP** está abierta. En el campo también se puede usar la CLI:
 
 ```bash
@@ -111,6 +111,33 @@ docker compose cp app:/export/exp-$(date +%F) ./exportacion
 
 La exportación contiene códigos anónimos, no datos personales (`privacy.py` lo verifica), pero **no la
 suba al repositorio** (`data/export/` está en `.gitignore`).
+
+### Modo público (internet): `NA_MODO_PUBLICO=true`
+
+Para un despliegue abierto en internet (p. ej. [Oracle Cloud](oracle-cloud.md)) el servicio se vuelve **de
+solo lectura**: un middleware ASGI puro (`PublicModeMiddleware` en `backend/app/security.py`) deja pasar
+solo una **lista de rutas permitidas** y responde **404** a todo lo demás de `/api`, a `/docs`, `/redoc` y
+`/openapi.json`. No es un rol ni un token: en ese despliegue las escrituras simplemente no existen, y una
+ruta nueva de la API queda cerrada hasta que se añada a la lista (`test_modo_publico.py` lo obliga).
+
+| Abierto en modo público | Para qué |
+|---|---|
+| `GET /api/health`, `GET /api/health/ready` | Docker, Caddy y monitoreo |
+| `GET /api/catalog`, `/api/catalog/{id}`, `/api/catalog/{id}/meta` | tablón y noticia en la PWA |
+| `GET /api/synthesize/{id}` | respaldo de la voz en vivo (con límite de tasa) |
+| `POST /api/events` | telemetría anónima de la PWA |
+| `GET /api/feed/status` | estado de TV Perú; responde `editable: false` y la PWA **oculta** el selector y «Refrescar ahora». El motivo de un fallo se reduce a su categoría («traductor no disponible»), sin detalles internos |
+| Solo con `NA_MODO_PUBLICO_EXPERIMENTO=true`: `GET /api/experiment/config`, `POST /api/experiment/sessions`, `GET /api/experiment/sessions/{código}`, `POST …/{código}/finish`, `POST /api/experiment/responses` | el experimento, cuando el comité de ética lo apruebe. **La exportación nunca se abre** |
+
+Lo cerrado (escrituras de `/api/news*`, traducción, `PUT /api/feed/config`, `POST /api/feed/run`,
+`/api/events/summary`, `/api/experiment/export`) se hace **por SSH con la CLI** dentro del contenedor:
+
+```bash
+docker compose exec app python -m app.cli feed status                 # estado del lector de TV Perú
+docker compose exec app python -m app.cli feed config --intervalo 60  # cada hora (0 = apagado)
+docker compose exec app python -m app.cli feed run                    # un ciclo ahora
+docker compose exec app python -m app.cli experiment export --out /export/exp-$(date +%F)
+```
 
 ### Lo que ya hace el servicio
 

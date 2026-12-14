@@ -28,7 +28,9 @@ Las cifras de cada fase salen de ejecuciones reales (`eval/results/*.json`). El 
 ### A. En un servidor, con Docker (producción)
 
 Requisitos: Docker con `docker compose` v2, un dominio apuntando al servidor y los puertos 80 y 443
-abiertos (2 vCPU y 2 GB de RAM bastan en modo por lotes). Guía completa: [docs/deployment.md](docs/deployment.md).
+abiertos (2 vCPU y 2 GB de RAM bastan en modo por lotes). Guía completa: [docs/deployment.md](docs/deployment.md). En internet, con el **modo público**
+(`NA_MODO_PUBLICO=true`, API de solo lectura): [docs/oracle-cloud.md](docs/oracle-cloud.md) (capa gratuita
+de Oracle Cloud, con BiTAM en otro PC por Tailscale).
 
 ```bash
 cp .env.production.example .env

@@ -1,5 +1,6 @@
 // Barra «Noticias de TV Perú» del tablón (NoticiasTVPeru): intervalo de actualización automática,
 // «Refrescar ahora» y estado del último ciclo. El trabajo lo hace el servidor (ver app/feed/).
+// En el modo público del servidor (`editable: false`) solo se muestra el estado.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useApp } from "../ctx";
 import { type FeedStatus, fetchFeedStatus, refrescarAhora, relativo, resumenUltimo, setIntervalo, sondeoMs } from "../feed";
@@ -64,26 +65,28 @@ export function FeedBar({ onActualizado }: { onActualizado: () => void }) {
   return (
     <section class="feedbar" aria-labelledby="feed-h" data-testid="feedbar">
       <h3 id="feed-h">{t("feed.title", { f: st.fuente })}</h3>
-      <div class="feed-controls">
-        <label class="field">
-          {t("feed.every")}
-          <select
-            value={String(st.intervalo_min)}
-            disabled={!st.habilitado}
-            data-testid="feed-interval"
-            onChange={(e) => void cambiar(Number((e.currentTarget as HTMLSelectElement).value))}
-          >
-            {st.intervalos_permitidos.map((m) => (
-              <option key={m} value={String(m)}>
-                {etiqueta(m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" class="btn primary" data-testid="feed-refresh" disabled={!st.habilitado || st.ejecutando} onClick={() => void refrescar()}>
-          {t(st.ejecutando ? "feed.running.short" : "feed.refresh")}
-        </button>
-      </div>
+      {st.editable !== false && (
+        <div class="feed-controls">
+          <label class="field">
+            {t("feed.every")}
+            <select
+              value={String(st.intervalo_min)}
+              disabled={!st.habilitado}
+              data-testid="feed-interval"
+              onChange={(e) => void cambiar(Number((e.currentTarget as HTMLSelectElement).value))}
+            >
+              {st.intervalos_permitidos.map((m) => (
+                <option key={m} value={String(m)}>
+                  {etiqueta(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" class="btn primary" data-testid="feed-refresh" disabled={!st.habilitado || st.ejecutando} onClick={() => void refrescar()}>
+            {t(st.ejecutando ? "feed.running.short" : "feed.refresh")}
+          </button>
+        </div>
+      )}
       <p class="feed-status" role="status" data-testid="feed-status">
         {!st.habilitado
           ? t("feed.disabled")

@@ -58,6 +58,11 @@ uv run python ..\..\..\bitam_modelos_entrega\traducir.py --direction cni2es --te
 La carga tarda entre 20 y 30 s. El servicio escucha **solo en 127.0.0.1**, con un worker: cada
 proceso cargaría otra copia del modelo.
 
+**Servidor en la nube (Oracle Cloud):** el backend desplegado llama a BiTAM por una red privada
+(Tailscale). En el PC con la GPU se arranca escuchando en su IP de Tailscale:
+`.\run.ps1 -Escucha 100.x.y.z` o `BITAM_HOST=100.x.y.z ./run.sh 8100 auto`. No use `0.0.0.0` en una red
+pública: el servicio no tiene autenticación. Ver `docs/oracle-cloud.md`.
+
 ## API
 
 | Método | Ruta | Entrada | Salida |

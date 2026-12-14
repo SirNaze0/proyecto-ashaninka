@@ -103,6 +103,8 @@ def temp_db(tmp_path, monkeypatch):
     # El lector de TV Perú nunca se activa por el .env local en las pruebas (sin red real), ni lee la
     # sección o el respaldo que tenga configurados: cada prueba apunta a su servidor local
     monkeypatch.setenv("NA_FEED_ENABLED", "false")
+    monkeypatch.delenv("NA_MODO_PUBLICO", raising=False)  # las pruebas que lo usan lo activan
+    monkeypatch.delenv("NA_MODO_PUBLICO_EXPERIMENTO", raising=False)
     monkeypatch.setenv("NA_FEED_SECCION_URL", "")
     monkeypatch.delenv("NA_FEED_PORTADA", raising=False)
     url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
