@@ -486,3 +486,26 @@ Entre configuraciones cambiaron de 2 a 3 de las 13 salidas. De este ensayo sale 
 
 - Una sola ejecución de cada script. **No se ajusta** el tamaño del trozo después de ver los resultados.
 - Si BiTAM no responde, la medición queda **pendiente**. Nunca se inventan cifras.
+
+# Tiempo del canal de texto por oración (artículo, sección 4.5; 2026-12-14)
+
+Se define antes de la medición oficial que guarda `eval/results/fase_1_tiempo_texto.json`. El mismo día hubo
+una medición exploratoria con el mismo código, fuera del repositorio, que no cambió esta definición.
+
+## Material
+
+- Las oraciones no vacías de `data/corpus/americasnlp2021/dev.cni`. Se usa dev porque es una medición de
+  tiempo y no ajusta ninguna regla; test no se toca.
+
+## Métrica
+
+- Tiempo de pared de `Pipeline.process_text` por oración, en milisegundos: segmentación, normalización,
+  adaptador MMS, validación estricta y G2P. No incluye la síntesis, la base de datos ni la línea de tiempo.
+- Se reportan la media, la mediana, el p95 y el máximo sobre todas las mediciones.
+
+## Reglas
+
+- Primero se procesan 50 oraciones de calentamiento, que no se miden. Después se hacen 3 repeticiones de
+  todo el conjunto, en un solo proceso y con la configuración por defecto (`NA_ALLOW_CANDIDATES=false`).
+- El resultado se compara con el RTF de la síntesis medido en el mismo equipo. No hay umbral de aceptación:
+  la medición solo sirve para el análisis de complejidad.
