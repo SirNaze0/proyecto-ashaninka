@@ -6,9 +6,13 @@ rama `mejora`: modo público, scripts de Oracle y guía (`noticias-ashaninka/doc
 **Decisión tomada:** la aplicación web va en **Oracle Cloud gratis** (VM ARM) con `NA_MODO_PUBLICO=true`.
 **BiTAM** corre en el **PC con GPU del compañero** y la VM lo alcanza por **Tailscale** (red privada).
 
+> **Hecho el 2026-12-13:** pasos 1 y 2 (virtualización activa; Docker construye y arranca en local,
+> `verificar_despliegue.sh` pasa entero). Con Hyper-V activo, la E2E se corre con
+> `E2E_PORT=5765 scripts/verify.sh`. Falta desde el paso 3.
+
 ---
 
-## Paso 1. Activar la virtualización en este PC
+## Paso 1. Activar la virtualización en este PC ✅
 
 Docker Desktop no arranca: WSL2 dice `HCS_E_HYPERV_NOT_INSTALLED` (la virtualización está apagada).
 
@@ -25,7 +29,7 @@ Docker Desktop no arranca: WSL2 dice `HCS_E_HYPERV_NOT_INSTALLED` (la virtualiza
    docker info --format '{{.ServerVersion}} {{.OSType}}'
    ```
 
-## Paso 2. Probar Docker en local (opcional pero recomendado)
+## Paso 2. Probar Docker en local (opcional pero recomendado) ✅
 
 Así el primer `docker build` no se descubre en el servidor. Desde `noticias-ashaninka/`:
 

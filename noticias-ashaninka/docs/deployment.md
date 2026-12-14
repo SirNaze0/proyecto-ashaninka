@@ -209,8 +209,13 @@ Qué se comprobó y qué **no** (detalle exacto y cifras en `eval/results/fase_6
   Compose real con el `.env` de producción; el arranque de la aplicación con **solo lo que el Dockerfile copia a
   la imagen** (sin `data/`, `docs/` ni `.env`); que ninguna ruta exige token (QuitarAdmin), las cabeceras y la CSP (incluida
   Chromium real); los SHA-256 de los pesos contra `models.lock.json`.
-- **No comprobado en esta máquina:** `docker build`, `docker compose up` y el HTTPS real con Let's Encrypt
-  (el demonio de Docker estaba apagado y no hay dominio público); `caddy validate` (no hay binario de Caddy);
-  el banco de pruebas de las Fases 2 a 4 en el servidor (6.3); y que **una persona ajena** reproduzca el sistema
-  solo con este texto (6.4). Al desplegar por primera vez, ejecute los comandos de la sección 2 y revise la
-  sección 7: si algo falla en `docker build` o en el `Caddyfile`, es la primera prueba real de esos archivos.
+- **Comprobado a mano (2026-12-13, máquina de desarrollo, amd64):** los comandos de la sección 2 con el
+  `.env` de producción (`NA_DOMAIN=localhost`): `setup` verificó el modelo, `docker compose up -d --build`
+  dejó la app *healthy* y `scripts/verificar_despliegue.sh https://localhost --inseguro` pasó entero.
+- **No comprobado:** el `docker build` de la imagen **arm64** (Oracle), el HTTPS real con Let's Encrypt (no hay dominio público);
+  `caddy validate` (no hay binario de Caddy fuera del contenedor); el banco de pruebas de las Fases 2 a 4 en el
+  servidor (6.3); y que **una persona ajena** reproduzca el sistema solo con este texto (6.4).
+- **Probarlo en Windows:** con la virtualización activa, Hyper-V reserva rangos de puertos (véalos con
+  `netsh int ipv4 show excludedportrange protocol=tcp`); si la E2E no puede abrir el 8765, use
+  `E2E_PORT=5765 scripts/verify.sh`. `docker compose run` no reconstruye una imagen que ya existe: tras
+  cambiar código, use `--build`.

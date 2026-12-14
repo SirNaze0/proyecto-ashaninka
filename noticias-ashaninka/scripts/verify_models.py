@@ -18,12 +18,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "models.lock.json"
-MODELS = ROOT / "models"
+# Igual que app.config: en Docker NA_MODELS_DIR=/models (absoluta; el volumen), en desarrollo "models"
+MODELS = ROOT / os.getenv("NA_MODELS_DIR", "models")
 BLOQUE = 8 * 1024 * 1024
 OK, DISTINTO, FALTA = 0, 3, 4
 

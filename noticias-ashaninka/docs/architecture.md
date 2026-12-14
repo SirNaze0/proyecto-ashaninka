@@ -71,7 +71,7 @@ RAM pico del servicio en síntesis (4 hilos × 4 trabajadores): 1484 MB con 1 cl
 - **En un servidor real:** todas las cifras anteriores son de la máquina de desarrollo (Intel de 12 hilos, 12 hilos lógicos, 15,8 GB de RAM, Windows-10-10.0.26200-SP0). La comparación local frente a servidor (tarea 6.3) está **pendiente**.
 - **En un Android de gama media físico:** la CPU 4× más lenta y el 4G son simulados (limitación 36).
 - **Costo de la capa de seguridad** (cabeceras, CSP y límite de tasa por petición): no se midió por separado.
-- **Tiempo de `docker build` y tamaño de la imagen:** no se midieron (el demonio de Docker no estaba activo).
+- **Tiempo de `docker build` y tamaño de la imagen en el servidor (arm64):** no se midieron; la imagen solo se construyó y arrancó en la máquina de desarrollo (amd64, `fase_6.json`, limitación 59).
 
 Véase también: [`docs/sizing.md`](sizing.md) (dimensionamiento del servidor), [`docs/deployment.md`](deployment.md),
 [`docs/limitations.md`](limitations.md) y [`docs/metrics.md`](metrics.md).

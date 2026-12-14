@@ -1,5 +1,20 @@
 # Changelog
 
+## Primer Docker real en la máquina de desarrollo (2026-12-13)
+
+### Corregido
+- **`Dockerfile`:** `COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION}` fallaba en el primer build real
+  (`invalid reference format`): Docker no expande `ARG` en `--from`. Ahora hay una etapa `AS uv`.
+- **`scripts/verify_models.py`:** usaba `ROOT/models` en lugar de `NA_MODELS_DIR`; en Docker el modelo se
+  descarga en `/models` y `setup` terminaba en «falta» (código 4). Mismo criterio que `app.config`.
+- Pruebas de regresión de ambos en `test_deploy_artifacts.py`.
+
+### Verificado
+- `setup` + `docker compose up -d --build` + `verificar_despliegue.sh https://localhost --inseguro` en amd64;
+  `E2E_PORT=5765 scripts/verify.sh` con código 0 (`fase_6.json`: `docker_build_y_arranque: ok`).
+- Limitaciones 59, 65 y 68, `docs/deployment.md`, `docs/oracle-cloud.md` y `resumen_fase6.md` actualizados.
+  Pendiente: la imagen arm64 (Oracle) y el HTTPS con dominio real.
+
 ## Estabilización de la rama `mejora` (2026-12-12)
 
 ### Corregido

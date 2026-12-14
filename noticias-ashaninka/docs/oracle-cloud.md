@@ -5,9 +5,9 @@ el traductor **BiTAM en el PC con GPU de un compañero**. Completa a [deployment
 explica el `docker compose`, la seguridad y la operación en general.
 
 > **Estado (2026-12-13).** Los archivos de esta guía (modo público, scripts y Compose) están probados
-> en la máquina de desarrollo, pero **nada se ha ejecutado aún en Oracle** y la imagen de Docker
-> **todavía no se ha construido** (la máquina de desarrollo no tiene la virtualización activada). El
-> primer `docker compose up --build` en la VM es su primera prueba real.
+> en la máquina de desarrollo, y allí la imagen ya **se construyó y arrancó en amd64** con el `.env`
+> de producción (limitación 59). **Nada se ha ejecutado aún en Oracle:** el primer
+> `docker compose up --build` en la VM es la primera construcción **arm64**.
 
 ```
  visitantes ──HTTPS──► VM Oracle (Ampere A1, arm64, Ubuntu)                 PC del compañero (GPU)

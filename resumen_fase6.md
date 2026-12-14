@@ -180,3 +180,31 @@ Las limitaciones completas están en `docs/limitations.md` (puntos 59 a 69, nuev
 >   2026-11-02 vuelve a pasar: el VRM provisional está presente en esta máquina.
 > - Siguen pendientes, sin simularse: `docker build` y arranque, HTTPS con dominio real, banco en un
 >   servidor (6.3), README seguido por una persona ajena (6.4) y escucha con hablantes (5.7).
+
+> **Nota posterior (primer Docker real, 2026-12-13).** Con la virtualización ya activa en la máquina de
+> desarrollo, la imagen **se construyó y arrancó por primera vez** (amd64, Docker 29.7.2, Compose v5.3.1),
+> siguiendo la sección 2 de `docs/deployment.md` con el `.env` de producción (`NA_DOMAIN=localhost`).
+> El primer `docker build` destapó **dos errores** que las pruebas de artefactos no veían, ya corregidos
+> y con prueba:
+>
+> - **`Dockerfile`:** `COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION}` no compila, porque Docker no
+>   expande `ARG` en `--from`. El binario de uv sale ahora de una etapa con nombre (`AS uv`).
+>   `test_deploy_artifacts.py` falla si vuelve a aparecer una variable en `COPY --from=`.
+> - **`scripts/verify_models.py`:** buscaba el modelo en `/app/models` en lugar de `NA_MODELS_DIR`
+>   (`/models`, el volumen), y `setup` terminaba en «falta» (código 4) con el modelo ya descargado.
+>
+> | Comprobación (2026-12-13, amd64)                                   | Resultado                                                                                     |
+> | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+> | `docker compose --profile setup run --rm setup`                    | 5 de 5 SHA-256 de `mms-tts-cni` coinciden con `models.lock.json`                              |
+> | `docker compose up -d --build`                                     | app *healthy*; solo Caddy publica 80 y 443                                                    |
+> | `verificar_despliegue.sh https://localhost --inseguro`             | **todo correcto**: salud, `tts: true`, PWA, cabeceras, 10 rutas en 404 y `editable: false`     |
+> | Imagen `noticias-ashaninka:fase6`                                  | 2,53 GB descomprimida (584 MB comprimida)                                                     |
+> | `E2E_PORT=5765 scripts/verify.sh` (código 0)                       | ruff 0 errores; pytest **464 de 467** (3 omitidas); vitest 95 de 95; E2E **36 de 36**          |
+> | `eval/results/fase_6.json`                                         | `docker_build_y_arranque: ok`; **14 criterios cumplidos, 5 pendientes y 0 en fallo**           |
+>
+> - Hashes de los modelos: 5 de 6 porque `mms-1b-all` (solo evaluación) no está descargado en esta
+>   máquina; es opcional y no cuenta como fallo.
+> - La E2E usa `E2E_PORT=5765` porque, con Hyper-V activo, Windows reserva aquí los puertos 8362–8966.
+> - Siguen pendientes, sin simularse: la imagen **arm64** de Oracle, el HTTPS con dominio real
+>   (Let's Encrypt), el banco en un servidor (6.3), el README seguido por una persona ajena (6.4) y la
+>   escucha con hablantes (5.7). Limitaciones 59, 65 y 68 actualizadas.

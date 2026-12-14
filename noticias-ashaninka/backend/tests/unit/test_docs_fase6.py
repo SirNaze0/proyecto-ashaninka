@@ -145,7 +145,7 @@ def test_el_numero_de_limitacion_citado_existe_y_dice_lo_que_se_cita():
         r"^60\. \*\*`GET /api/experiment/sessions/\{código\}` se puede enumerar", lim, re.M
     )
     assert re.search(r"^44\. \*\*El Service Worker solo funciona con HTTPS", lim, re.M)
-    assert re.search(r"^59\. \*\*La imagen Docker no se construyó", lim, re.M)
+    assert re.search(r"^59\. \*\*La imagen Docker se construyó y arrancó solo en", lim, re.M)
 
 
 # ------------------------------------------------------------------ enlaces y licencias
