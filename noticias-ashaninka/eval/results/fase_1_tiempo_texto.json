@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-12-14T05:36:34+00:00",
+  "equipo": {
+    "procesador": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "nucleos_logicos": 16
+  },
+  "corpus": "americasnlp2021/dev.cni",
+  "oraciones": 883,
+  "repeticiones": 3,
+  "caracteres_media": 66.4,
+  "ms_por_oracion": {
+    "media": 0.783,
+    "mediana": 0.667,
+    "p95": 1.676,
+    "max": 3.552
+  }
+}

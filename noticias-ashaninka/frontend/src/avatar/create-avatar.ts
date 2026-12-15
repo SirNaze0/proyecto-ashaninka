@@ -1,4 +1,4 @@
-// Orquesta el avatar con degradación (tarea 3.6): WebGL -> carga diferida -> sondeo de FPS de 2 s.
+// Orquesta el avatar con degradación (tarea 3.6): WebGL -> carga diferida -> calentamiento -> sondeo de FPS de 2 s.
 // Si algo falla o los FPS son < 20 se muestra una imagen fija (audio + texto siguen funcionando)
 // y se REGISTRA el evento.
 
@@ -68,6 +68,8 @@ export async function createAvatar(container: HTMLElement, opts: AvatarOptions):
       pixelRatio: opts.deterministic ? 1 : undefined,
     });
     await viewer.load(opts.vrmUrl);
+    // El sondeo empieza con los shaders compilados y el visor calentado (docs/metrics.md, 2026-12-12)
+    if (!opts.deterministic) await viewer.warmUp();
   } catch {
     log(makeEvent("degradacion", "error-carga"));
     return fallback();

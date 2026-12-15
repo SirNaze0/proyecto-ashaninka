@@ -180,6 +180,65 @@ con 1 a 6 oraciones» no existe tal cual. La selección definitiva (`eval/fase4/
 bloqueados (sin P2d) entran tal como vienen. Reemplaza al párrafo «Noticias» de la sección *Material*.
 El split test no se usa.
 
+## Revisión del sondeo de degradación (2026-12-12, antes de volver a medir)
+
+> Se escribió el 2026-12-12, **antes** de volver a medir los FPS y la degradación de la Fase 4 con este
+> cambio. No cambian `FPS_MIN` (20 FPS), la ventana del sondeo (2 s), las metas ni los casos de
+> degradación.
+
+**Motivo.** La E2E `[gpu] avatar.spec.ts:17` es la primera de la tanda y corre en un navegador recién
+abierto. Falló en las dos ejecuciones de `scripts/verify.sh` de ese día porque el avatar pasó a imagen
+fija. Se probaron 4 navegadores nuevos con la GPU del equipo:
+- en la 1.ª carga de C4, el sondeo dio 13,4 · 6 · 11,9 · 1,5 FPS (`fps-bajos`);
+- en la 2.ª carga del mismo navegador, dio 52–55 FPS.
+
+`create-avatar.ts` lanzaba `probeFps()` justo después de `viewer.start()`, así que la ventana de 2 s
+incluía el arranque en frío del primer dibujo: compilación de shaders y subida de texturas. Ese coste se
+paga una sola vez y no es el rendimiento en régimen que el umbral pretende medir. El banco ya lo reflejaba,
+porque abre un navegador por caso: en la medición del 2026-12-12, el sondeo con GPU dio 32,7, 23,3 y
+24,8 FPS, frente a 60 FPS en régimen.
+
+**Definición nueva del sondeo** (solo fuera del modo determinista; la captura de la Fase 3 no cambia):
+1. Tras cargar el VRM, se compilan los shaders de la escena con `renderer.compileAsync(escena, cámara)`
+   (three 0.186). Si el renderizador no ofrece ese método, se usa `renderer.compile()`. Un fallo de
+   compilación no se oculta: el avatar degrada con el motivo `error-carga` y el evento se registra.
+2. Se dibujan **3 cuadros de calentamiento**, cada uno en su propio `requestAnimationFrame` y sin
+   avanzar el reloj del avatar. Es un número fijo, decidido aquí antes de medir.
+3. Después arranca el bucle del visor y el sondeo de **2 s**, con el mismo criterio:
+   **< 20 FPS → `fps-bajos`**.
+
+**Qué se vuelve a medir.**
+- Solo las secciones del banco que dependen del sondeo: `fps` (GPU, CPU 4× y SwiftShader) y
+  `degradacion` (sus 3 casos).
+- El resto de `fase_4.json` (carga, TTFA, reproducción, sin conexión y cola de eventos) no pasa por el
+  sondeo y se conserva de la medición de ese mismo día.
+
+**Controles negativos.** Deben seguir degradando a imagen fija:
+- sin WebGL (`sin-webgl`);
+- SwiftShader con la CPU 20× más lenta (`fps-bajos`);
+- los dos casos sin GPU del banco de FPS: SwiftShader sin limitar y SwiftShader con CPU 4×.
+
+SwiftShader sin limitar es un caso límite: en octubre (c8faa73) no degradó, porque el sondeo dio 24,8 FPS
+y el avatar se mostró a 15,9 FPS durante la reproducción; el 2026-12-12 sí degradó, con 17,7 FPS.
+
+Si alguno deja de degradar, se informa y se revisa antes de seguir. No se ajusta el umbral ni el número
+de cuadros para recuperarlo.
+
+**Corrección del alcance (2026-12-12, también antes de medir).** La lista de «Qué se vuelve a medir» era
+incompleta. Además de `fps` y `degradacion`, abren C4 y pasan por `createAvatar` (y, por tanto, por el
+calentamiento):
+- `carga`: 5 noticias en C4, con los bytes del avatar diferido;
+- `ttfa`: el bloque de C4, con el avatar cargándose en paralelo;
+- `reproduccion`: el bloque de C4, del que sale el peor caso de los huecos.
+
+El banco solo ejecuta secciones completas, así que se repiten enteras: `carga`, `ttfa`, `reproduccion`,
+`fps` y `degradacion`, con sus partes de C1–C3. Se conservan `offline` y `eventos`, que solo usan C1–C3.
+Las E2E se repiten sobre el código corregido.
+
+**Comprobación de la corrección.** Para comprobar la corrección se repite el diagnóstico en frío (3 o más
+navegadores nuevos con GPU) y se ejecuta la E2E. No es una medición de la tesis y no se usa para elegir
+parámetros.
+
 ---
 
 # Fase 5: instrumentación del experimento y plan de análisis
@@ -200,7 +259,7 @@ El split test no se usa.
 
 - **Asignación determinista** a partir del índice `i` del participante (0, 1, 2…): fila = `i mod 4`; desplazamiento de noticias `s = ⌊i/4⌋ mod 4`; en la posición `k` (0..3) se presenta la noticia con índice `(k + s) mod 4` del conjunto fijo de 4 noticias del experimento. El patrón se repite cada 16 participantes. En cada ciclo de 16, cada par condición×posición, condición×noticia y noticia×posición aparece exactamente 4 veces.
 - **El índice** sale del código anónimo del participante (`P007` → 6). No se guarda ningún dato personal.
-- **Noticias:** 4 aptas (revisadas por un hablante, `apta_experimento`) y, por defecto, **sin segmentos bloqueados** (limitación 42). Si una noticia tiene bloqueados, la proporción `bloqueados_prop` se registra como covariable. El **modo piloto** (`NA_EXPERIMENT_PILOTO=true`) admite pseudo-noticias del corpus y marca todo lo generado como `piloto`; los datos piloto **nunca** entran en el análisis confirmatorio.
+- **Noticias:** 4 aptas (revisadas por un hablante, `apta_experimento`) y, por defecto, **sin segmentos bloqueados** (limitación 42). Si una noticia tiene bloqueados, la proporción `bloqueados_prop` se registra como covariable. El **modo piloto** (`NA_EXPERIMENT_PILOTO=true`) admite pseudo-noticias del corpus y marca todo lo generado como `piloto`; los datos piloto **nunca** entran en el análisis confirmatorio. *Revisión del 2026-12-12 (no cambia el análisis):* ni el modo real ni el piloto admiten la traducción automática sin revisar ni las noticias con algún segmento procesado con la tabla P2d provisional (`pool.excluidas`, limitaciones 46 y 83).
 
 ## Variables
 
@@ -286,9 +345,8 @@ Reglas fijadas de antemano:
 
 | Criterio | Cómo se comprueba |
 |---|---|
-| Endpoints administrativos cerrados por defecto | Sin token configurado, o con uno de menos de 16 caracteres o de ejemplo: 403. Con el token correcto: 200 |
-| Alcance de la protección | `GET /api/events/summary`, todo `/api/news*`, `GET /api/experiment/export` y el parámetro `engine` de `/api/synthesize` distinto del configurado |
-| La PWA no se rompe | `/api/catalog`, `POST /api/events`, `/api/experiment/*` (salvo exportar) y `/api/synthesize` sin `engine` siguen abiertos; los 21 E2E previos pasan |
+| Sin rol administrativo (QuitarAdmin, sustituye a «endpoints administrativos cerrados por defecto») | Ninguna ruta `/api/` responde 403 sin token; crear y borrar una noticia, exportar y el resumen de eventos responden sin cabecera |
+| La PWA no se rompe | Las pruebas E2E pasan sin token, incluida la Sala de redacción |
 | Cabeceras | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y CSP en toda respuesta; HSTS solo por HTTPS |
 | CSP sin romper la app | Cero violaciones de CSP en consola en C1–C4 (con avatar) y en el flujo del experimento, en Chromium real |
 | Límite de tasa | Superado el límite por IP se responde 429; `/api/health` queda exento |
@@ -319,3 +377,135 @@ Las reglas de la sección anterior (palabras clave, MOS, bootstrap por oyente, a
 - **Verificación sin personas:** 30 oyentes simulados con acierto 0,85 (MMS) y 0,55 (eSpeak) y MOS 3,6 y 2,2 verdaderos; el kit debe recuperar cada valor dentro del IC 95 % (acierto) o a menos de 0,2 (MOS). Es una prueba del kit, **no** una medición.
 - **Seguridad, límite de tasa:** cubeta de fichas por IP con capacidad igual al límite por minuto (1 200 por defecto); cada par (IP, límite) tiene su propia cubeta.
 - **Criterio de CSP:** `connect-src` admite `blob:` porque `GLTFLoader` lee las texturas del avatar así; se descubrió al ejecutar la comprobación de Chromium (violaciones de `connect-src blob:` en C4) y se corrigió antes de cualquier medición de despliegue.
+
+# Integración del traductor BiTAM (MejoraEIntegracion, Fase 4)
+
+Definido el 2026-11-02, **antes** de ejecutar `eval.traductor.run`. No evalúa la calidad de la traducción: eso pertenece a la tesis BiTAM (contrato §2 de `PLAN_DESARROLLO.md`). Lo que se mide es la **compatibilidad** de su salida con el pipeline de este sistema (normalización, adaptador MMS y G2P) y la latencia del servicio.
+
+## Material
+
+- **N = 100 oraciones** del split **dev** de AmericasNLP (`dev.es`), con semilla **13** (`random.Random(13).sample`), filtradas a pares con las dos líneas no vacías y SHA-256 verificado. **Nunca el test**: es el de evaluación de BiTAM. El script lo rechaza.
+- Referencias asháninka: las mismas líneas de `dev.cni`. Solo se usan para comparar la frecuencia de vocales dobles. No se calcula chrF aquí; la fidelidad por dtype ya está en `traductor_fidelidad_*.json`.
+- Servicio BiTAM en la GTX 1060 con fp16 (configuración final de la Fase 1). El backend no se usa: se llama al servicio y a `app.translation` / `Pipeline` directamente.
+- Los resultados **no guardan texto del corpus**: solo recuentos, números de línea y hashes.
+
+## Métricas
+
+| Métrica | Definición |
+|---|---|
+| Latencia | s/oración con una petición por oración (media, p50, p95, tras un calentamiento descartado), y s del lote completo (100 oraciones en una petición troceada por el cliente) |
+| Segmentos bloqueados | % de segmentos con `tts_ready = false` tras `Pipeline.process_text` (salida **restaurada**). Se informa también el carácter fuera del vocabulario más frecuente |
+| Letras ajenas | % de palabras de la salida con alguna letra fuera de `native_letters` del normalizador (préstamos y nombres que BiTAM copia del castellano) |
+| Nombres propios: candidatos | palabras de la fuente con mayúscula inicial fuera del inicio de oración, o siglas (la misma regla que `restaurar_mayusculas`) |
+| … copiados | candidatos cuya forma sin tildes ni mayúsculas aparece en la salida cruda |
+| … detectados por `classify` | spans `nombre_propio` / `nombre_propio_nativo` en `alignment_map`, **antes** (salida cruda) y **después** (salida restaurada) |
+| Vocales dobles | secuencias `aa/ee/ii/oo` por 100 palabras en la salida frente a la referencia `dev.cni` (efecto de la normalización MINEDU 2024 de BiTAM) |
+| Salidas vacías | número de oraciones sin traducción |
+
+## Reglas fijadas de antemano
+
+- Una sola ejecución con N y semilla fijos. **No se ajusta nada** (ni la regla de mayúsculas, ni el pipeline, ni el adaptador) después de ver los resultados de esta muestra. Si algo debe cambiar, se documenta como pendiente y se mide con **otra** muestra.
+- Si el colapso de vocales dobles afecta a la pronunciación, es un pendiente lingüístico (P1) y no se «corrige» con reglas inventadas.
+- La latencia se mide sin otra carga en la GPU ni en la CPU (sin pytest ni E2E en paralelo).
+
+## Limitaciones declaradas de antemano
+
+- Las oraciones del dev de AmericasNLP no son noticias: son frases cortas de dominio general. Sirven para medir compatibilidad, no la experiencia con noticias reales.
+- «Detectado como nombre propio» no implica que esté bien pronunciado: la reescritura castellano→asháninka (P2d) sigue siendo `SUPUESTO-LING`.
+
+# Noticias automáticas de TV Perú (NoticiasTVPeru, Fase 3)
+
+Definido el 2026-11-02, **antes** de ejecutar `eval.tvperu.run`. Igual que en la sección anterior, **no evalúa la calidad de la traducción** (contrato §2): mide el comportamiento del ciclo de ingesta con noticias reales y su compatibilidad con el pipeline.
+
+## Material
+
+- **Un ciclo** del lector contra `https://www.tvperu.gob.pe/rss.xml` en el momento de la ejecución, con `max_por_ciclo = 3` (configuración por defecto) y el recorte fijado en la Fase 1 (≤ 12 oraciones y ≤ 2.500 caracteres por noticia).
+- Base de datos **temporal** (no toca `data/noticias.db`), servicio BiTAM real (GTX 1060, fp16) y voz `mms_vits` (la del servicio).
+- El resultado **no guarda texto** de TV Perú ni de BiTAM: solo URL, recuentos, tiempos y hashes (el contenido no es nuestro, limitación 80).
+
+## Métricas
+
+| Métrica | Definición |
+|---|---|
+| Ítems | noticias del feed, nuevas, descartadas al registrar (sin texto) |
+| Recorte | oraciones y caracteres enviados a BiTAM por noticia (y párrafos originales) |
+| Latencia de traducción | s por noticia y s/oración (`BorradorTraduccion.segundos`) |
+| Latencia de síntesis | s de `run_batch` por noticia (incluye la carga en frío del modelo en la primera) |
+| Duración del ciclo | s de principio a fin (`duracion_s`) |
+| Segmentos | por noticia: total, con audio y bloqueados (`tts_ready = false`), y el motivo de bloqueo más frecuente |
+| Duración del audio | s de audio por noticia (`total_duration_s` del manifiesto) |
+
+## Reglas fijadas de antemano
+
+- Una sola ejecución; **no se ajusta** el recorte, el parser ni el pipeline después de ver el resultado. Lo que deba cambiar se documenta como pendiente.
+- Sin otra carga en GPU ni CPU (sin pytest ni E2E en paralelo); si no se cumple, se declara.
+- Si BiTAM o TV Perú no responden, se registra el motivo y la medición queda **pendiente**: nunca se inventan cifras.
+
+## Limitaciones declaradas de antemano
+
+- Tres noticias de un solo día no representan la variedad del feed (temas, nombres propios, cifras).
+- Los segmentos bloqueados por nombres propios en castellano dependen de P2d (`SUPUESTO-LING`); un bloqueo es el comportamiento correcto del sistema, no un fallo.
+
+## Revisión tras el primer intento (2026-11-02, antes de repetir)
+
+- **Primer intento** (`eval/results/tvperu_intento1.json`): BiTAM disponible (cuda:0, fp16) y 15 noticias nuevas, pero **0 publicadas**. La primera traducción (una noticia de ≈ 13 oraciones en un lote) superó la espera de 120 s del cliente (`NA_TRANSLATOR_TIMEOUT`, pensada para la Redacción), y las 15 quedaron `pendiente`. La GPU estaba al 100 % y la VRAM llena (6.004 de 6.144 MiB).
+- **Cambio (del sistema, no de la medición):** el ciclo de fondo usa su propia espera, `NA_FEED_TRANSLATOR_TIMEOUT = 900 s`. No cambian el recorte, el parser, el pipeline, el material ni las métricas.
+- Se repite **una vez** con lo definido arriba. El primer intento se conserva y se informa.
+
+# Traducción en trozos dentro del ciclo de TV Perú (NoticiasTVPeru, Fase 5)
+
+Definido el 2026-11-02, **antes** de ejecutar `eval.tvperu.lotes` y `traductor/fidelidad.py --lote 4`. Se mide si enviar las oraciones a BiTAM en trozos de 4 (`NA_FEED_TRANSLATOR_LOTE=4`) acelera la traducción del ciclo frente a enviar la noticia entera en una petición (comportamiento hasta la Fase 4) y si cambia la fidelidad. **No evalúa la calidad de BiTAM** (contrato §2) y **no** se tocan los parámetros de generación del modelo.
+
+## Antecedente (ensayo exploratorio, no cuenta como medición)
+
+Una noticia del RSS del 2026-11-02 18:00 UTC (13 textos: título y oraciones), enviada una vez en cada configuración:
+
+| Envío | Tiempo |
+|---|---|
+| de 1 en 1 | 224 s |
+| de 2 en 2 | 185 s |
+| de 4 en 4 | 160 s |
+| todo junto | 255 s |
+
+Entre configuraciones cambiaron de 2 a 3 de las 13 salidas. De este ensayo sale **4** como valor por defecto; el valor queda fijado **antes** de la medición.
+
+## Velocidad (`eval/tvperu/lotes.py` → `eval/results/tvperu_lotes.json`)
+
+- **Material:** las **3 primeras noticias con texto** del RSS de TV Perú descargado una vez al empezar, recortadas igual que en el ciclo (≤ 12 oraciones y ≤ 2.500 caracteres). Se guardan el SHA-256 del RSS y las URL, no el texto.
+- **Configuraciones:** `lote = 4` y `lote = 0` (todo junto). Cada noticia se traduce **una vez** con cada una, en orden alternado (noticia 1: 4 y luego 0; noticia 2: 0 y luego 4; noticia 3: 4 y luego 0), tras una traducción de calentamiento que se descarta.
+- **Métricas:** s por noticia, s por texto, ahorro relativo por noticia y total (`1 − t4 / t0`), y número de salidas distintas entre las dos configuraciones (comparando hashes).
+- Servicio BiTAM en la GTX 1060 con fp16 y sin otra carga.
+
+## Fidelidad (`traductor/fidelidad.py --lote 4` → `eval/results/traductor_fidelidad_float16_lote4.json`)
+
+- Los **mismos 200 pares del dev** (semilla 13) que `traductor_fidelidad_float16.json`, que se envió en lotes de 32 desde el cliente (8 dentro del servicio). **Nunca el test.**
+- **Métricas:** chrF++ y chrF frente a esa referencia, y salidas idénticas oración a oración.
+- **Criterio fijado de antemano:** se acepta el cambio si la diferencia absoluta de chrF++ es **≤ 0,5 puntos**. Es un umbral pequeño frente al chrF++ de ≈ 26 de BiTAM; como referencia, el cambio bf16→fp16 aceptado en MejoraEIntegracion movió 0,02. Si la supera, se informa y el valor por defecto vuelve a 0.
+
+## Reglas
+
+- Una sola ejecución de cada script. **No se ajusta** el tamaño del trozo después de ver los resultados.
+- Si BiTAM no responde, la medición queda **pendiente**. Nunca se inventan cifras.
+
+# Tiempo del canal de texto por oración (artículo, sección 4.5; 2026-12-14)
+
+Se define antes de la medición oficial que guarda `eval/results/fase_1_tiempo_texto.json`. El mismo día hubo
+una medición exploratoria con el mismo código, fuera del repositorio, que no cambió esta definición.
+
+## Material
+
+- Las oraciones no vacías de `data/corpus/americasnlp2021/dev.cni`. Se usa dev porque es una medición de
+  tiempo y no ajusta ninguna regla; test no se toca.
+
+## Métrica
+
+- Tiempo de pared de `Pipeline.process_text` por oración, en milisegundos: segmentación, normalización,
+  adaptador MMS, validación estricta y G2P. No incluye la síntesis, la base de datos ni la línea de tiempo.
+- Se reportan la media, la mediana, el p95 y el máximo sobre todas las mediciones.
+
+## Reglas
+
+- Primero se procesan 50 oraciones de calentamiento, que no se miden. Después se hacen 3 repeticiones de
+  todo el conjunto, en un solo proceso y con la configuración por defecto (`NA_ALLOW_CANDIDATES=false`).
+- El resultado se compara con el RTF de la síntesis medido en el mismo equipo. No hay umbral de aceptación:
+  la medición solo sirve para el análisis de complejidad.

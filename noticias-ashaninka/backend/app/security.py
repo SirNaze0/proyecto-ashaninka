@@ -1,10 +1,12 @@
-"""Seguridad de la API (Fase 6): token administrativo, cabeceras y límite de tasa.
+"""Seguridad de la API (Fase 6): cabeceras, límite de tasa y modo público.
 
-- **Cerrado por defecto.** Los endpoints administrativos solo responden con un token válido en la
-  cabecera ``x-admin-token`` (o ``x-export-token``, por compatibilidad con la Fase 5). Sin token
-  configurado, o con uno corto o de ejemplo, devuelven 403: un despliegue olvidado no queda abierto.
+- **Sin roles.** Desde QuitarAdmin (2026-11) no hay token administrativo: todas las rutas son
+  públicas, incluidas las de escritura de noticias y la exportación del experimento. Lo único que
+  frena el abuso es el límite de tasa por IP (ver ``docs/limitations.md``).
 - **Cabeceras** de seguridad y CSP en toda respuesta. HSTS solo cuando la conexión es HTTPS.
 - **Límite de tasa** por IP, en memoria, para las rutas públicas de escritura y la síntesis.
+- **Modo público** (``NA_MODO_PUBLICO=true``, despliegue en internet): solo existen las rutas de
+  lectura que usa la PWA; el resto de la API responde 404 (ver ``docs/deployment.md``).
 
 Los middlewares son ASGI puros (no ``BaseHTTPMiddleware``) para no interferir con el streaming
 NDJSON de ``/api/synthesize`` ni con las respuestas parciales (``Range``) de ``/static``.
@@ -14,19 +16,12 @@ from __future__ import annotations
 
 import json
 import os
-import secrets
 import time
 from collections.abc import Callable
 
-from fastapi import Header, HTTPException
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-MIN_TOKEN_LEN = 16
-# Valores de los archivos de ejemplo: nunca valen como token real
-TOKENS_DE_EJEMPLO = frozenset(
-    {"changeme", "change-me", "cambiar-esto", "cambiar-por-un-token-largo-y-aleatorio", "secret"}
-)
 RUTAS_SIN_CSP = ("/docs", "/redoc", "/openapi.json")  # Swagger carga scripts de un CDN
 
 CSP = "; ".join(
@@ -63,48 +58,6 @@ def es_produccion() -> bool:
     return os.getenv("NA_ENV", "development").strip().lower() == "production"
 
 
-def token_valido(token: str | None) -> bool:
-    """Un token sirve si tiene al menos 16 caracteres y no es uno de los valores de ejemplo."""
-    return bool(token) and len(token) >= MIN_TOKEN_LEN and token.lower() not in TOKENS_DE_EJEMPLO
-
-
-def tokens_configurados() -> list[str]:
-    """Tokens administrativos válidos del entorno (``NA_ADMIN_TOKEN`` y el alias ``NA_EXPORT_TOKEN``)."""
-    cand = (os.getenv("NA_ADMIN_TOKEN"), os.getenv("NA_EXPORT_TOKEN"))
-    return [t for t in cand if token_valido(t)]
-
-
-def hay_token_configurado() -> bool:
-    return bool(tokens_configurados())
-
-
-def comprobar_token(token: str | None) -> bool:
-    """Comparación en tiempo constante contra los tokens configurados."""
-    if not token:
-        return False
-    dado = token.encode()
-    return any(secrets.compare_digest(dado, t.encode()) for t in tokens_configurados())
-
-
-def check_admin(*tokens: str | None) -> None:
-    """Lanza 403 salvo que algún token dado coincida con uno configurado y válido."""
-    if not hay_token_configurado():
-        raise HTTPException(
-            403,
-            "endpoint administrativo deshabilitado: defina NA_ADMIN_TOKEN (16 caracteres o más)",
-        )
-    if not any(comprobar_token(t) for t in tokens):
-        raise HTTPException(403, "token administrativo inválido")
-
-
-def require_admin(
-    x_admin_token: str | None = Header(default=None),
-    x_export_token: str | None = Header(default=None),
-) -> None:
-    """Dependencia de FastAPI para los endpoints administrativos."""
-    check_admin(x_admin_token, x_export_token)
-
-
 # ------------------------------------------------------------------ cabeceras
 class SecurityHeadersMiddleware:
     def __init__(self, app: ASGIApp) -> None:
@@ -135,6 +88,97 @@ class SecurityHeadersMiddleware:
             await send(message)
 
         await self.app(scope, receive, enviar)
+
+
+# ------------------------------------------------------------------ modo público (despliegue)
+def modo_publico() -> bool:
+    """``NA_MODO_PUBLICO=true``: despliegue en internet de solo lectura (lista de rutas permitidas)."""
+    return _bool(os.getenv("NA_MODO_PUBLICO"))
+
+
+def experimento_publico() -> bool:
+    """Con el modo público, el experimento solo se abre con ``NA_MODO_PUBLICO_EXPERIMENTO=true``
+    (p. ej. tras la aprobación del comité de ética). La exportación nunca se abre."""
+    return _bool(os.getenv("NA_MODO_PUBLICO_EXPERIMENTO"))
+
+
+# (método, prefijo o ruta exacta). Un prefijo termina en "/": cubre todo lo que cuelga de él.
+_PERMITIDAS: tuple[tuple[str, str], ...] = (
+    ("GET", "/api/health"),
+    ("GET", "/api/health/"),
+    ("GET", "/api/catalog"),  # tablón y noticia (lo que lee la PWA)
+    ("GET", "/api/catalog/"),
+    ("GET", "/api/synthesize/"),  # respaldo en vivo de la voz (con límite de tasa)
+    ("POST", "/api/events"),  # telemetría anónima de la PWA
+    ("GET", "/api/feed/status"),  # estado de TV Perú, sin los controles
+)
+_PERMITIDAS_EXPERIMENTO: tuple[tuple[str, str], ...] = (
+    ("GET", "/api/experiment/config"),
+    ("POST", "/api/experiment/sessions"),
+    ("GET", "/api/experiment/sessions/"),
+    ("POST", "/api/experiment/sessions/"),  # .../{code}/finish
+    ("POST", "/api/experiment/responses"),
+)
+_DOCS = ("/docs", "/redoc", "/openapi.json")
+
+
+def _coincide(reglas: tuple[tuple[str, str], ...], method: str, path: str) -> bool:
+    for m, r in reglas:
+        if method != m and not (method == "HEAD" and m == "GET"):
+            continue
+        if r.endswith("/"):  # prefijo: algo debe colgar de él
+            if path.startswith(r) and len(path) > len(r):
+                return True
+        elif path == r:
+            return True
+    return False
+
+
+def ruta_publica(method: str, path: str, experimento: bool = False) -> bool:
+    """¿Existe esta ruta en el modo público? Lo que no es de la API (PWA y ``/static``) sí; de la API,
+    solo la lista de arriba. Una ruta nueva de la API queda cerrada hasta que se añada aquí."""
+    if path.startswith(_DOCS):
+        return False
+    if path != "/api" and not path.startswith("/api/"):
+        return True
+    if _coincide(_PERMITIDAS, method, path):
+        return True
+    if experimento and _coincide(_PERMITIDAS_EXPERIMENTO, method, path):
+        if path.startswith("/api/experiment/sessions/") and method == "POST":
+            return path.endswith("/finish") and path.count("/") == 5
+        return True
+    return False
+
+
+class PublicModeMiddleware:
+    """Con ``NA_MODO_PUBLICO=true`` responde 404 a toda ruta de la API fuera de la lista permitida
+    (escrituras de noticias, controles de TV Perú, traducción, exportación, ``/docs``...). No es un
+    rol ni un token: en ese despliegue esas rutas simplemente no existen. Sin la variable no hace
+    nada (desarrollo local igual que antes)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or not modo_publico()
+            or ruta_publica(scope["method"], scope["path"], experimento_publico())
+        ):
+            await self.app(scope, receive, send)
+            return
+        cuerpo = json.dumps({"detail": "Not Found"}).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 404,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(cuerpo)).encode()),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": cuerpo})
 
 
 # ------------------------------------------------------------------ límite de tasa

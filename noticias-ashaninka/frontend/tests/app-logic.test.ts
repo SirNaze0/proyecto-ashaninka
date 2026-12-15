@@ -3,7 +3,7 @@ import { createNdjsonParser } from "../src/app/data";
 import { activeSpan, Highlighter, highlightable, spansMatch } from "../src/app/highlight";
 import { pendingCount, translate } from "../src/app/i18n";
 import { blockedBetween, clampRate, nextParagraphStart, nextPlayable, paragraphStart, pickSource, type PlayerItem } from "../src/app/queue";
-import { parseHash, newsHref } from "../src/app/router";
+import { NEWS_HREF, parseHash, newsHref } from "../src/app/router";
 import type { Span } from "../src/app/types";
 import { parseRange, rangeResponse, strategyFor } from "../src/sw-logic";
 
@@ -11,7 +11,13 @@ const item = (idx: number, paragraph: number, url: string | null): PlayerItem =>
 
 describe("router", () => {
   it("interpreta las rutas y la condición", () => {
+    // la entrada principal es la lista (sin traductor ni redacción desde 2026-11-15)
     expect(parseHash("")).toEqual({ name: "list" });
+    expect(parseHash("#/")).toEqual({ name: "list" });
+    expect(parseHash("#/desconocida")).toEqual({ name: "list" });
+    expect(parseHash("#/redaccion")).toEqual({ name: "list" }); // enlaces antiguos: sin página rota
+    expect(parseHash("#/noticias")).toEqual({ name: "list" });
+    expect(parseHash(NEWS_HREF)).toEqual({ name: "list" });
     expect(parseHash("#/ajustes")).toEqual({ name: "settings" });
     expect(parseHash("#/noticia/7?c=C2")).toEqual({ name: "news", id: 7, condition: "C2" });
     expect(parseHash("#/noticia/7?c=c4")).toEqual({ name: "news", id: 7, condition: "C4" });

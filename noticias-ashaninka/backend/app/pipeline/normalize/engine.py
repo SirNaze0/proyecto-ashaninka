@@ -99,7 +99,10 @@ class Normalizer:
         allow_candidates: bool = False,
         resources_dir: Path = NORMALIZE_RESOURCES,
         g2p_dir: Path = G2P_RULES,
+        p2d_provisional: bool = False,
     ) -> Normalizer:
+        """``p2d_provisional``: usa ``es_to_cni_provisional.yaml`` (opción B, SUPUESTO-LING) en lugar de
+        la tabla P2d oficial. Solo para noticias de traducción automática (``services.process_news``)."""
         names = [
             "orthography_variants",
             "numerals_cni",
@@ -111,6 +114,8 @@ class Normalizer:
             "relative_dates",
         ]
         res = {n: get_resource(resources_dir / f"{n}.yaml") for n in names}
+        if p2d_provisional:
+            res["es_to_cni_phonology"] = get_resource(resources_dir / "es_to_cni_provisional.yaml")
         return cls(res, get_resource(g2p_dir / "inventory.yaml"), allow_candidates)
 
     # ------------------------------------------------------------------ utilidades

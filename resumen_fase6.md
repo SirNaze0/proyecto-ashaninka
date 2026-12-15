@@ -138,3 +138,73 @@ curl -H "x-admin-token: $NA_ADMIN_TOKEN" https://su-dominio/api/events/summary
 | P1, P2a–P2d, P5, Praat                                                                        | Heredados de las Fases 1 a 3                         | Lingüista, hablantes, compañera                                                                                        |
 
 Las limitaciones completas están en `docs/limitations.md` (puntos 59 a 69, nuevos en esta fase).
+
+---
+
+> **Nota posterior (QuitarAdmin, 2026-11-02).** El token administrativo descrito en esta fase
+> (`NA_ADMIN_TOKEN`, `require_admin` y el selector Ciudadano/Administrador) **se retiró después**, por
+> decisión del responsable del proyecto: hoy toda la API es pública. Las cifras de arriba corresponden a
+> ejecuciones reales de entonces y no se reescriben. Ver `QuitarAdmin/` y la limitación 77 de
+> `noticias-ashaninka/docs/limitations.md`.
+>
+> Al regenerar `eval/results/fase_6.json` ese día (`eval.fase6.run --sin-build`) quedaron en «NO»
+> `pruebas_despliegue` (30/32) y `pruebas_pytest`, por **una sola prueba ajena al rol**:
+> `test_dockerignore_deja_pasar_lo_que_el_runtime_necesita_y_excluye_lo_sensible` exige
+> `frontend/public/models/presentadora_provisional.vrm`, que no está en git ni en esa máquina (el
+> avatar provisional se copia aparte). Con el archivo presente, la prueba vuelve a pasar.
+
+> **Nota posterior (estabilización de la rama `mejora`, 2026-12-13).** `scripts/verify.sh` se volvió a
+> ejecutar completo sobre el commit `8639c`, después de corregir el sondeo de FPS del avatar (`c6014`),
+> y terminó con **código 0** (6 min 10 s). `eval/results/fase_6.json` queda con **14 criterios
+> cumplidos, 5 pendientes y 0 en fallo**. Las cifras de octubre de arriba no se reescriben.
+>
+> | Comprobación (2026-12-13)                | Resultado                                                                                                  |
+> | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+> | `ruff check` y `ruff format --check`     | **0 errores**                                                                                              |
+> | `uv run pytest`                          | **390 pasaron de 393**, 3 omitidas, 0 fallos (servicio BiTAM no levantado, sin binario de Caddy y la prueba que solo corre sin eSpeak-NG) |
+> | · seguridad                              | 36 de 36                                                                                                   |
+> | · despliegue                             | 30 de 31 (la omitida es `caddy validate`)                                                                  |
+> | · kit de escucha                         | 22 de 22                                                                                                   |
+> | · documentación (`test_docs_fase6.py`)   | 14 de 14                                                                                                   |
+> | `npm test` (vitest)                      | **95 de 95**                                                                                               |
+> | `npm run typecheck` / `npm run build`    | **0 errores**                                                                                              |
+> | `npm run e2e` (Chromium real)            | **35 de 35**                                                                                               |
+> | Carga inicial de la PWA                  | **0,030 MB** gzip (31 883 B; < 3 MB); three, three-vrm y el VRM siguen fuera del paquete inicial y del precaché |
+> | Regresión de la Fase 5                   | 13 criterios cumplidos, 0 en fallo (`fase_5.json` regenerado sobre `1052f`)                                |
+> | Hashes de los modelos                    | 12 de 12                                                                                                   |
+> | `docker build` y `docker compose up`     | **PENDIENTE**: el demonio de Docker seguía apagado; la imagen **no se construyó** ni se arrancó            |
+>
+> - Los totales por área no coinciden con los de octubre porque el conjunto de pruebas cambió después
+>   (QuitarAdmin, MejoraEIntegracion y esta estabilización); en ningún área hay fallos.
+> - La prueba del `.dockerignore` que dejó en «NO» `pruebas_despliegue` y `pruebas_pytest` el
+>   2026-11-02 vuelve a pasar: el VRM provisional está presente en esta máquina.
+> - Siguen pendientes, sin simularse: `docker build` y arranque, HTTPS con dominio real, banco en un
+>   servidor (6.3), README seguido por una persona ajena (6.4) y escucha con hablantes (5.7).
+
+> **Nota posterior (primer Docker real, 2026-12-13).** Con la virtualización ya activa en la máquina de
+> desarrollo, la imagen **se construyó y arrancó por primera vez** (amd64, Docker 29.7.2, Compose v5.3.1),
+> siguiendo la sección 2 de `docs/deployment.md` con el `.env` de producción (`NA_DOMAIN=localhost`).
+> El primer `docker build` destapó **dos errores** que las pruebas de artefactos no veían, ya corregidos
+> y con prueba:
+>
+> - **`Dockerfile`:** `COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION}` no compila, porque Docker no
+>   expande `ARG` en `--from`. El binario de uv sale ahora de una etapa con nombre (`AS uv`).
+>   `test_deploy_artifacts.py` falla si vuelve a aparecer una variable en `COPY --from=`.
+> - **`scripts/verify_models.py`:** buscaba el modelo en `/app/models` en lugar de `NA_MODELS_DIR`
+>   (`/models`, el volumen), y `setup` terminaba en «falta» (código 4) con el modelo ya descargado.
+>
+> | Comprobación (2026-12-13, amd64)                                   | Resultado                                                                                     |
+> | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+> | `docker compose --profile setup run --rm setup`                    | 5 de 5 SHA-256 de `mms-tts-cni` coinciden con `models.lock.json`                              |
+> | `docker compose up -d --build`                                     | app *healthy*; solo Caddy publica 80 y 443                                                    |
+> | `verificar_despliegue.sh https://localhost --inseguro`             | **todo correcto**: salud, `tts: true`, PWA, cabeceras, 10 rutas en 404 y `editable: false`     |
+> | Imagen `noticias-ashaninka:fase6`                                  | 2,53 GB descomprimida (584 MB comprimida)                                                     |
+> | `E2E_PORT=5765 scripts/verify.sh` (código 0)                       | ruff 0 errores; pytest **464 de 467** (3 omitidas); vitest 95 de 95; E2E **36 de 36**          |
+> | `eval/results/fase_6.json`                                         | `docker_build_y_arranque: ok`; **14 criterios cumplidos, 5 pendientes y 0 en fallo**           |
+>
+> - Hashes de los modelos: 5 de 6 porque `mms-1b-all` (solo evaluación) no está descargado en esta
+>   máquina; es opcional y no cuenta como fallo.
+> - La E2E usa `E2E_PORT=5765` porque, con Hyper-V activo, Windows reserva aquí los puertos 8362–8966.
+> - Siguen pendientes, sin simularse: la imagen **arm64** de Oracle, el HTTPS con dominio real
+>   (Let's Encrypt), el banco en un servidor (6.3), el README seguido por una persona ajena (6.4) y la
+>   escucha con hablantes (5.7). Limitaciones 59, 65 y 68 actualizadas.

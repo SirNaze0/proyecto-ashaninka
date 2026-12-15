@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import gzip
-import logging
 import os
 import shutil
 from contextlib import asynccontextmanager
@@ -20,34 +19,39 @@ from app import __version__
 from app.api.catalog import router as catalog_router
 from app.api.events import router as events_router
 from app.api.experiment import router as experiment_router
+from app.api.feed import router as feed_router
 from app.api.news import router as news_router
 from app.api.synthesize import router as synthesize_router
 from app.config import ROOT, get_settings
 from app.db.session import get_engine, init_db
 from app.pipeline.tts.espeak import find_espeak
 from app.security import (
+    PublicModeMiddleware,
     RateLimitMiddleware,
     SecurityHeadersMiddleware,
     es_produccion,
-    hay_token_configurado,
+    modo_publico,
 )
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
-    if es_produccion() and not hay_token_configurado():
-        logging.getLogger("uvicorn.error").warning(
-            "NA_ENV=production sin NA_ADMIN_TOKEN válido: los endpoints administrativos "
-            "quedan cerrados (403). Defina un token de 16 caracteres o más."
-        )
     if os.getenv("NA_TTS_PRELOAD", "false").lower() in {"1", "true", "yes", "si", "sí"}:
         # Carga el modelo al arrancar: la primera solicitud no paga la carga en frío
         from app.api.synthesize import get_synthesizer
 
         get_synthesizer(None)
     _point_static_to(get_settings().static_dir)
+    planificador = None
+    if get_settings().feed_enabled:  # NoticiasTVPeru: noticias de TV Perú cada X minutos
+        from app.feed.planificador import Planificador
+
+        planificador = Planificador()
+        planificador.iniciar()
     yield
+    if planificador:
+        planificador.detener()
 
 
 _TEXTUAL = {".js", ".css", ".html", ".json", ".svg", ".webmanifest"}
@@ -89,12 +93,14 @@ app = FastAPI(
     description="Fases 1-6: ingesta, normalización, G2P, síntesis, visemas, API de la PWA, "
     "experimento y despliegue. La voz y el avatar son sintéticos (ver LICENSES.md).",
     lifespan=lifespan,
-    # en producción no se publica la documentación interactiva ni el esquema de la API
-    docs_url=None if es_produccion() else "/docs",
-    redoc_url=None if es_produccion() else "/redoc",
-    openapi_url=None if es_produccion() else "/openapi.json",
+    # en producción (o en modo público) no se publica la documentación ni el esquema de la API
+    docs_url=None if es_produccion() or modo_publico() else "/docs",
+    redoc_url=None if es_produccion() or modo_publico() else "/redoc",
+    openapi_url=None if es_produccion() or modo_publico() else "/openapi.json",
 )
-# El último en añadirse es el más externo: las cabeceras también llegan a las respuestas 429.
+# El último en añadirse es el más externo: las cabeceras también llegan a las respuestas 429 y 404.
+# El modo público va por dentro del límite de tasa: una ruta cerrada responde 404 sin tocar la app.
+app.add_middleware(PublicModeMiddleware)
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.include_router(news_router)
@@ -102,6 +108,7 @@ app.include_router(synthesize_router)
 app.include_router(catalog_router)
 app.include_router(events_router)
 app.include_router(experiment_router)
+app.include_router(feed_router)
 
 # Caché de audio y manifiestos. StaticFiles (Starlette) responde a Range: base de la descarga
 # reanudable de la Fase 4.
@@ -167,6 +174,7 @@ class _PwaFiles(_Files):
 
 # La PWA (frontend/dist) se sirve en el mismo origen que /static y /api: el Service Worker
 # necesita ese origen y las pruebas E2E y mediciones también. Va al final: no tapa las rutas.
-_dist = Path(os.getenv("NA_FRONTEND_DIST", str(ROOT / "frontend" / "dist")))
+# Vacía (como en .env.example) equivale a no definida: Path("") sería "." y la PWA no se montaría.
+_dist = Path(os.getenv("NA_FRONTEND_DIST") or str(ROOT / "frontend" / "dist"))
 if (_dist / "index.html").is_file():
     app.mount("/", _PwaFiles(directory=_dist, html=True), name="pwa")

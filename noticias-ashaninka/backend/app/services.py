@@ -109,6 +109,9 @@ class Pipeline:
     normalizer: Normalizer
     adapter: MmsCniAdapter
     g2p: G2P
+    # Opción B (2026-11-15): normalizador con la aproximación P2d provisional (SUPUESTO-LING) para que
+    # la voz lea el castellano de las noticias automáticas. None = desactivada (NA_P2D_PROVISIONAL).
+    normalizer_provisional: Normalizer | None = None
 
     @classmethod
     def default(cls) -> Pipeline:
@@ -118,10 +121,31 @@ class Pipeline:
             Normalizer.from_files(s.allow_candidates),
             MmsCniAdapter.from_files(s.mms_adapter),
             G2P.from_files(),
+            Normalizer.from_files(s.allow_candidates, p2d_provisional=True)
+            if s.p2d_provisional
+            else None,
         )
 
-    def process_text(self, text: str, timer: Timer | None = None) -> list[dict]:
+    def usa_provisional(self, news: News) -> bool:
+        """La P2d provisional solo se aplica a traducción automática NO revisada (TV Perú), que nunca
+        es apta para el experimento real: el corpus, lo revisado y el experimento no cambian."""
+        p = news.provenance
+        return (
+            self.normalizer_provisional is not None
+            and p is not None
+            and p.tipo == "traduccion_automatica"
+            and not p.revisado_por_hablante
+        )
+
+    def process_text(
+        self, text: str, timer: Timer | None = None, provisional: bool = False
+    ) -> list[dict]:
         """Procesa un documento y devuelve un dict por segmento (listo para guardar)."""
+        normalizer = (
+            self.normalizer_provisional
+            if provisional and self.normalizer_provisional is not None
+            else self.normalizer
+        )
         timer = timer or Timer()
         with timer.measure("segmentacion"):
             segments = self.segmenter.segment(text)
@@ -129,7 +153,7 @@ class Pipeline:
         out = []
         for seg in segments:
             with timer.measure("normalizacion"):
-                norm = self.normalizer.normalize(seg.text, state)
+                norm = normalizer.normalize(seg.text, state)
             unresolved = list(norm.unresolved)
             with timer.measure("adaptador_mms"):
                 adapted = self.adapter.adapt(norm.text_canonical)
@@ -196,7 +220,10 @@ def process_news(session: Session, news: News, pipeline: Pipeline, timer: Timer)
         session.delete(old)
     session.flush()
     try:
-        rows = pipeline.process_text(news.cuerpo_cni, timer)
+        provisional = pipeline.usa_provisional(news)
+        if provisional and pipeline.normalizer_provisional is not None:
+            _record_resources(session, pipeline.normalizer_provisional)
+        rows = pipeline.process_text(news.cuerpo_cni, timer, provisional=provisional)
     except Exception as err:  # se registra y se sigue con las demás noticias
         news.estado, news.error = "error", repr(err)
         return 0

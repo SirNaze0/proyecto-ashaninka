@@ -1,5 +1,176 @@
 # Changelog
 
+## Primer Docker real en la máquina de desarrollo (2026-12-13)
+
+### Corregido
+- **`Dockerfile`:** `COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION}` fallaba en el primer build real
+  (`invalid reference format`): Docker no expande `ARG` en `--from`. Ahora hay una etapa `AS uv`.
+- **`scripts/verify_models.py`:** usaba `ROOT/models` en lugar de `NA_MODELS_DIR`; en Docker el modelo se
+  descarga en `/models` y `setup` terminaba en «falta» (código 4). Mismo criterio que `app.config`.
+- Pruebas de regresión de ambos en `test_deploy_artifacts.py`.
+
+### Verificado
+- `setup` + `docker compose up -d --build` + `verificar_despliegue.sh https://localhost --inseguro` en amd64;
+  `E2E_PORT=5765 scripts/verify.sh` con código 0 (`fase_6.json`: `docker_build_y_arranque: ok`).
+- Limitaciones 59, 65 y 68, `docs/deployment.md`, `docs/oracle-cloud.md` y `resumen_fase6.md` actualizados.
+  Pendiente: la imagen arm64 (Oracle) y el HTTPS con dominio real.
+
+## Estabilización de la rama `mejora` (2026-12-12)
+
+### Corregido
+- **Piloto del experimento (alerta A1):** `app/experiment/pool.py` admitía en el modo piloto cualquier
+  noticia con audio; como la opción B deja sin bloquear los segmentos de TV Perú, esas noticias se
+  elegían antes que las pseudo-noticias del corpus. Ahora `excluidas()` saca del modo real y del piloto
+  la traducción automática sin revisar y toda noticia con algún segmento procesado con
+  `es_to_cni_provisional.yaml` (rastreado por `Segment.resources_hash` → `ResourceVersion`), registra
+  cada exclusión con su motivo y la cuenta en el error 409. Pruebas: `test_experiment_pool.py`.
+  Limitaciones 46 y 83.
+- **i18n:** `cni.json` no tenía la clave `studio.onAir` (añadida en `es.json` con el estudio C4). Se añade
+  en `null` (sin texto en asháninka; se muestra el castellano).
+- **Sondeo de FPS del avatar en C4:** con GPU, la 1.ª carga de C4 en un navegador recién abierto
+  degradaba a imagen fija (`fps-bajos`). El sondeo de 2 s empezaba justo después de `viewer.start()` y
+  medía la compilación de shaders y la subida de texturas: 13,4 · 6 · 11,9 · 1,5 FPS en 4 navegadores
+  nuevos, frente a 52–55 FPS en la 2.ª carga.
+  - **Cambio:** `createAvatar` llama a `AvatarViewer.warmUp()` antes del bucle y del sondeo. El nuevo
+    `src/avatar/warmup.ts` compila con `renderer.compileAsync` (o `compile` si no existe) y dibuja 3
+    cuadros fijos de calentamiento. Si ahí algo falla, el avatar degrada con `error-carga`.
+  - **Lo que no cambia:** `FPS_MIN` (20), la ventana de 2 s y el modo determinista (captura de la Fase 3).
+  - **Protocolo:** la revisión se fechó en `docs/metrics.md` antes de volver a medir.
+  - **Pruebas:** `avatar-sondeo.test.ts` y `avatar-warmup.test.ts`. En 4 navegadores nuevos, la 1.ª carga
+    da 60 FPS en el sondeo. Pasa la E2E `[gpu] avatar.spec.ts`, y los controles negativos siguen
+    degradando: sin WebGL y SwiftShader con CPU 20×.
+  - **Coste:** el arranque en frío no desaparece, sale del sondeo. En la 1.ª carga el avatar tarda unos
+    2 s más en aparecer.
+- **Rótulo del arranque completo en `docs/architecture.md`:** el generador (`eval/fase6/architecture.py`)
+  le ponía la meta «p95 < 2 s», pero `docs/metrics.md`, fijado antes de medir, lo define como
+  informativa. Ahora figura `informativa (docs/metrics.md)`. No cambia ninguna cifra ni la meta del TTFA
+  por lotes (p95 < 2 s). Prueba: `test_architecture_md_respeta_las_metas_fijadas_en_metrics_md`.
+
+### Añadido
+- `frontend/tests/i18n-paridad.test.ts`: `cni.json` debe tener exactamente las claves de `es.json`
+  (comparación recursiva) y todos sus valores en `null` salvo los que figuren, con su fuente, en
+  `TRADUCCIONES_VALIDADAS` (hoy vacía a propósito).
+
+### Evidencia
+- **Fase 4 re-medida sobre la interfaz actual** (`eval/results/fase_4.json`; mismo protocolo, material
+  y equipo que en octubre). Se cumplen los 11 criterios medibles y pasan 35/35 E2E.
+- **Lo que empeora**, guardado sin alterar (detalle y causas probables en `resumen_fase4.md` §3.6):
+  - arranque completo, que es informativo;
+  - huecos entre segmentos con CPU 4×;
+  - coste por cuadro del avatar; sin GPU ahora degrada a imagen fija.
+- **Fase 4 tras corregir el sondeo (commit `c6014`).** Es la versión vigente de `fase_4.json`.
+  - **Qué se repitió:** las secciones del banco que abren C4 (`carga`, `ttfa`, `reproduccion`, `fps` y
+    `degradacion`) y las 35 E2E. Se conservaron `offline` y `eventos`.
+  - **Resultado:** se cumplen los 11 criterios y pasan 35/35 E2E.
+    - El sondeo con GPU da 60 FPS, también con CPU 4×.
+    - Sin GPU degrada con 12,9 FPS.
+    - Los 3 casos de degradación siguen siendo correctos.
+  - **Lectura corregida:** el «+27 % por cuadro» era un artefacto de los cuadros en frío (p95 de 2,2 a
+    2,3 ms; ahora 1,3 ms). Con CPU 4×, el p95 del dibujo sube a 7,8 ms.
+  - **Variación entre tandas:** el TTFA y el arranque (C3, sin avatar) varían sin cambio de código (p95
+    móvil de 73,5 y 1 454 ms).
+- **Sincronía de la Fase 3:** sin cambios, verificada byte a byte con 2 clips.
+- **Verificación completa (`scripts/verify.sh`, código 0, 2026-12-13, commit `8639c`).**
+  `eval/results/fase_6.json`: 14 criterios cumplidos, 5 pendientes y 0 en fallo.
+  - pytest 390/393 (3 omitidas: servicio BiTAM no levantado, sin binario de Caddy y la prueba que
+    solo corre sin eSpeak-NG), vitest 95/95, E2E 35/35 y `test_docs_fase6.py` 14/14.
+  - Carga inicial 0,030 MB gzip. Regresión de la Fase 5: 13 cumplidos, 0 en fallo (`fase_5.json`
+    regenerado).
+  - La prueba del `.dockerignore` que fallaba el 2026-11-02 vuelve a pasar.
+  - `docker build` sigue pendiente: el demonio estaba apagado y la imagen no se construyó.
+
+### Documentación
+- `PLAN_DESARROLLO.md` v1.3, anexo §11:
+  - BiTAM, TV Perú, QuitarAdmin y la opción B como desvío aislado del experimento;
+  - estado de la Fase 1;
+  - P4 = 4 noticias y dispositivo Android de gama media;
+  - evidencia y pendientes.
+- `ROADMAP/ROADMAP.md`: M3 pasa a gama media.
+- Resúmenes de fase: P4 = 4. Las copias de la raíz y de `noticias-ashaninka/` son idénticas, con tablas Markdown corregidas.
+- `resumen_fase6.md` (las dos copias): nota posterior fechada (2026-12-13) con el resultado de la
+  verificación completa; las cifras de octubre no se reescriben.
+
+## Voz para el castellano de las noticias automáticas — opción B (2026-11-15)
+
+### Añadido
+- `es_to_cni_provisional.yaml`: 18 reglas SUPUESTO-LING que aproximan el castellano a letras de la
+  ortografía canónica (l→r, d→t, f→p, g/q/c→k, c ante e/i→s, z→s, u→o, ll→y, h muda, sin tildes…).
+- `NA_P2D_PROVISIONAL` (false por defecto): `process_news` usa esa tabla solo para noticias
+  `traduccion_automatica` sin revisar (TV Perú). El corpus, lo revisado y el experimento no cambian; la
+  tabla P2d oficial sigue vacía. Limitación 83.
+
+## TV Perú: leer solo la sección Nacionales (2026-11-15)
+
+### Añadido
+- `NA_FEED_SECCION_URL`: si tiene valor, el ciclo lee solo esa sección de TV Perú (p. ej.
+  `/noticias/seccion/nacionales`) en lugar del RSS y descarta los enlaces de otras categorías.
+  `GET /api/feed/status` informa `fuente: seccion` y la URL de la sección.
+
+## PWA sin Traductor ni Sala de redacción (2026-11-15)
+
+### Quitado
+- **Pantalla de traducción** (`#/`, `TranslatePanel.tsx`, `translator.ts`) y **Sala de redacción**
+  (`#/redaccion`, `Newsroom.tsx`, `newsroom.ts`), con sus pruebas (`tests/translator`, `newsroom`,
+  `newsroom-translate`; `e2e/translate`, `newsroom-translate` y tres pruebas de `noticiero.spec.ts`),
+  sus estilos y 78 claves de `es.json`/`cni.json`. Por decisión del responsable del proyecto.
+
+### Cambiado
+- `#/` muestra la lista de noticias. `#/redaccion` y las rutas desconocidas llevan a la lista.
+- La navegación queda en Noticias · Estudio TV · Ajustes.
+- Las E2E de CSP y accesibilidad comprueban el avatar en una noticia C4 (antes, en la pantalla de traducción).
+
+### Sin cambios
+- Backend: `app/translation/`, `POST /api/news/translate`, `GET /api/news/translate/status`, el ciclo de
+  TV Perú y `traductor/`. Las noticias se cargan a mano por la CLI o la API.
+
+## Respaldo por la portada de TV Perú (2026-11-15)
+
+### Añadido
+- Si el RSS de TV Perú llega vacío, el ciclo lee la portada y la página de cada noticia nueva
+  (`NA_FEED_PORTADA`, `NA_FEED_PAUSA_S`). Ver `docs/tvperu.md` y la limitación 82.
+
+## Avatar provisional automático (2026-11-03)
+
+### Añadido
+- `./init.sh` descarga `VRM1_Constraint_Twist_Sample` (pixiv, licencia VRM 1.0) desde el commit `5a3242b` de
+  three-vrm, verifica su SHA-256 y lo reduce con `scripts/optimize_vrm.py` (10,8 MB → 2,5 MB) a
+  `frontend/public/models/presentadora_provisional.vrm`. `--check` informa si falta.
+- `pillow` en el grupo `dev` (lo necesita `optimize_vrm.py` sin `--with-audio-eval`).
+
+### Corregido
+- `test_dockerignore_deja_pasar_lo_que_el_runtime_necesita_y_excluye_lo_sensible`, que fallaba en cada clon
+  porque el VRM no existía.
+
+## NoticiasTVPeru — Tablón automático con noticias de TV Perú (2026-11-02)
+
+Plan, prompts y resúmenes en `../NoticiasTVPeru/`.
+
+### Añadido
+- **Backend (`backend/app/feed/`):** lector del RSS de TV Perú (solo biblioteca estándar), ciclo que traduce un resumen (≤ 12 oraciones) con BiTAM, procesa, sintetiza y publica como `traduccion_automatica` no revisada; tablas `FeedItem` (guid único) y `FeedConfig`; planificador de fondo (`NA_FEED_ENABLED`); API `/api/feed/status|config|run`; CLI `app.cli feed run|status`.
+- **Catálogo:** `?orden=recientes`, `traduccion_automatica`, `fuente_url` y `fuente_nombre`.
+- **PWA:** barra «Noticias de TV Perú» en el tablón (intervalo, «Refrescar ahora», estado), etiqueta «Traducción automática sin revisar» y enlace a la fuente.
+- `docs/tvperu.md`, limitaciones 78 a 81, medición definida en `docs/metrics.md` y `eval/tvperu/run.py` → `eval/results/tvperu.json`.
+
+### Fase 5 (mejora de velocidad)
+- `EnTrozos` y `NA_FEED_TRANSLATOR_LOTE` (4 por defecto): el ciclo envía las oraciones a BiTAM en trozos de 4. Medido: −49,5 % de tiempo de traducción en 3 noticias reales (978 s → 494 s) y chrF++ 26,32 frente a 26,39 en el dev (umbral 0,5). `traductor/fidelidad.py --lote`.
+
+### Cambiado
+- El tablón ordena de lo más reciente a lo más antiguo; «Guardar para uso sin conexión» también guarda esa lista y el Service Worker recurre a la misma ruta sin parámetros.
+
+## QuitarAdmin — Sin rol administrativo (2026-11-02)
+
+Decisión del responsable del proyecto: quitar la distinción Ciudadano/Administrador. Plan, prompts y
+resúmenes en `../QuitarAdmin/`.
+
+### Quitado
+- **Backend:** `require_admin`, `check_admin` y el resto del token de `backend/app/security.py`; las rutas `/api/news*` (incluido `DELETE`), `/api/events/summary`, `/api/experiment/export` y `engine` en `/api/synthesize` son públicas. `NA_ADMIN_TOKEN` y `NA_EXPORT_TOKEN` desaparecen de los `.env*.example` (si siguen en un `.env`, se ignoran).
+- **PWA:** `frontend/src/app/role.ts`, el selector de rol y el formulario del token; la Sala de redacción se ve siempre y no envía cabeceras. Claves i18n `role.*`, `masthead.access.admin`, `newsroom.guard` y `newsroom.error.forbidden`.
+
+### Cambiado
+- Pruebas (pytest, vitest y Playwright): las del 403 ahora comprueban el acceso abierto; `test_docs_fase6.py` exige que ninguna ruta responda 403 sin token.
+- Las dos pruebas axe emulan `prefers-reduced-motion` (evita una carrera previa: la opacidad de `.btn` se medía a mitad de su transición).
+- `eval/fase6` (criterio de seguridad y diagrama), `docs/architecture.md` regenerado, `docs/deployment.md`, `pwa.md`, `translation.md`, `metrics.md`, `limitations.md` (55 y 67 actualizadas; **77 nueva: la API no tiene autenticación**) y README.
+
 ## Fase 6 — Despliegue, seguridad y kit de escucha (2026-10-13)
 
 ### Añadido

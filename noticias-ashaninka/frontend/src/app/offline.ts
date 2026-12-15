@@ -19,7 +19,8 @@ export async function saveNews(id: number, withAudio: boolean): Promise<number> 
   const cache = await caches.open(NEWS_CACHE);
   const catalog = await caches.open(CATALOG_CACHE);
   let n = 0;
-  for (const u of ["/api/catalog", `/api/catalog/${id}`, `/api/catalog/${id}/meta`]) {
+  // el tablón pide «recientes» (NoticiasTVPeru): se guardan las dos listas para abrirlo sin red
+  for (const u of ["/api/catalog", "/api/catalog?orden=recientes", `/api/catalog/${id}`, `/api/catalog/${id}/meta`]) {
     const r = await fetch(u);
     if (r.ok) {
       await catalog.put(new Request(u), r);
@@ -40,6 +41,17 @@ export async function saveNews(id: number, withAudio: boolean): Promise<number> 
     for (const u of urls) if (await put(cache, u)) n++;
   }
   return n;
+}
+
+/** Cuántas noticias hay guardadas para uso sin conexión (solo lee la caché local, sin red). */
+export async function savedCount(): Promise<number> {
+  if (typeof caches === "undefined") return 0;
+  try {
+    const keys = await (await caches.open(NEWS_CACHE)).keys();
+    return keys.filter((r) => /\/static\/news\/\d+\/manifest\.json$/.test(new URL(r.url).pathname)).length;
+  } catch {
+    return 0;
+  }
 }
 
 export async function isSaved(id: number): Promise<boolean> {

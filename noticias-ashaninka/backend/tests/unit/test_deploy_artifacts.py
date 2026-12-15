@@ -113,11 +113,18 @@ def _instrucciones(texto: str) -> list[tuple[str, str]]:
 def test_dockerfile_tiene_dos_etapas_y_versiones_fijadas(dockerfile):
     ins = _instrucciones(dockerfile)
     froms = [a for n, a in ins if n == "FROM"]
-    assert len(froms) == 2
-    assert froms[0].endswith("AS frontend") and froms[1].endswith("AS app")
-    assert "node:" in froms[0] and "python:" in froms[1]
+    # uv (solo aporta el binario), frontend y app
+    assert len(froms) == 3
+    assert froms[0] == "ghcr.io/astral-sh/uv:${UV_VERSION} AS uv"
+    assert froms[1].endswith("AS frontend") and froms[2].endswith("AS app")
+    assert "node:" in froms[1] and "python:" in froms[2]
     for f in froms:
         assert ":latest" not in f
+    # `COPY --from=` no expande ARG (el build real falló así): solo nombres de etapa
+    for n, a in ins:
+        if n == "COPY" and "--from=" in a:
+            assert "${" not in a and "$" not in a.split()[0], a
+    assert any(n == "COPY" and a.startswith("--from=uv ") for n, a in ins)
     args = dict(a.split("=", 1) for n, a in ins if n == "ARG" and "=" in a)
     assert args["PYTHON_VERSION"] == "3.11"  # requires-python = ">=3.11,<3.12"
     assert re.fullmatch(r"\d+(\.\d+)*", args["UV_VERSION"]) and re.fullmatch(
@@ -164,7 +171,6 @@ def test_dockerfile_no_hornea_secretos_ni_modelos(dockerfile):
             ".env" not in c.replace(".env.example", "") and "models/" not in c and "data/" not in c
         )
     assert not re.search(r"(TOKEN|SECRET|PASSWORD)\s*=\s*\S", dockerfile)  # ni valores de secretos
-    assert "NA_ADMIN_TOKEN" not in dockerfile
 
 
 def test_todo_lo_que_copia_el_dockerfile_existe_y_no_esta_excluido(dockerfile):
@@ -384,14 +390,14 @@ def test_toda_variable_NA_que_lee_el_codigo_esta_documentada():
 def test_el_env_de_produccion_cubre_lo_que_usa_compose_y_no_trae_secretos():
     prod = _leer(".env.production.example")
     asignadas = dict(re.findall(r"^(NA_[A-Z0-9_]+)=(.*)$", prod, re.M))
-    assert asignadas["NA_ADMIN_TOKEN"] == ""  # el secreto lo genera quien despliega
+    assert "NA_ADMIN_TOKEN" not in asignadas  # QuitarAdmin: ya no hay token administrativo
     assert asignadas["NA_EXPERIMENT_PILOTO"] == "false"
     assert asignadas["NA_TTS_WORKERS"] == "1" and asignadas["NA_TTS_PRELOAD"] == "true"
     compose = _leer("docker-compose.yml")
     for var in set(re.findall(r"\$\{(NA_[A-Z0-9_]+)", compose)):
         assert var in asignadas, f"compose usa ${{{var}}} y .env.production.example no lo define"
     ejemplo = _leer(".env.example")
-    assert re.search(r"^NA_ADMIN_TOKEN=$", ejemplo, re.M)  # vacío: nunca un token de ejemplo válido
+    assert not re.search(r"^NA_(ADMIN|EXPORT)_TOKEN=", ejemplo, re.M)
 
 
 # ------------------------------------------------------------------ hashes de los modelos
@@ -406,6 +412,16 @@ def _cargar_script(nombre: str):
 @pytest.fixture(scope="module")
 def vm():
     return _cargar_script("verify_models")
+
+
+def test_verify_models_usa_na_models_dir_como_app_config(monkeypatch):
+    """En Docker el modelo se descarga en NA_MODELS_DIR=/models: el verificador debe mirar ahí
+    (antes buscaba en ROOT/models y el servicio `setup` fallaba con «falta», código 4)."""
+    absoluta = (ROOT.parent / "volumen-models").resolve()
+    monkeypatch.setenv("NA_MODELS_DIR", str(absoluta))
+    assert _cargar_script("verify_models").MODELS == absoluta
+    monkeypatch.setenv("NA_MODELS_DIR", "models")
+    assert _cargar_script("verify_models").MODELS == ROOT / "models"
 
 
 def test_models_lock_coincide_con_las_revisiones_fijadas(vm):

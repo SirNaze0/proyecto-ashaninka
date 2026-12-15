@@ -4,13 +4,62 @@ Cliente en `frontend/` (Preact + TypeScript + Vite). Sirve las 4 condiciones int
 experimento con un único componente (`src/app/components/Presentation.tsx`) y funciona sin conexión.
 
 ```
-catálogo (/api/catalog) ──► lista ──► #/noticia/{id}?c=C1..C4
+catálogo (/api/catalog) ──► lista (#/ y #/noticias) ──► #/noticia/{id}?c=C1..C4
 manifiesto 1.1 (/static/news/{id}/manifest.json) ──► SegmentPlayer (2 <audio> alternos)
 seg_NNN.json (spans, visemes) ──► Highlighter (rAF) ──► clase .hl en el fragmento ORIGINAL
                               └─► VisemeTrack ──► AvatarPanel (carga diferida de three + three-vrm)
 eventos ──► IndexedDB ──► POST /api/events (por lotes, idempotente)
 Service Worker: shell precargado · audio y tiempos en caché (206 a Range) · catálogo red primero
 ```
+
+## Traductor y Sala de redacción: quitados de la PWA (2026-11-15)
+
+Por decisión del responsable del proyecto, la PWA ya no tiene la pantalla de traducción (antes en `#/`,
+`TranslatePanel.tsx` + `translator.ts`) ni la Sala de redacción (`#/redaccion`, `Newsroom.tsx` +
+`newsroom.ts`), con sus pruebas, estilos (`.tr*`, `.room*`, `.tr-pairs*`…) y textos de interfaz
+(`translate.*`, `newsroom.*`, `nav.translate`, `nav.newsroom`). Siguen en el historial de git.
+
+- **`#/` muestra la lista de noticias** (igual que `#/noticias`). `#/redaccion` y cualquier ruta
+  desconocida también llevan a la lista: los enlaces antiguos no dejan una página rota.
+- **El backend no cambia.** La traducción con BiTAM sigue en el servidor: la usa el ciclo de TV Perú
+  (`backend/app/feed/`, ver [`tvperu.md`](tvperu.md)) y los endpoints `POST /api/news/translate` y
+  `GET /api/news/translate/status` siguen públicos en la API, aunque ninguna pantalla los llama. El
+  tablón (`NewsList.tsx`, `FeedBar.tsx`, `feed.ts`) nunca usó el cliente de traducción del frontend.
+- **Cargar noticias a mano** (por ejemplo, las 4 revisadas por un hablante que necesita el experimento
+  real, P4) ya no se hace desde la PWA: se usa la CLI (`uv run python -m app.cli import` y `process`,
+  y `uv run python -m app.batch build`) o la API (`POST /api/news` → `/process` → `/build`).
+
+## Diseño de noticiero (portado del mockup de v0.dev)
+
+Aspecto de noticiero televisivo sobre la PWA existente, sin Tailwind, lucide ni fuentes externas
+(CSS propio en `styles.css` + `noticiero.css`; la carga inicial no cambia).
+
+- **Tema:** paleta verde bosque / terracota / papel cálido, claro y oscuro (`Ajustes → Tema de color`:
+  sistema, claro u oscuro; `data-theme` en `<html>`). Contraste AA verificado con axe en ambos temas.
+- **Cabecera** (`components/Masthead.tsx`): marca, estado de red, noticias guardadas sin conexión,
+  tema y navegación. Con una sesión experimental activa solo muestra la marca.
+- **Sin roles** (QuitarAdmin, 2026-11): ya no hay selector Ciudadano/Administrador ni token. La
+  navegación muestra a todos Noticias · Estudio TV · Ajustes (sin Traductor ni Sala de redacción desde
+  el 2026-11-15), y el servidor no exige ninguna cabecera. Cualquiera puede publicar o borrar noticias
+  por la API (`docs/limitations.md`, limitación 77).
+- **Portada** (`#/noticias`, `NewsList.tsx`): la primera noticia como destacada y el resto en
+  rejilla. Solo muestra datos reales del catálogo (título en asháninka, variante, audio listo,
+  fragmentos solo texto, guardada); no hay resúmenes, categorías ni fotos inventadas, y el texto en
+  castellano nunca se muestra. Desde NoticiasTVPeru pide `/api/catalog?orden=recientes` (lo último
+  primero), se recarga cada 60 s y lleva arriba la barra **«Noticias de TV Perú»** (`FeedBar.tsx`,
+  `feed.ts`): selector «Actualizar cada», «Refrescar ahora» y estado del último ciclo. Las noticias
+  automáticas llevan «Traducción automática sin revisar» y «Fuente: TV Perú»; al abrirlas, un aviso con
+  enlace a la original. Detalle en [`tvperu.md`](tvperu.md).
+- **Estudio TV centrado (C4):** la presentadora VRM al centro de un escenario oscuro, cintillo
+  (*lower third*) con la variante, indicador de voz y el texto de la noticia como teleprompter
+  debajo, que sigue la oración activa. Es la misma `.body` con el resaltado de siempre (no se duplica
+  el texto, el desfase medido no cambia). Se puede alternar con la «lectura paralela» (dos columnas).
+  Fuera de C4 y dentro del experimento no hay cambios de comportamiento. El lienzo conserva su
+  resolución (320×320) y se escala con CSS; el escenario usa fondo sólido y sin sombra, porque con
+  degradado + sombra grande + recorte el canvas WebGL bajaba de 10 FPS.
+- **Backend:** `POST /api/news/{id}/build` (público) sintetiza la noticia con `run_batch`.
+- Pruebas: `e2e/noticiero.spec.ts` (navegación sin traductor ni redacción, estudio C4 y axe en claro y
+  oscuro), que corre en su propio servidor (proyecto Playwright `noticiero`).
 
 ## Condiciones
 
@@ -138,10 +187,10 @@ diseño y del análisis en `docs/metrics.md` («Fase 5»); datos exportados en `
   bloquear a las demás. El cierre de la sesión solo se acepta cuando están las 5 respuestas.
 - **Pendientes (no se inventan).** El texto del consentimiento y su audio (`PENDIENTE-COMITE-ETICA`) y los
   ítems de comprensión (`PENDIENTE-HABLANTE`) son marcadores; `cni.json` conserva las claves nuevas en `null`.
-- **Servidor.** `NA_EXPERIMENT_PILOTO=true` admite pseudo-noticias y marca todo como piloto. Sin ese modo
-  el servidor exige 4 noticias revisadas por un hablante (P4). La exportación (`GET /api/experiment/export`)
-  está cerrada salvo en modo piloto o con `NA_EXPORT_TOKEN` (cabecera `x-export-token`); la vía normal
-  es la CLI: `uv run python -m app.cli experiment export --out DIR`.
+- **Servidor.** `NA_EXPERIMENT_PILOTO=true` admite pseudo-noticias del corpus y marca todo como piloto. Sin ese
+  modo el servidor exige 4 noticias revisadas por un hablante (P4). En ningún modo entran la traducción
+  automática sin revisar (TV Perú) ni lo procesado con la tabla P2d provisional (`pool.excluidas`). La exportación (`GET /api/experiment/export`)
+  es pública desde QuitarAdmin (sin token ni modo piloto); también se puede usar la CLI: `uv run python -m app.cli experiment export --out DIR`.
 - **Pruebas.** `tests/experiment.test.ts` (vitest) y `e2e/experiment.spec.ts` (Chromium real, servidor propio
   `scripts/e2e_server.py --experimento`, proyecto `experimento` de Playwright).
 

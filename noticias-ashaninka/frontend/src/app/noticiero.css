@@ -1,0 +1,557 @@
+/* Noticiero (diseño v0 portado a la PWA): cabecera, roles, portada, estudio centrado y redacción.
+   Usa las variables de styles.css (claro/oscuro) y no añade librerías: la carga inicial no cambia. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.btn-sm {
+  min-height: 44px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.9rem;
+}
+.btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---- cabecera ---- */
+.top {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-bottom: 4px solid var(--accent);
+}
+.top > .brand {
+  padding: 0.5rem 16px;
+}
+.top-strip,
+.top-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.4rem 16px;
+}
+.top-strip {
+  justify-content: space-between;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.top-access {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.token-msg {
+  margin: 0;
+  color: var(--err);
+  font-weight: 600;
+}
+.top-main {
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.top .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  line-height: 1.2;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+.brand-text small {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.logo {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 3px;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.35rem;
+  border-radius: 8px;
+  background: var(--accent);
+  flex: none;
+}
+.logo i {
+  border-radius: 2px;
+  background: var(--accent-fg);
+}
+.logo i:nth-child(1),
+.logo i:nth-child(4) {
+  background: var(--terracotta);
+}
+.top-end {
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.top nav a[href] {
+  padding: 0 0.3rem;
+}
+.site-foot {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 16px 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---- portada ---- */
+.news-link {
+  position: relative;
+}
+.news-flag {
+  align-self: flex-start;
+  padding: 0.1rem 0.7rem;
+  border-radius: 4px;
+  background: var(--terracotta);
+  color: var(--terracotta-fg);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.news-open {
+  margin-top: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+.news-featured .news-title {
+  font-size: 1.6rem;
+}
+@media (min-width: 720px) {
+  .news-featured {
+    grid-column: 1 / -1;
+  }
+  .news-featured .news-link {
+    border-top: 6px solid var(--terracotta);
+    padding: 1.5rem 1.6rem;
+  }
+  .news-featured .news-title {
+    font-size: 2rem;
+  }
+}
+@media (min-width: 1100px) {
+  main:has(.news-list) {
+    max-width: 72rem;
+  }
+  .news-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- estudio centrado (C4) ---- */
+.layout-sw {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.stage {
+  position: relative;
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 4px solid var(--studio);
+  border-radius: 16px;
+  /* fondo sólido y sin sombra: con degradado + sombra grande + recorte el canvas WebGL bajaba a < 10 FPS */
+  background: var(--studio);
+  color: var(--studio-fg);
+}
+.stage .avatar-slot {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: 320px;
+}
+.lower-third {
+  display: flex;
+  align-items: stretch;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.lt-tag {
+  padding: 0.5rem 0.9rem;
+  background: var(--terracotta);
+  color: var(--terracotta-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+.lt-info {
+  flex: 1;
+  padding: 0.5rem 0.9rem;
+  background: #0f3d2e;
+  color: #f7f4ef;
+}
+.wave {
+  position: absolute;
+  right: 1rem;
+  top: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 2rem;
+}
+.wave i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: #ffe27a;
+  transform: scaleY(0.25);
+  opacity: 0.6;
+}
+.wave-on i {
+  opacity: 1;
+  animation: wave 1s ease-in-out infinite;
+}
+.wave-on i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.wave-on i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.wave-on i:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.wave-on i:nth-child(5) {
+  animation-delay: 0.48s;
+}
+.wave-on i:nth-child(6) {
+  animation-delay: 0.6s;
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (min-width: 960px) {
+  main:has(.pres-C4.pres-centrado),
+  .exp:has(.pres-C4.pres-centrado) {
+    max-width: 56rem;
+  }
+  .pres-C4.pres-centrado {
+    display: flex;
+    flex-direction: column;
+  }
+  .pres-C4.pres-centrado .pres-media {
+    display: contents;
+  }
+  .pres-C4.pres-centrado .pres-head {
+    order: 1;
+  }
+  .pres-C4.pres-centrado .stage {
+    order: 2;
+  }
+  .pres-C4.pres-centrado .pres-read {
+    order: 3;
+  }
+  .pres-C4.pres-centrado .controls {
+    order: 4;
+  }
+}
+.pres-C4.pres-centrado .stage {
+  max-width: 52rem;
+  width: 100%;
+  margin-inline: auto;
+}
+/* teleprompter: la propia .body (con el resaltado) como barra oscura bajo el escenario */
+.pres-C4.pres-centrado .body {
+  position: relative;
+  max-width: 52rem;
+  max-height: 14rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  border-top: 3px solid var(--terracotta);
+  border-radius: 0 0 14px 14px;
+  background: #0b1110;
+  color: #f7f4ef;
+}
+.pres-C4.pres-centrado .seg-blocked {
+  background: #1d252e;
+  border-left-color: #ffe27a;
+}
+.pres-C4.pres-centrado .seg-now {
+  outline-color: #ffe27a;
+}
+.pres-C4.pres-centrado .badge {
+  background: #3a2a08;
+  color: #ffd88a;
+}
+
+details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* el lienzo conserva su resolución (320×320) y se escala con CSS: más grande cuesta FPS en el arranque en frío */
+.pres-C4.pres-centrado .avatar-panel canvas,
+.pres-C4.pres-centrado .avatar-panel img {
+  width: min(100%, 26rem);
+  height: auto;
+}
+
+.stage .mode {
+  color: var(--studio-fg);
+}
+
+/* ======== Súper pulido (SaaS broadcast) ======== */
+/* micro-interacciones: transiciones cortas; styles.css ya las anula con prefers-reduced-motion */
+/* Solo movimiento, borde y sombra: transicionar color/fondo dejaba colores intermedios al cambiar de tema
+   (axe los medía a mitad de camino y fallaba el contraste). */
+.news-link,
+.btn,
+.drop,
+.card,
+.seg {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.news-link:hover,
+.news-link:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.35);
+}
+.news-featured .news-link:hover {
+  border-top-color: var(--terracotta);
+}
+.news-open {
+  transition: transform 0.2s ease;
+}
+.news-link:hover .news-open {
+  transform: translateX(4px);
+}
+.top nav a[href] {
+  position: relative;
+}
+.top nav a[href]::after {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  right: 0.3rem;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+.top nav a[href]:hover::after,
+.top nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* ---- estudio: marco de monitor de transmisión ----
+   El fondo sigue sólido y sin sombras exteriores sobre el canvas (ver nota arriba: costaba FPS);
+   el marco usa un borde degradado estático y el único movimiento es la opacidad del punto. */
+.stage {
+  border: 6px solid transparent;
+  border-image: linear-gradient(145deg, #3a444d, #12171b 45%, #2c353c) 1;
+  border-radius: 0;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, #ffe27a, transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.on-air {
+  position: absolute;
+  left: 1rem;
+  top: 0.9rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.55);
+  color: #9aa4ab;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+.on-air i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #5b6670;
+}
+.on-air-live {
+  color: #fff;
+}
+.on-air-live i {
+  background: #ff3b30;
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+.lt-tag {
+  box-shadow: inset -4px 0 0 rgb(0 0 0 / 0.18);
+}
+
+/* ---- teleprompter flotante con luz suave sobre la palabra activa ---- */
+.pres-C4.pres-centrado .body {
+  margin-top: -6px;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.6);
+  font-size: 1.15rem;
+  scroll-behavior: smooth;
+}
+.pres-C4.pres-centrado .body .hl {
+  background: #ffe27a;
+  color: #1a1400;
+  box-shadow:
+    0 0 0 2px #ffe27a,
+    0 0 14px 2px rgb(255 226 122 / 0.55);
+}
+.pres-C4.pres-centrado .seg-now {
+  background: rgb(255 226 122 / 0.08);
+  border-radius: 6px;
+}
+
+/* ---- sala de redacción: zona de arrastre y barra de síntesis ---- */
+.drop {
+  border: 2px dashed var(--border-strong);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgb(127 127 127 / 0.05) 12px 24px), var(--bg);
+}
+.drop:hover {
+  border-color: var(--accent);
+}
+.drop-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.5rem;
+  transition: transform 0.2s ease;
+}
+.drop-on {
+  border-style: solid;
+  border-width: 3px;
+  transform: scale(1.015);
+}
+.drop-on .drop-icon {
+  background: var(--accent);
+  color: var(--accent-fg);
+  transform: translateY(4px);
+}
+.drop-ext {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  font-size: 0.85rem;
+}
+.synth-bar {
+  position: relative;
+  height: 8px;
+  margin: 0.8rem 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--accent-soft);
+}
+.synth-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--terracotta));
+  animation: synth 1.4s ease-in-out infinite;
+}
+@keyframes synth {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* ======== Noticias de TV Perú en el tablón (NoticiasTVPeru) ======== */
+.feedbar {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+.feedbar h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+.feed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1rem;
+}
+.feed-controls .field {
+  margin: 0;
+}
+.feed-status {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+.feedbar .tr-note {
+  margin: 0.4rem 0 0;
+}
+.auto-notice a {
+  font-weight: 700;
+}

@@ -66,7 +66,7 @@ CTC subestima el intervalo de cada sonido (sesgo de inicio y fin esperado); el c
 | **Desfase sistemático** audio-boca renderizada (estimador agrupado, plantilla CTC) | **−10,8 ms** (IC 95 %: −18,5 a −2,1; negativo = la boca va antes) |
 | Ídem, estimador agrupado de energía (comprobación) | −3,3 ms (−7,5 a +0,9) |
 | Precisión de esos estimadores con desplazamientos conocidos (±40, ±80 ms) | 1,7 ms y 0,4 ms de error medio |
-| Desfase **por clip** | **No concluyente**: los estimadores por clip fallan 30–60 ms de media (hasta 680 ms); 19 y 27 de 40 clips dan |lag| > 80 ms por ruido del método |
+| Desfase **por clip** | **No concluyente**: los estimadores por clip fallan 30–60 ms de media (hasta 680 ms); 19 y 27 de 40 clips dan \|lag\| > 80 ms por ruido del método |
 | Error del reloj del cliente | ≤ 3,4 ms (≤ 7,5 ms con CPU 4× más lenta) en régimen; 36,6 ms en el arranque del audio |
 | **Desfase total estimado** | **26 ms en régimen, 55 ms con el arranque** (peor cota del IC + error del reloj). No incluye la latencia de salida de audio del dispositivo |
 | LSE-D / LSE-C (SyncNet) | 11,78 / 0,76 |

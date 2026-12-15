@@ -1,22 +1,22 @@
 {
  "fase": 6,
- "commit": "895d0b6f2bee80a8d46e7c8b83a034700e33a9d3",
- "fecha": "2026-10-13T05:18:57+00:00",
+ "commit": "c2eae3b9591dadbef20be45f6ef0887e0388ead2",
+ "fecha": "2026-12-14T02:59:44+00:00",
  "hardware": {
-  "so": "Windows-10-10.0.26200-SP0",
-  "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
-  "nucleos_logicos": 12,
-  "ram_gb": 15.8,
+  "so": "Windows-10-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "nucleos_logicos": 16,
+  "ram_gb": 23.9,
   "gpu_chromium": null
  },
  "docker": {
   "cli": {
    "disponible": true,
-   "version": "Docker version 29.8.0, build 88096ef"
+   "version": "Docker version 29.7.2, build a7dcaa6"
   },
   "compose": {
    "disponible": true,
-   "version": "Docker Compose version v5.5.1"
+   "version": "Docker Compose version v5.3.1"
   },
   "compose_config": {
    "valido": true,
@@ -41,20 +41,42 @@
    ]
   },
   "demonio": {
-   "activo": false,
-   "detalle": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+   "activo": true
   },
   "build": {
-   "estado": "pendiente",
-   "motivo": "el demonio de Docker no está activo",
-   "mensaje_docker": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+   "estado": "ok",
+   "imagen": "noticias-ashaninka:fase6",
+   "comprobaciones": {
+    "app_importa": {
+     "codigo": 0,
+     "salida": "ok"
+    },
+    "espeak": {
+     "codigo": 0,
+     "salida": "eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+    },
+    "ffmpeg": {
+     "codigo": 0,
+     "salida": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    "usuario_no_root": {
+     "codigo": 0,
+     "salida": "10001"
+    },
+    "pwa_compilada": {
+     "codigo": 0,
+     "salida": ""
+    }
+   }
   }
  },
  "modelos": {
   "codigo": 0,
-  "archivos_ok": 12,
-  "archivos_total": 12,
-  "omitidos": [],
+  "archivos_ok": 5,
+  "archivos_total": 6,
+  "omitidos": [
+   "facebook/mms-1b-all"
+  ],
   "fallos": []
  },
  "escucha_simulada": {
@@ -129,41 +151,31 @@
   }
  },
  "kit_real": {
-  "construido": true,
-  "oraciones": 24,
-  "items": 53,
-  "repetidos": 5,
-  "regla_clave": "3 primeras palabras de 5 o más letras",
-  "rms_objetivo": 0.08,
-  "audios_en_zip": 53,
-  "clave_fuera_del_zip": true,
-  "motores": [
-   "mms_vits",
-   "espeak_ng"
-  ]
+  "construido": false,
+  "nota": "ejecute: uv run python -m eval.listening.inteligibilidad_mos.build"
  },
  "paquete": {
-  "inicial_gzip_bytes": 24988,
+  "inicial_gzip_bytes": 31893,
   "inicial_archivos": [
-   "assets/index-Cc9FYswb.css",
-   "assets/index-DZbclvoM.js",
+   "assets/index-C1JYA7hk.js",
+   "assets/index-CU1dkHHk.css",
    "assets/preload-helper-B0uLj6Uu.js",
    "index.html"
   ],
-  "diferido_gzip_bytes": 234155,
+  "diferido_gzip_bytes": 234493,
   "diferido_archivos": [
-   "assets/AvatarPanel-5UK-lCLs.js",
+   "assets/AvatarPanel-B5rJDFt3.js",
    "assets/GLTFLoader-BIuxjdlN.js",
-   "assets/create-avatar-bkGZEMwh.js",
+   "assets/create-avatar-WhogGQWd.js",
    "assets/three-vrm.module-6fMmVtoZ.js",
    "assets/three.module-C8enonVg.js",
-   "assets/viewer-1Wau1Vz8.js"
+   "assets/viewer-BhSFwk5o.js"
   ],
-  "sw_js_gzip_bytes": 1293,
+  "sw_js_gzip_bytes": 1303,
   "precache_sw_archivos": [
    "/",
-   "/assets/index-Cc9FYswb.css",
-   "/assets/index-DZbclvoM.js",
+   "/assets/index-C1JYA7hk.js",
+   "/assets/index-CU1dkHHk.css",
    "/assets/preload-helper-B0uLj6Uu.js",
    "/icon-192.png",
    "/icon.svg",
@@ -171,7 +183,7 @@
    "/manifest.webmanifest",
    "/presentadora_fija.svg"
   ],
-  "precache_sw_gzip_bytes": 26696,
+  "precache_sw_gzip_bytes": 33601,
   "precache_sw_incluye_avatar": false,
   "presupuesto_inicial_bytes": 3145728,
   "cumple_presupuesto_inicial": true,
@@ -179,10 +191,10 @@
   "vrm_provisional_bytes": 2525972,
   "vrm_meta_final_bytes": 2097152,
   "vrm_cumple_meta_2mb": false,
-  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2785115
+  "inicial_mas_avatar_mas_vrm_gzip_bytes": 2792358
  },
  "regresion_fase5": {
-  "commit_fase5": "79cc55d1fa17725c81c0f39799987eec2132384e",
+  "commit_fase5": "1052fef98e85827591e55332d63f929dfb069d08",
   "criterios_automaticos_en_fallo": {},
   "criterios_cumplidos": 13,
   "criterios_pendientes": 5
@@ -193,10 +205,10 @@
     "test_security.py",
     "test_security_api.py"
    ],
-   "pasaron": 55,
+   "pasaron": 36,
    "fallaron": 0,
    "omitidas": 0,
-   "total": 55
+   "total": 36
   },
   "despliegue": {
    "archivos": [
@@ -221,35 +233,35 @@
    "archivos": [
     "test_docs_fase6.py"
    ],
-   "pasaron": 15,
+   "pasaron": 14,
    "fallaron": 0,
    "omitidas": 0,
-   "total": 15
+   "total": 14
   }
  },
  "pruebas": {
   "pytest": {
-   "total": 316,
-   "pasaron": 314,
+   "total": 467,
+   "pasaron": 464,
    "fallaron": 0,
-   "omitidas": 2
+   "omitidas": 3
   },
   "vitest": {
-   "total": 65,
-   "pasaron": 65,
+   "total": 95,
+   "pasaron": 95,
    "fallaron": 0
   },
   "e2e": {
-   "total": 27,
-   "pasaron": 27,
+   "total": 36,
+   "pasaron": 36,
    "fallaron": 0,
    "omitidas": 0
   }
  },
  "criterios": {
   "pruebas_seguridad": {
-   "meta": "endpoints administrativos cerrados por defecto, cabeceras, CSP, límite de tasa y salud: 0 fallos",
-   "valor": "55/55",
+   "meta": "sin rol administrativo (ninguna ruta da 403), cabeceras, CSP, límite de tasa y salud: 0 fallos",
+   "valor": "36/36",
    "cumple": true,
    "nota": ""
   },
@@ -267,7 +279,7 @@
   },
   "pruebas_documentacion": {
    "meta": "documentación de despliegue, arquitectura y README consistentes con el código y las mediciones: 0 fallos",
-   "valor": "15/15",
+   "valor": "14/14",
    "cumple": true,
    "nota": ""
   },
@@ -291,15 +303,15 @@
   },
   "docker_build_y_arranque": {
    "meta": "la imagen se construye y contiene app, eSpeak-NG, ffmpeg y la PWA, sin correr como root",
-   "valor": "pendiente",
-   "cumple": "pendiente",
-   "nota": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+   "valor": "ok",
+   "cumple": true,
+   "nota": ""
   },
   "modelos_sha256": {
    "meta": "los pesos descargados coinciden con models.lock.json",
-   "valor": "12/12",
+   "valor": "5/6",
    "cumple": true,
-   "nota": ""
+   "nota": "modelos de evaluación no descargados: facebook/mms-1b-all"
   },
   "escucha_recupera_valores_simulados": {
    "meta": "el kit recupera el acierto y el MOS verdaderos dentro del IC 95 % (oyentes simulados)",
@@ -315,17 +327,17 @@
   "kit_real_construido": {
    "meta": "kit con audio real de MMS y eSpeak construido, con la clave fuera del zip",
    "valor": {
-    "construido": true,
-    "items": 53,
-    "audios_en_zip": 53,
-    "clave_fuera_del_zip": true
+    "construido": false,
+    "items": null,
+    "audios_en_zip": null,
+    "clave_fuera_del_zip": null
    },
-   "cumple": true,
-   "nota": ""
+   "cumple": "pendiente",
+   "nota": "ejecute: uv run python -m eval.listening.inteligibilidad_mos.build"
   },
   "carga_inicial": {
    "meta": "carga inicial de la PWA < 3 MB tras añadir seguridad y el flujo del experimento",
-   "valor": 0.0238,
+   "valor": 0.0304,
    "cumple": true,
    "nota": ""
   },
@@ -340,19 +352,19 @@
   },
   "pruebas_pytest": {
    "meta": "0 fallos",
-   "valor": "314/316",
+   "valor": "464/467",
    "cumple": true,
    "nota": ""
   },
   "pruebas_vitest": {
    "meta": "0 fallos",
-   "valor": "65/65",
+   "valor": "95/95",
    "cumple": true,
    "nota": ""
   },
   "pruebas_e2e": {
    "meta": "0 fallos",
-   "valor": "27/27",
+   "valor": "36/36",
    "cumple": true,
    "nota": ""
   },

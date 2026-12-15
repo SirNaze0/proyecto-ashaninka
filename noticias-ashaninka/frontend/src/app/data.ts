@@ -1,13 +1,19 @@
 // Acceso a datos: catálogo, manifiesto 1.1, tiempos por segmento y respaldo NDJSON.
 import type { CatalogDetail, CatalogItem, Manifest, Notices, Seg, SegTimings } from "./types";
 
+// Avatar provisional (C4 y pantalla de traducción) y su imagen fija de respaldo
+export const VRM_URL = "/models/presentadora_provisional.vrm";
+export const FALLBACK_IMG = "/presentadora_fija.svg";
+
 async function json<T>(url: string): Promise<T> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return (await r.json()) as T;
 }
 
-export const fetchCatalog = () => json<CatalogItem[]>("/api/catalog");
+/** Catálogo; el tablón lo pide con `recientes` (lo último primero, NoticiasTVPeru). */
+export const fetchCatalog = (orden: "id" | "recientes" = "id") =>
+  json<CatalogItem[]>(orden === "id" ? "/api/catalog" : `/api/catalog?orden=${orden}`);
 export const fetchDetail = (id: number) => json<CatalogDetail>(`/api/catalog/${id}`);
 export const fetchMeta = (id: number) => json<CatalogItem>(`/api/catalog/${id}/meta`);
 export const fetchTimings = (url: string) => json<SegTimings>(url);

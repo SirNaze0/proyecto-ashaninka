@@ -1,6 +1,15 @@
-"""API REST de noticias (tarea 1.3). Nunca expone el texto en castellano."""
+"""API REST de noticias (tarea 1.3). Nunca expone el texto en castellano guardado.
+
+Excepción consciente: ``POST /api/news/translate`` devuelve los pares de oraciones
+castellano/asháninka del borrador que el propio solicitante envió, para revisarlo (no lee ni guarda
+nada).
+
+Sin roles (QuitarAdmin): todas estas rutas, incluidas las de escritura y borrado, son públicas.
+"""
 
 from __future__ import annotations
+
+from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
@@ -8,12 +17,11 @@ from sqlmodel import Session, select
 from app.db.models import News, Provenance
 from app.db.session import get_session
 from app.metrics.timing import Timer
-from app.schemas import NewsIn, NewsOut
-from app.security import require_admin
+from app.schemas import NewsIn, NewsOut, TranslateIn, TranslateOut
 from app.services import Pipeline, editorial_report, import_payloads, process_news
 
-# Administrativo (Fase 6): la PWA no lo usa; la vía normal es la CLI (app.cli import|process)
-router = APIRouter(prefix="/api/news", tags=["news"], dependencies=[Depends(require_admin)])
+# Público (QuitarAdmin): lo usa la Sala de redacción de la PWA; también la CLI (app.cli import|process)
+router = APIRouter(prefix="/api/news", tags=["news"])
 
 
 def to_out(n: News) -> NewsOut:
@@ -48,6 +56,44 @@ def create_news(payload: NewsIn, session: Session = Depends(get_session)) -> New
 @router.post("/import", response_model=list[int], status_code=201)
 def import_news(payloads: list[NewsIn], session: Session = Depends(get_session)) -> list[int]:
     return import_payloads(payloads, session)
+
+
+@router.get("/translate/status")
+def translate_status() -> dict:
+    """Estado del traductor BiTAM para la Redacción (solo lectura, nunca falla).
+
+    ``{"disponible": bool, "motivo": str | None, "modelo", "version", "dispositivo", "fake"}``.
+    Sondea ``GET /salud`` del servicio con una espera corta (5 s).
+    """
+    from app.translation import estado_traductor
+
+    return estado_traductor()
+
+
+@router.post("/translate", response_model=TranslateOut)
+def translate_news(payload: TranslateIn) -> TranslateOut:
+    """Borrador en asháninka de una noticia en castellano con BiTAM (MejoraEIntegracion, Fase 2).
+
+    SIN escritura: quien redacta revisa el borrador y lo publica con ``POST /api/news``. 422 si excede los límites; 503 si el servicio BiTAM no está
+    configurado o no responde; 502 si responde con error.
+    """
+    from app.translation import (
+        TextoDemasiadoLargo,
+        TraductorError,
+        TraductorNoDisponible,
+        get_translator,
+        traducir_noticia,
+    )
+
+    try:
+        borrador = traducir_noticia(payload.titulo_es, payload.cuerpo_es, get_translator())
+    except TextoDemasiadoLargo as e:
+        raise HTTPException(422, str(e)) from e
+    except TraductorNoDisponible as e:
+        raise HTTPException(503, f"Traductor no disponible: {e}") from e
+    except TraductorError as e:
+        raise HTTPException(502, f"Error del traductor: {e}") from e
+    return TranslateOut.model_validate(asdict(borrador))
 
 
 @router.get("", response_model=list[NewsOut])
@@ -97,6 +143,15 @@ def process(news_id: int, session: Session = Depends(get_session)) -> dict:
         "segmentos": count,
         "latencia_ms": timer.summary(),
     }
+
+
+@router.post("/{news_id}/build")
+def build(news_id: int, session: Session = Depends(get_session)) -> dict:
+    """Sintetiza la noticia por lotes (audio + tiempos + manifiesto), como `app.batch build --news`."""
+    _get(session, news_id)
+    from app.batch.service import run_batch
+
+    return run_batch([news_id])
 
 
 @router.get("/{news_id}/segments")

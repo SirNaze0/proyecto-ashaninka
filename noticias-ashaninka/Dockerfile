@@ -7,6 +7,9 @@ ARG NODE_VERSION=20
 ARG PYTHON_VERSION=3.11
 ARG UV_VERSION=0.11.30
 
+# Binario de uv en la versión fijada. `COPY --from=` no expande ARG: hace falta una etapa con nombre.
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+
 # ---------------------------------------------------------------- 1. PWA
 FROM node:${NODE_VERSION}-bookworm-slim AS frontend
 WORKDIR /build/frontend
@@ -18,7 +21,7 @@ RUN npm run build
 
 # ---------------------------------------------------------------- 2. Servicio
 FROM python:${PYTHON_VERSION}-slim-bookworm AS app
-COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION} /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 # espeak-ng: línea base de la voz; ffmpeg: conversiones y herramientas de evaluación;
 # libsndfile1: codificación Opus/MP3 de soundfile

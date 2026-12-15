@@ -3,6 +3,7 @@
 > **Tesis:** "Servicio web de noticias en lengua asháninka para mejorar el acceso a información mediante síntesis de voz, texto y avatar"
 > **Documento:** Plan de desarrollo (cierre de la Fase 0, versión 1.2)
 > **Fecha:** 2026-10-05
+> **Cambios en v1.3 (2026-12-12):** anexo §11. Incorpora lo construido en la rama `mejora` (traductor BiTAM, ingesta de TV Perú, API sin rol administrativo y la opción B como desvío aprobado y aislado del experimento), aclara el estado de la Fase 1 y fija P4 en 4 noticias y el dispositivo objetivo en Android de gama media. Las secciones 1–10 se conservan como historial; donde chocan con §11, manda §11
 > **Cambios en v1.2:** se incorpora el corpus AmericasNLP 2021 asháninka–castellano (§3.2). Hallazgo crítico: la ortografía del corpus no coincide con la del modelo de voz `mms-tts-cni`. Se agregan la sub-etapa 2e (adaptador ortográfico), el pendiente P6, la prueba de ida y vuelta TTS→ASR y los riesgos R13–R15
 > **Cambios en v1.1:** P2 (política de normalización) resuelto a nivel de política. Se añaden §3.1, nuevos pendientes P2a–P2e, rediseño de la tarea 1.5 y riesgos R10–R12
 > **Estado:** Fases 1, 2, 3, 4 y 5 aprobadas (2026-10-12). Fase 2 con la línea base eSpeak-NG cerrada (tareas 2.3, 2.8 y 2.10 al 100 %). Fase 4 aprobada con tres pendientes externos: Android de gama media físico, traducción de la interfaz al asháninka y VRM final (≤ 2 MB). Fase 5 aprobada tras verificarse con una simulación sintética; faltan el consentimiento del comité, los ítems del hablante, las noticias revisadas (P4) y el piloto con personas. Fase 6 implementada y verificada (2026-10-13), APROBADA el 2026-10-13: la imagen de Docker NO se construyó (demonio apagado), y faltan el banco en un servidor, el README probado por una persona ajena y las sesiones de escucha con hablantes
@@ -95,7 +96,7 @@ POST /api/news
 
 ## 3. Pendientes bloqueantes
 
-El desarrollo avanza con supuestos marcados como `# SUPUESTO-LING` en el código, pero **la Fase 1 no se cierra** sin resolver P1, P2a y P2d.
+El desarrollo avanza con supuestos marcados como `# SUPUESTO-LING` en el código, pero **la Fase 1 no se cierra** sin resolver P1, P2a y P2d. *(v1.3, §11.2: la aprobación del 2026-10-12 cubre el código y los criterios medidos; la validación de P1, P2a y P2d por una persona experta sigue pendiente.)*
 
 | ID | Pendiente | Estado | Lo bloquea | Quién podría resolverlo |
 |---|---|---|---|---|
@@ -107,10 +108,10 @@ El desarrollo avanza con supuestos marcados como `# SUPUESTO-LING` en el código
 | **P2d** | **Tabla de adaptación fonológica castellano→asháninka:** qué fonemas castellanos no existen (por ejemplo /l/, señalado por el tesista) y por cuál se sustituye cada uno | Abierto | Reescritura de lo que no está en P2b ni P2c (nombres propios, números y fechas en castellano) | Lingüista o docente EIB. **No se inventa** |
 | **P2e** | **Glosario de neologismos y perífrasis** (vacuna, elecciones, inflación…) | Abierto | Etapa editorial (no la normalización automática, ver §3.1) | Traductores + glosarios de EIB del Minedu |
 | **P3** | Variante dialectal de las noticias de prueba y de los futuros participantes | Metadatos, interfaz, análisis por variante | Fuente de las noticias y contacto comunitario |
-| **P4** | Al menos **8 noticias revisadas por un hablante**, equivalentes en longitud | Experimento (Fase 5) | Hablante colaborador (aunque sea uno solo) |
+| **P4** | Al menos **8 noticias revisadas por un hablante**, equivalentes en longitud. **v1.3 (§11.3): se fijan en 4**, una por bloque del cuadrado de Williams 4×4 (`pool.N_NOTICIAS`) | Experimento (Fase 5) | Hablante colaborador (aunque sea uno solo) |
 | **P5** | Conjunto de referencia de **unas 200 palabras con su transcripción fonémica** | Medir la tasa de error del G2P | Lingüista o docente EIB. Las palabras se pueden muestrear del corpus por frecuencia |
 | **P6** | **Ortografía con la que se entrenó `mms-tts-cni`** y su correspondencia con la ortografía canónica del sistema (por ejemplo, ¿la /k/ se escribe "c" o "qu"? ¿cómo se escribe la "ñ"?) | **Nuevo (v1.2), crítico** | Adaptador ortográfico 2e. Sin él, el TTS pronuncia mal más de la mitad de las palabras (§3.2) | Experimento propio de la Fase 1 (tarea 1.9): prueba de ida y vuelta TTS→ASR con hipótesis alternativas + escucha de un hablante. Se puede complementar con el texto de la Biblia asháninka en la ortografía antigua del ILV/SIL |
-| **P7** | **Ortografía de salida del traductor de la compañera**: ¿con qué corpus se entrenó? Si fue con AmericasNLP, hereda su variación ortográfica | Nuevo (v1.2) | Unificación ortográfica 2-0 | La compañera |
+| **P7** | **Ortografía de salida del traductor de la compañera**: ¿con qué corpus se entrenó? Si fue con AmericasNLP, hereda su variación ortográfica | **Resuelto (2026-11-02, MejoraEIntegracion):** BiTAM se entrenó con AmericasNLP, el monolingüe de Bustamante et al. (2020), datos sintéticos y retrotraducción, y **normaliza su salida a MINEDU 2024**: minúsculas, sin tildes y vocales dobles colapsadas (salvo `piiri`, `iraaka` y `aari`). Medido: 0 vocales dobles por 100 palabras frente a 20,67 en `dev.cni`. Las mayúsculas se restauran de forma determinista. Las grafías `k/b/ts/ñ` coinciden con la canónica. El efecto de las vocales largas en la voz queda en P1 (`eval/results/traductor.json`, `docs/translation.md`) | Unificación ortográfica 2-0 | La compañera |
 
 > **Recomendación:** pedir a la compañera las fuentes lingüísticas que ya usa. Probablemente resuelve P1 y parte de P2a–P2e sin costo adicional.
 
@@ -395,7 +396,7 @@ El resultado son **tiempos exactos para el audio sintetizado, sin costo adiciona
 | Tarea | Detalle |
 |---|---|
 | 5.1 Consentimiento | Pantalla de consentimiento informado (texto aprobado por el comité de ética de la universidad), con audio en asháninka |
-| 5.2 Asignación | Cuadrado latino de Williams 4×4 para el orden de las condiciones + rotación de la asignación noticia↔condición (requiere **P4**: ≥ 8 noticias revisadas) |
+| 5.2 Asignación | Cuadrado latino de Williams 4×4 para el orden de las condiciones + rotación de la asignación noticia↔condición (requiere **P4**: ≥ 8 noticias revisadas; **4 desde v1.3**, §11.3) |
 | 5.3 Registro por sesión | ID anónimo (UUID generado en el dispositivo), condición, orden, noticia, tiempo en pantalla, repeticiones, pausas, cambios de velocidad, abandono, **degradación del avatar** |
 | 5.4 Cuestionario | Ítems por noticia en asháninka. **Modalidad oral recomendada** (audio grabado por un hablante, no TTS) para no confundir comprensión con alfabetización. Covariables: variante, rango de edad, alfabetización autodeclarada, familiaridad con tecnología |
 | 5.5 Privacidad | No se guardan nombres, documentos, teléfonos ni geolocalización precisa. La edad se registra por rangos. Una prueba automática verifica que el CSV no contenga identificadores personales |
@@ -414,7 +415,7 @@ El resultado son **tiempos exactos para el audio sintetizado, sin costo adiciona
 - **5.1–5.6 (hecho y verificado):** flujo guiado en la PWA (`#/experimento`: consentimiento con código anónimo, 4 bloques en el orden del **cuadrado de Williams 4×4** con rotación de noticias, cuestionario tras cada noticia y final, cierre), con guardia de rutas que impide cambiar la condición; asignación determinista (`backend/app/experiment/`); sesiones, respuestas idempotentes y exportación en CSV, JSON y Parquet (`app.cli experiment export`); verificación automática de privacidad; `data/DATA_DICTIONARY.md` generado (53 de 53 columnas).
 - **5.7 (análisis hecho, escucha pendiente):** paquete reproducible `eval/fase5/` (modelo mixto, Friedman, Wilcoxon, bootstrap, sensibilidad, potencia). Con **32 participantes sintéticos** por la API real: el modelo recupera los efectos verdaderos (cobertura del IC 95 % de 0,945 a 0,955 en 200 réplicas) y la exportación coincide con la verdad simulada (0 de 124 bloques distintos; tiempos a ≤ 3 ms). **N mínimo para potencia 0,80 con d = 0,5: 64 participantes** (estimación bajo el modelo simulado). Las pruebas de inteligibilidad y MOS requieren personas.
 - **Pruebas:** 191 de Python (1 omitida por diseño), 65 de vitest, 21 E2E en Chromium real (3 nuevas: sesión completa con exportación y tramo sin conexión); `ruff` y `tsc` sin errores; carga inicial 0,024 MB.
-- **Pendientes externos (no se inventan; son marcadores en el código):** texto del consentimiento aprobado por el comité y su audio en asháninka (5.1); ítems de comprensión y sus claves, redactados por un hablante (5.4); ≥ 8 noticias revisadas (P4), sin las cuales el modo real no inicia (hoy solo el modo piloto `NA_EXPERIMENT_PILOTO`); **piloto con 2–3 personas (5.8)**.
+- **Pendientes externos (no se inventan; son marcadores en el código):** texto del consentimiento aprobado por el comité y su audio en asháninka (5.1); ítems de comprensión y sus claves, redactados por un hablante (5.4); 4 noticias revisadas (P4; ≥ 8 antes de v1.3), sin las cuales el modo real no inicia (hoy solo el modo piloto `NA_EXPERIMENT_PILOTO`); **piloto con 2–3 personas (5.8)**.
 - Resumen y detalle: `resumen_fase5.md`, `docs/metrics.md` («Fase 5»), `docs/pwa.md`, `data/DATA_DICTIONARY.md`, `eval/results/fase_5.json`.
 
 ### Fase 6 — Despliegue, reproducibilidad y banco de pruebas (2 semanas)
@@ -431,7 +432,7 @@ El resultado son **tiempos exactos para el audio sintetizado, sin costo adiciona
 
 ### Estado de la Fase 6: IMPLEMENTADA, APROBADA el 2026-10-13 (2026-10-13)
 
-- **Implementado y verificado (`scripts/verify.sh`, exit 0):** endpoints administrativos **cerrados por defecto** con token (`/api/events/summary`, `/api/news*`, exportación y elección del motor), cabeceras de seguridad y CSP (cero violaciones en Chromium real), límite de tasa, `NA_ENV=production` y `/api/health/ready`; `Dockerfile` multi-etapa (Node → PWA; Python 3.11 + uv + eSpeak-NG + ffmpeg, usuario no root), `docker-compose.yml` y `Caddyfile` (HTTPS automático, compresión solo de texto, audio con `Range`); SHA-256 de los pesos (`models.lock.json`, contrastados con Hugging Face); `db-backup`, `scripts/backup.sh` y `scripts/verify.sh`; kit de escucha 5.7 (`eval/listening/inteligibilidad_mos/`, kit real de 53 audios construido); `docs/deployment.md`, `docs/architecture.md` (generado con las latencias medidas) y el mapa de las Fases 1 a 6 en el README.
+- **Implementado y verificado (`scripts/verify.sh`, exit 0):** endpoints administrativos **cerrados por defecto** con token (`/api/events/summary`, `/api/news*`, exportación y elección del motor) — **retirado el 2026-11-02 por decisión del responsable (QuitarAdmin): hoy toda la API es pública, `DELETE` y exportación incluidos (limitación 77, §11.1)** —, cabeceras de seguridad y CSP (cero violaciones en Chromium real), límite de tasa, `NA_ENV=production` y `/api/health/ready`; `Dockerfile` multi-etapa (Node → PWA; Python 3.11 + uv + eSpeak-NG + ffmpeg, usuario no root), `docker-compose.yml` y `Caddyfile` (HTTPS automático, compresión solo de texto, audio con `Range`); SHA-256 de los pesos (`models.lock.json`, contrastados con Hugging Face); `db-backup`, `scripts/backup.sh` y `scripts/verify.sh`; kit de escucha 5.7 (`eval/listening/inteligibilidad_mos/`, kit real de 53 audios construido); `docs/deployment.md`, `docs/architecture.md` (generado con las latencias medidas) y el mapa de las Fases 1 a 6 en el README.
 - **Pruebas:** 314 de 316 de Python (2 omitidas), 65 de vitest, 27 E2E en Chromium real; `ruff` y `tsc` sin errores. Regresión de la Fase 5 sin cambios.
 - **Pendiente (no se simula ni se da por hecho):**
   - **`docker build` y `docker compose up` reales:** el demonio de Docker estaba apagado; los archivos se validaron por pruebas y `docker compose config`, pero ningún contenedor se ha ejecutado. Tampoco `caddy validate` ni el HTTPS con un dominio.
@@ -490,7 +491,7 @@ El trámite ante el comité de ética conviene iniciarlo temprano porque suele d
 | ID | Riesgo | Probabilidad / impacto | Mitigación |
 |---|---|---|---|
 | R1 | Los recursos lingüísticos (P1, P2a–P2e, P5) no llegan a tiempo | Alta / Alto | Supuestos marcados en el código, pedir las fuentes a la compañera, cierre de la Fase 1 condicionado |
-| R2 | **No hay hablantes revisores**: las noticias del experimento serían solo traducción automática | Alta / **Crítico** | Conseguir al menos 1 hablante para revisar 8 noticias (P4). Si no es posible, declarar la traducción automática como condición fija y limitación del estudio |
+| R2 | **No hay hablantes revisores**: las noticias del experimento serían solo traducción automática | Alta / **Crítico** | Conseguir al menos 1 hablante para revisar 4 noticias (P4; 8 antes de v1.3). Si no es posible, declarar la traducción automática como condición fija y limitación del estudio |
 | R3 | Licencia no comercial de MMS | Segura / Medio | Advertencia en la interfaz y en los metadatos. eSpeak-NG como alternativa |
 | R4 | `mms-tts-cni` fue entrenado con textos bíblicos: vocabulario distinto al de noticias y variante dialectal desconocida | Alta / Medio | Normalización robusta, MOS e inteligibilidad por variante, declarado en las limitaciones |
 | R5 | La traducción automática de la compañera produce construcciones poco naturales que el TTS lee mal | Media / Medio | Registro de procedencia. Separar en el análisis los errores de traducción de los de síntesis |
@@ -526,3 +527,85 @@ Al aprobar este plan se inicia la **Fase 1**. Para empezar necesito:
 1. Las **noticias de prueba en asháninka**, en cualquier formato (las convierto al contrato del §2).
 2. Lo que tengas o puedas pedirle a la compañera sobre **P1** (alfabeto), **P2a** (números nativos), **P2d** (adaptación de fonemas castellanos) y **P7** (con qué corpus entrenó su traductor y en qué ortografía escribe). El corpus AmericasNLP ya da candidatos para P1, P2a, P2b y P2c, pero no reemplaza la validación. Los glosarios P2b, P2c y P2e pueden empezar con los candidatos del corpus y de las noticias de prueba.
 3. Confirmar dónde vivirá el proyecto. Propuesta: `C:\Users\Marco\Downloads\noticias-ashaninka\`, separado del proyecto Unity de la otra tesis, y con un repositorio git desde el inicio.
+
+---
+
+## 11. Anexo v1.3 — Alineación con la rama `mejora` (2026-12-12)
+
+Este anexo no borra decisiones anteriores: las secciones 1–10 quedan como historial y, donde chocan con este anexo, manda el anexo. Parte de la auditoría del 2026-12-12 sobre el commit `e30d1` de la rama `mejora` y de los commits de estabilización que la siguieron. Las cifras no se copian aquí: viven en `eval/results/*.json` (§11.5).
+
+### 11.1 Alcance incorporado en `mejora` (decisiones del responsable del proyecto)
+
+| Componente | Qué es | Decisión | Relación con el experimento | Evidencia |
+|---|---|---|---|---|
+| Traductor **BiTAM** es→cni (MejoraEIntegracion) | Tesis de un colega (NLLB-200 1.3B + adaptadores). Corre como **servicio aparte** en `noticias-ashaninka/traductor/`, con su propio entorno (incompatible con el del backend); los pesos quedan fuera del repositorio (CC BY-NC). Cliente en `backend/app/translation/` y `POST /api/news/translate` | 2026-11-02. Es el «primer eslabón» del §2 dentro del repositorio. Su calidad **no** se evalúa aquí (§2). Resuelve P7 (§3) | Toda salida entra como `traduccion_automatica` **sin revisar**: nunca es apta (§2, regla 4) | `eval/results/traductor*.json`, `docs/translation.md`, limitaciones 70–76 |
+| **Ingesta de TV Perú** (NoticiasTVPeru) | `backend/app/feed/`: lee la sección, el RSS o la portada, recorta, traduce con BiTAM y publica marcando «traducción automática sin revisar» con enlace a la fuente | 2026-11-02 y 2026-11-15. Amplía el §2, según el cual el sistema empezaba en el texto asháninka; sirve para la **demostración**, no para el experimento | Nunca apta (§2, regla 4). La licencia de reutilización del IRTP está sin confirmar: hay que confirmarla antes de un despliegue público (limitación 80) | `eval/results/tvperu*.json`, `docs/tvperu.md`, limitaciones 78–82 |
+| **API sin rol administrativo** (QuitarAdmin) | Se retiraron `require_admin`, `NA_ADMIN_TOKEN` y el selector de rol de la PWA. Toda la API es pública, `DELETE` y exportación incluidos | 2026-11-02. **Sustituye** la viñeta de la Fase 6 sobre los endpoints «cerrados por defecto» (§5) | En el campo conviene una red cerrada o autenticación delante del proxy (p. ej. `basicauth` de Caddy), sin tocar la aplicación | `test_docs_fase6.py` (ninguna ruta responde 403), limitación 77 |
+| PWA sin traductor ni sala de redacción | `#/` muestra la lista de noticias; la traducción solo vive en el backend | 2026-11-15 | Sin efecto: el flujo del experimento no cambia | `docs/pwa.md`, `CHANGELOG.md` |
+| **Opción B**: tabla P2d provisional | `es_to_cni_provisional.yaml`: 18 reglas `SUPUESTO-LING` con id y fuente que aproximan el castellano a letras canónicas para que la voz lea los nombres propios, cifras y siglas de las noticias automáticas | 2026-11-15. **Desvío aprobado** respecto del §3.1 y del pendiente P2d («no se inventa»): **no** es la tabla P2d, que sigue vacía hasta que la valide una persona lingüista; solo actúa con `NA_P2D_PROVISIONAL=true` y solo sobre traducción automática sin revisar, para la demostración | **Aislada del experimento**: desde el commit `4ee45`, `app/experiment/pool.py` (`excluidas`) saca del modo real **y del piloto** toda noticia automática sin revisar y toda noticia con algún segmento procesado con esta tabla, aunque se marque después como revisada. El hash de la tabla queda en `ResourceVersion` | `tests/integration/test_p2d_provisional.py`, `tests/integration/test_experiment_pool.py`, limitaciones 46 y 83 |
+
+### 11.2 Estado de la Fase 1 (aclaración)
+
+El §3 y los criterios de cierre de la Fase 1 dicen que la fase no se cierra sin P1, P2a y P2d validados por una persona experta, mientras que la cabecera la da por aprobada el 2026-10-12. Se interpreta así:
+
+- **Cerrado:** el código y los criterios medibles. Esto incluye la cobertura, el 100 % de la salida dentro del vocabulario del TTS sin depender del tokenizador, el adaptador 2e elegido por CER, el informe del corpus y los candidatos.
+- **Pendiente:** la validación lingüística de **P1, P2a y P2d** por un hablante o lingüista, junto con P5 y la escucha 1.8.
+- **Estado de los recursos:** el inventario del G2P está en `candidato-corpus`, el mapa de visemas en `SUPUESTO-LING` y `es_to_cni_phonology.yaml` sin entradas.
+
+No se inventó ningún dato lingüístico para cerrarla.
+
+### 11.3 P4: 4 noticias revisadas
+
+- **Decisión:** el experimento usa **4 noticias revisadas por un hablante**, una por bloque del cuadrado de Williams 4×4 con rotación (`pool.N_NOTICIAS = 4`, `docs/metrics.md` «Fase 5»). Sustituye a «≥ 8» en P4, en la tarea 5.2 y en R2.
+- **Consecuencia ya declarada:** la noticia entra como efecto fijo, con generalización limitada a otras noticias (limitación 50).
+- **Para pasar a 8:** hay que subir `N_NOTICIAS` y revisar el diseño en `docs/metrics.md` **antes** de recoger datos.
+
+### 11.4 Dispositivo objetivo: Android de gama media
+
+- **Se mantiene el §1:** celulares **Android de gama media con 4G**. El prompt original (`PROMPT_PLAN_DESARROLLO.md`) hablaba de gama baja, pero el plan fijó gama media; el ROADMAP se alineó con esa decisión.
+- **No se afirman 60 FPS en gama baja ni en un teléfono.** Los 60 FPS son del equipo de desarrollo con GPU (RTX 3060 Ti). Sin GPU el avatar no llega a 20 FPS y se degrada a imagen fija, como está previsto.
+- **Pendiente:** la verificación en un Android de gama media físico sigue siendo criterio de cierre de la Fase 4.
+
+### 11.5 Evidencia regenerada el 2026-12-12
+
+- **Fase 4 (`eval/results/fase_4.json`, commit `85c7e`).**
+  - **Protocolo:** el banco del cliente se repitió igual que en octubre (30 pseudo-noticias de dev, 3 repeticiones, perfil «sin límite» y perfil móvil con CPU 4× + 4G simulada). Se midió sobre la interfaz actual (estudio C4, `noticiero.css`, gestos del avatar) y en el mismo equipo que en octubre (i5-12400F, RTX 3060 Ti, Chromium 156). El material regenerado es idéntico: los `seg_*.json` y los MP3 coinciden byte a byte.
+  - **Resultado:** se cumplen los **11 criterios medibles**, con 35/35 pruebas E2E.
+  - **Cifras que empeoran** (se guardaron sin alterar; detalle en `resumen_fase4.md` §3.6):
+    - El **arranque completo** (navegación → primer audio, informativo según `docs/metrics.md`) tiene un p95 móvil de 948 → **3 198 ms**. Una repetición diagnóstica dio 1 554 ms: la métrica es muy sensible al estado del equipo, pero en las dos tandas sale peor que en octubre. El TTFA de la meta (clic → audio) pasa de 113 a 124,7 ms. `docs/architecture.md` rotulaba este arranque con «p95 < 2 s», en contradicción con `docs/metrics.md`; por decisión del responsable, ahora lo rotula `informativa (docs/metrics.md)`, sin cambiar ninguna cifra.
+    - Los **huecos entre segmentos** con CPU 4× tienen una peor mediana de 4,4 → 14,4 ms y un peor p95 de 9,9 → 28,1 ms. El umbral es 50/150 ms.
+    - El **coste del avatar** sube un 27 % por cuadro con GPU (2,9 → 3,7 ms). El sondeo de FPS con CPU 4× baja de 28,3 a 23,3, cerca del umbral de 20. **Sin GPU (SwiftShader) el avatar ya no se muestra**: el sondeo da 17,7 FPS y la página degrada a imagen fija, cuando en octubre mostraba el avatar a 15,9 FPS sostenidos.
+    - Es **probable**, aunque no se aisló, que se deba a lo que pesa más hoy: el *shell* (paquete inicial de 18,7 → 31,9 KB gzip), los indicadores animados del estudio durante la reproducción y los gestos procedurales.
+    - La cola de eventos marca un 107,7 %, pero no hay duplicados: es una carrera del banco al tomar la foto «antes», porque la sesión tiene los mismos 28 eventos únicos que en octubre.
+- **Fase 4 tras corregir el sondeo de FPS del avatar (commit `c6014`).** Es la versión vigente de `eval/results/fase_4.json`.
+  - **Defecto encontrado:** con GPU, la 1.ª carga de C4 en un navegador recién abierto degradaba a imagen fija, porque el sondeo de 2 s medía la compilación de shaders: 1,5–13,4 FPS en 4 navegadores nuevos, frente a 52–55 FPS en la 2.ª carga. Rompía la E2E `[gpu] avatar.spec.ts` en `scripts/verify.sh`.
+  - **Corrección:** el sondeo empieza tras `compileAsync` y 3 cuadros de calentamiento. `FPS_MIN` (20) y la ventana de 2 s no cambian. La revisión se fechó en `docs/metrics.md` antes de volver a medir.
+  - **Qué se repitió:** las secciones del banco que abren C4 y las E2E.
+  - **Resultado:** se cumplen los 11 criterios y pasan 35/35 E2E.
+    - El sondeo da 60 FPS con GPU y también con CPU 4× (antes 32,7 y 23,3).
+    - Sin GPU degrada con más margen: 12,9 FPS.
+    - Los 3 casos de degradación siguen siendo correctos.
+  - **Lectura corregida:** el «+27 % por cuadro» de arriba era un artefacto. La media incluía los cuadros en frío, mientras que el p95 pasó de 2,2 a 2,3 ms; tras el fix, la media es 0,81 ms y el p95 1,3 ms. Con CPU 4×, el p95 sube a 7,8 ms y se reporta tal cual.
+  - **Variación entre tandas:** el TTFA y el arranque (C3, sin avatar) varían entre tandas sin cambio de código: TTFA p95 móvil de 73,5 ms y arranque de 1 454 ms.
+  - **Coste:** en la 1.ª carga, el avatar tarda unos 2 s más en aparecer. Detalle en `resumen_fase4.md` §3.6.
+- **Sincronía de la Fase 3: no se repitió, porque no hacía falta.**
+  - **Comprobación:** se capturaron de nuevo 2 clips (noticias 1 y 6) con `capture.mjs` sobre la interfaz actual. La señal de apertura de la boca y los 170 JPEG coinciden **byte a byte** con la captura de octubre.
+  - **Motivo:** el modo determinista no aplica gestos ni parpadeo, y `REST_POSE` no cambió, así que el desfase de `fase_3.json` (26 ms en régimen) sigue siendo válido.
+  - **Lo que no se repitió:** el reloj en tiempo real con gestos (`realtime.mjs`). Sus FPS se miden en la Fase 4.
+- `eval/results/fase_5.json` y `eval/results/fase_6.json` se regeneraron al cierre de la estabilización con `eval.fase5.run` y `scripts/verify.sh`.
+
+### 11.6 Pendientes que este anexo no cierra
+
+Requieren personas o infraestructura y no se simulan:
+
+- consentimiento aprobado por el comité y su audio en asháninka (5.1);
+- ítems de comprensión redactados por un hablante (5.4);
+- las 4 noticias revisadas (P4);
+- piloto con 2–3 personas (5.8);
+- sesiones de escucha (5.7);
+- Android de gama media físico;
+- `docker build`, HTTPS con dominio y banco en servidor (6.2–6.3). El HTTPS hace falta **antes** del piloto en teléfonos, porque el Service Worker exige un origen seguro (limitación 44). El 2026-12-12 el demonio de Docker seguía apagado en el equipo de desarrollo: no se construyó la imagen ni se levantó `docker compose`;
+- README probado por una persona ajena (6.4);
+- las 20 oraciones anotadas en Praat;
+- VRM final ≤ 2 MB;
+- interfaz en asháninka (`cni.json`).

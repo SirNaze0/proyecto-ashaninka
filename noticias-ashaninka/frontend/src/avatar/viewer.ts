@@ -13,6 +13,7 @@ import type * as THREE_NS from "three";
 import { AudioClock, type AudioLike, type ClockOptions } from "./clock";
 import { Blinker, Gaze, Gestures, REST_POSE, limitPose, seeded, type BoneName, type BonePose } from "./idle";
 import { CHANNEL_TO_VRM, VisemeTrack } from "./viseme-track";
+import { calentar, precompilar } from "./warmup";
 
 export type Framing = "busto" | "rostro";
 
@@ -155,6 +156,16 @@ export class AvatarViewer {
   /** Último instante (s) con el que se evaluaron los visemas. */
   get time(): number {
     return this.lastT;
+  }
+
+  /**
+   * Antes del sondeo de FPS (revisión del 2026-12-12 en docs/metrics.md): compila los shaders y dibuja
+   * 3 cuadros sin avanzar el reloj, para que el sondeo no mida el arranque en frío del primer dibujo.
+   * Lanza si la compilación o un dibujo fallan (el llamador degrada con `error-carga`).
+   */
+  async warmUp(): Promise<void> {
+    await precompilar(this.renderer, this.scene, this.camera);
+    await calentar(() => this.frame(this.lastT, 0));
   }
 
   /** Bucle en tiempo real: el reloj sale del audio si hay uno; si no, avanza con el navegador. */

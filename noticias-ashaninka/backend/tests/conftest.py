@@ -12,6 +12,13 @@ from app.corpus.loader import corpus_available
 from app.pipeline.resources import Resource
 
 
+@pytest.fixture(autouse=True)
+def _sin_p2d_provisional_del_env(monkeypatch):
+    """El .env local puede activar la opción B (NA_P2D_PROVISIONAL): ninguna prueba la hereda; las que
+    la necesitan la activan ellas mismas (test_p2d_provisional.py)."""
+    monkeypatch.delenv("NA_P2D_PROVISIONAL", raising=False)
+
+
 def res(name: str, entries: list[dict] | None = None, config: dict | None = None) -> Resource:
     return Resource.model_validate(
         {
@@ -88,17 +95,18 @@ requires_corpus = pytest.mark.skipif(
 )
 
 
-# Token administrativo de las pruebas (16 caracteres o más: si no, el servidor lo rechaza)
-ADMIN_TOKEN = "token-admin-de-pruebas-0123456789"
-ADMIN = {"x-admin-token": ADMIN_TOKEN}
-
-
 @pytest.fixture
 def temp_db(tmp_path, monkeypatch):
     """Base de datos SQLite temporal y aislada para cada prueba."""
-    monkeypatch.setenv("NA_ADMIN_TOKEN", ADMIN_TOKEN)
     from app.db import session as db_session
 
+    # El lector de TV Perú nunca se activa por el .env local en las pruebas (sin red real), ni lee la
+    # sección o el respaldo que tenga configurados: cada prueba apunta a su servidor local
+    monkeypatch.setenv("NA_FEED_ENABLED", "false")
+    monkeypatch.delenv("NA_MODO_PUBLICO", raising=False)  # las pruebas que lo usan lo activan
+    monkeypatch.delenv("NA_MODO_PUBLICO_EXPERIMENTO", raising=False)
+    monkeypatch.setenv("NA_FEED_SECCION_URL", "")
+    monkeypatch.delenv("NA_FEED_PORTADA", raising=False)
     url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     monkeypatch.setenv("NA_DATABASE_URL", url)
     db_session.get_engine.cache_clear()
