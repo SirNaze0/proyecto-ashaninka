@@ -27,36 +27,53 @@ PARRAFOS = [
      "en una comunidad aborigen remota de Australia el uso de internet está condicionado por una conectividad "
      "limitada [42]. Estos trabajos caracterizan el problema, pero no proponen servicios informativos adaptados a "
      "esas condiciones.", None),
-    # 2.3: la última frase repetía la introducción y la brecha 1
+    # 2.2–2.5: redacción condensada, con todas las citas
     ("La síntesis neuronal depende",
-     "La síntesis neuronal depende de grandes corpus de texto y audio emparejados, de los que carecen las lenguas "
-     "de bajos recursos [13]; el proyecto SGILE desarrolló con comunidades indígenas de Canadá la herramienta "
-     "EveryVoice para este escenario [15]. La estrategia predominante es la transferencia desde lenguas con "
-     "abundantes datos: datos solo de texto antes del ajuste supervisado [1], transferencia por etapas para "
-     "síntesis multilocutor [22], síntesis translingüe con 10 a 20 minutos de datos [25] y preentrenamiento "
-     "multilingüe con selección informada de lenguas fuente [26]; los modelos zero-shot llegan a lenguas no "
-     "vistas [2], [24]. Para el despliegue se han propuesto el ajuste eficiente en parámetros [29] y arquitecturas "
-     "no autorregresivas [30], aunque la instalación y el costo computacional dificultan la adopción de "
-     "herramientas abiertas [28], y la latencia y los riesgos de la voz sintética son criterios de diseño [23].",
-     None),
-    # 2.2: NLLB y SEAMLESS ya se citan en la introducción
+     "La síntesis neuronal requiere grandes corpus de texto y audio emparejados, de los que carecen las lenguas de "
+     "bajos recursos [13]; para ese escenario, el proyecto SGILE desarrolló con comunidades indígenas de Canadá la "
+     "herramienta EveryVoice [15]. La estrategia predominante es la transferencia desde lenguas con abundantes "
+     "datos, mediante datos solo de texto [1], transferencia por etapas [22], síntesis translingüe con 10 a 20 "
+     "minutos de datos [25] o preentrenamiento multilingüe [26], y los modelos zero-shot llegan a lenguas no "
+     "vistas [2], [24]. Para el despliegue se proponen el ajuste eficiente en parámetros [29] y arquitecturas no "
+     "autorregresivas [30], aunque la instalación y el costo computacional dificultan adoptar herramientas "
+     "abiertas [28] y la latencia y los riesgos de la voz sintética son criterios de diseño [23].", None),
     ("AmericasNLI [17] construyó",
      "AmericasNLI [17] construyó un conjunto paralelo en diez lenguas indígenas de América, entre ellas el "
-     "asháninka, y mostró que la traducción automática para estas lenguas tiene todavía una calidad limitada; otras "
-     "propuestas abordan la traducción de texto a voz [21] y de voz a voz [47] con pocos datos. En el periodismo, la "
-     "Unión Europea de Radiodifusión usa traducción automática para intercambiar noticias entre emisoras públicas "
-     "[38]. La síntesis requiere además texto normalizado y su transcripción fonética: Mlphon [45] modela con "
-     "transductores de estados finitos la conversión grafema-fonema del malayalam con una precisión cercana al "
-     "99 %, y Ramos-Aguilar et al. [46] segmentan fonéticamente el yuhmu a partir de espectrogramas Mel. En "
-     "reconocimiento del habla de lenguas indígenas de América, la complejidad de cada lengua pesa más que el "
-     "volumen de datos [48]. Ningún trabajo lleva la traducción hasta una presentación multimodal para una lengua "
-     "amazónica, y la evidencia sobre normalización ortográfica en estas lenguas es escasa.", None),
+     "asháninka, y mostró que su traducción automática tiene todavía una calidad limitada; otras propuestas "
+     "traducen de texto a voz [21] y de voz a voz [47] con pocos datos, y la Unión Europea de Radiodifusión ya usa "
+     "traducción automática para intercambiar noticias [38]. La síntesis requiere además texto normalizado y su "
+     "transcripción fonética, resuelta con transductores de estados finitos para el malayalam [45] y con "
+     "espectrogramas Mel para el yuhmu [46]; en el reconocimiento del habla de lenguas indígenas de América, la "
+     "complejidad de cada lengua pesa más que el volumen de datos [48]. Ningún trabajo lleva la traducción hasta "
+     "una presentación multimodal para una lengua amazónica, y la evidencia sobre normalización ortográfica en "
+     "estas lenguas es escasa.", None),
+    ("Las revisiones sobre animación facial",
+     "Las revisiones sobre animación facial guiada por audio [3], [9], [14], [16] señalan como retos la sincronía "
+     "labial, la generalización, el tiempo real en dispositivos pequeños y la falta de directrices éticas, y Meng "
+     "et al. [14] observan que la sincronía en tiempo real y la incompatibilidad de interfaces aparecen al integrar "
+     "los componentes. Los métodos 2D [31], [34], [35] y 3D, basados en NeRF o Gaussian Splatting [32], [33], [36], "
+     "se entrenan sobre todo en inglés y chino [19], requieren GPU y producen video, lo que limita su uso con "
+     "conectividad reducida.", None),
+    ("Los presentadores de noticias con IA",
+     "Los presentadores de noticias con IA se han estudiado desde la aceptación: atractivo percibido [4], "
+     "credibilidad [11], actividad cognitiva ante la voz sintética [12] y percepción de la audiencia [18]; RTVE "
+     "experimenta con IA multimodal para el servicio público [39]. La evidencia sobre comprensión viene de otros "
+     "dominios: un rostro sintético mejoró la comprensión del habla en ruido [6], la imagen y la voz de los agentes "
+     "pedagógicos influyen en la retención [10] con efectos variables sobre la carga cognitiva [40], y materiales "
+     "en quechua en audio y video mejoraron el conocimiento de escolares [8], aunque sin voz sintética ni avatar.",
+     None),
+    ("La IA puede promover",
+     "La IA puede promover los sistemas de conocimiento indígena, pero también erosionarlos y apropiarse de datos "
+     "sin respetar su soberanía [20]; se ha propuesto repensarla desde los marcos de conocimiento indígena [44], "
+     "la tecnología lingüística es también un proceso político [43] y la voz sintética exige gobernanza previa a "
+     "su despliegue [23]. Estos aportes son sobre todo conceptuales y rara vez se aplican en un sistema "
+     "desplegado.", None),
     # 3: la definición del PVNA ya está en la introducción
     ("Se propone el Presentador Virtual", None, None),
     ("El servidor trabaja por lotes:",
      "La Fig. 1 muestra los nueve componentes del PVNA y los datos que intercambian. El servidor trabaja por "
-     "lotes: adquiere las notas de TV Perú, las traduce al asháninka con BiTAM (traductor desarrollado en una tesis "
-     "paralela del grupo), normaliza el texto y lo sintetiza. Las duraciones que produce el sintetizador se "
+     "lotes: adquiere las notas de TV Perú, las traduce al asháninka con BiTAM (traductor desarrollado por E. M. F. "
+     "Bayes Enriquez y C. A. Torres Tineo en una tesis paralela del grupo), normaliza el texto y lo sintetiza. Las duraciones que produce el sintetizador se "
      "convierten en una línea de tiempo que gobierna, con un mismo reloj, la boca del avatar y el resaltado del "
      "texto; el audio se comprime en Opus y se publica como archivos estáticos. En el "
      "cliente, una aplicación web progresiva guarda las noticias mientras hay señal y las reproduce después sin "
@@ -190,8 +207,8 @@ PARRAFOS = [
      "PyTorch; el traductor, un entorno propio con PEFT; y la PWA, TypeScript, Preact y three.js. Las versiones "
      "quedan fijadas en archivos de bloqueo y los modelos, por revisión y SHA-256. Un gancho de pre-commit ejecuta "
      "el análisis estático y las pruebas rápidas, y un script de un comando ejecuta todas las pruebas, compila la "
-     "PWA, lanza las pruebas de extremo a extremo y construye y arranca la imagen. El código está en "
-     "https://github.com/SirNaze0/proyecto-ashaninka (rama `mejora`).", None),
+     "PWA, lanza las pruebas de extremo a extremo y construye y arranca la imagen. El repositorio es privado; su "
+     "disponibilidad se indica en las declaraciones.", None),
     # 4.4: el diseño del experimento se describe en 5.4
     ("M10 asigna las condiciones",
      "El módulo del experimento implementa el diseño descrito en la sección 5.4. La Fig. 3 muestra la PWA en el "
@@ -234,13 +251,20 @@ PARRAFOS = [
      "partir de su código anónimo, y la noticia rota entre posiciones. Así cada participante actúa como su propio "
      "control, y los contrastes entre condiciones consecutivas aíslan el aporte de la voz, del resaltado y del "
      "avatar.", None),
-    # 5.4: la potencia se calculó para C3 frente a C1, no para los contrastes consecutivos de H1
+    # 5.4: artículo de sistema, como los de IEEE del corpus: sin hipótesis con nombre, con los contrastes
+    # registrados de antemano que responden a la tercera pregunta
+    ("Hipótesis. H1",
+     "**Contrastes previstos.** La tercera pregunta se responde con los tres contrastes del análisis primario, "
+     "fijados antes de recoger datos: la voz frente al texto (C2 − C1), el texto resaltado sumado a la voz "
+     "(C3 − C2) y la presentadora sumada a la voz y el texto (C4 − C3). Cada uno se prueba de forma bilateral con "
+     "la corrección de Holm; la previsión es que los tres sean positivos.", None),
+    # 5.4: la potencia se calculó para C3 frente a C1, no para los contrastes consecutivos
     ("Participantes. Adultos hablantes",
      "**Participantes.** Adultos hablantes de asháninka de las comunidades participantes, con consentimiento "
      "informado oral en su lengua. Para un efecto de *d* = 0,5 de C3 frente a C1, una simulación con el mismo "
      "modelo de análisis y un 6 % de abandono estima 64 participantes para una potencia de 0,80 (α = 0,05). Ese "
-     "cálculo toma como referencia el efecto acumulado de C3 frente a C1; los contrastes consecutivos de H1 son "
-     "menores y pueden tener menos potencia, por lo que el tamaño final se recalcula con la varianza del piloto: "
+     "cálculo toma como referencia el efecto acumulado de C3 frente a C1; los contrastes consecutivos son menores "
+     "y pueden tener menos potencia, por lo que el tamaño final se recalcula con la varianza del piloto: "
      "[PENDIENTE: N ajustado tras el piloto]. Se excluye a quien complete menos de cuatro bloques.", None),
     # 6
     ("Esta sección interpreta los resultados",
@@ -251,8 +275,29 @@ PARRAFOS = [
      "Sobre la primera pregunta, la evaluación técnica muestra que la integración es viable: la cadena completa "
      "funciona en CPU, reproduce sin conexión y cumple todas las metas técnicas medidas (Tabla 5). Sobre la "
      "segunda, [PENDIENTE: acierto por palabra clave y MOS de MMS frente a eSpeak NG, y aceptabilidad media en "
-     "C1–C4]. Sobre la tercera, [PENDIENTE: resultado de H1, es decir, qué contrastes entre C2−C1, C3−C2 y C4−C3 "
-     "resultaron significativos y con qué tamaño de efecto].", None),
+     "C1–C4]. Sobre la tercera, [PENDIENTE: qué contrastes previstos (C2−C1, C3−C2 y C4−C3) resultaron "
+     "significativos y con qué tamaño de efecto].", None),
+    # 6.4: sin H1, con los contrastes previstos de 5.4
+    ("La teoría cognitiva del aprendizaje multimedia predice",
+     "La teoría cognitiva del aprendizaje multimedia predice que combinar los canales verbal y visual favorece la "
+     "comprensión, pero también que la información redundante puede sobrecargar al receptor (Mayer, 2020); el "
+     "metaanálisis de Li et al. [40] señala que la forma de combinar los medios modula la carga cognitiva. Los "
+     "contrastes previstos (5.4) ponen a prueba ambas predicciones. [PENDIENTE: conservar solo la versión que "
+     "corresponda.]", None),
+    ("Versión A: se confirma H1.",
+     "**Versión A: los contrastes son positivos.** Si la comprensión aumenta al añadir la voz y el texto resaltado "
+     "[PENDIENTE: contrastes, tamaños de efecto e IC], el resultado extiende a hablantes de una lengua amazónica la "
+     "mejora observada con un rostro sintético en el habla con ruido [6] y con materiales audiovisuales en quechua "
+     "[8], y muestra que la voz sintética no anula ese beneficio, aunque en agentes pedagógicos la voz de máquina "
+     "rindió peor que la humana [10]. Si C4 no mejora sobre C3, el avatar aportaría aceptabilidad pero no "
+     "comprensión, coherente con los efectos variables de los agentes pedagógicos sobre la carga cognitiva [40].",
+     None),
+    ("Versión B: no se confirma H1.",
+     "**Versión B: los contrastes no son positivos.** Si ningún contraste resulta significativo o la comprensión "
+     "disminuye [PENDIENTE: resultados], el diseño permite separar tres explicaciones: la redundancia entre la voz "
+     "y el texto resaltado (Mayer, 2020), que se reflejaría en un mayor esfuerzo mental en C3 y C4; una voz "
+     "sintética menos eficaz que la humana [10], [12]; o una potencia insuficiente si el efecto real es menor que "
+     "*d* = 0,5. El análisis de sensibilidad y la alfabetización como covariable ayudan a distinguirlas.", None),
     ("Los tiempos salen del propio modelo",
      "**Los tiempos salen del propio modelo, no de un alineador.** VITS predice una duración por símbolo para "
      "generar el audio (Kim et al., 2021), y el sistema la reutiliza en lugar de estimarla después. Frente al "

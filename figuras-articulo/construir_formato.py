@@ -294,6 +294,37 @@ INTRODUCCION = [
 ]
 
 
+AUTORES = "Gianmarco Lavado, Piero Huayta y David Santos Mauricio Sanchez"
+CORREO_ASESOR = "dmauricios@unmsm.edu.pe"
+
+# Declaraciones finales, con lo que indicaron los autores; lo que no consta queda en [PENDIENTE]
+DECLARACIONES = [
+    ("Contribución de los autores.",
+     "G. Lavado y P. Huayta contribuyeron por igual a la concepción del sistema, el desarrollo del software, la "
+     "validación y la redacción del manuscrito. D. S. Mauricio Sanchez supervisó el trabajo y revisó el "
+     "manuscrito. [PENDIENTE: confirmar el rol del asesor y quién es el autor de correspondencia]"),
+    ("Financiamiento.", "Esta investigación no recibió financiamiento externo."),
+    ("Conflicto de intereses.", "Los autores declaran no tener conflictos de intereses."),
+    ("Aprobación ética.",
+     "Las evaluaciones reportadas usaron solo corpus públicos y datos simulados, sin participación de personas. "
+     "El protocolo de la evaluación perceptiva y del experimento de comprensión (secciones 5.3 y 5.4) aún no se "
+     "ha presentado a un comité de ética y se aplicará solo tras su aprobación y con el consentimiento informado "
+     "de los participantes."),
+    ("Disponibilidad de datos y código.",
+     "El corpus AmericasNLP es público, y el modelo de voz facebook/mms-tts-cni se distribuye con licencia CC "
+     "BY-NC 4.0. El código del PVNA y los archivos con los resultados de cada medición se encuentran en un "
+     "repositorio privado y están disponibles a solicitud razonable a los autores."),
+    ("Agradecimientos.",
+     "Los autores agradecen a Eva Maria Florisa Bayes Enriquez y Cristhian Anthony Torres Tineo, que "
+     "desarrollaron el traductor BiTAM empleado en este trabajo."),
+]
+
+
+def runs_con_pendientes(t, **kw):
+    return "".join(run(x, hl=x.startswith("[PENDIENTE"), **kw)
+                   for x in re.split(r"(\[PENDIENTE[^\]]*\])", t) if x)
+
+
 def claves(i, etiqueta, valor):
     rpr = '<w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>'
     return parrafo_formato(i, runs_nuevos=f'<w:r><w:rPr><w:b/><w:bCs/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>'
@@ -327,8 +358,9 @@ def bloque(el):
         return
     if t.startswith("Resumen "):
         resumen = numerar(marcar(t[len("Resumen "):]))
-        salida.extend([parrafo_formato(1, texto(fmt_els[1])), parrafo_formato(2, texto(fmt_els[2])),
-                       parrafo_formato(3, texto(fmt_els[3])), parrafo_formato(4, "Resumen"),
+        correos = runs_con_pendientes(f"{texto(fmt_els[3])}, {CORREO_ASESOR}", sz=20)
+        salida.extend([parrafo_formato(1, AUTORES), parrafo_formato(2, texto(fmt_els[2])),
+                       parrafo_formato(3, runs_nuevos=correos), parrafo_formato(4, "Resumen"),
                        parrafo_formato(5, resumen), claves(6, "Palabras clave:", CLAVES_ES),
                        parrafo_formato(7, "Abstract"), parrafo_formato(8, ABSTRACT_EN),
                        claves(9, "Keywords:", CLAVES_EN)])
@@ -338,6 +370,10 @@ def bloque(el):
     if st in ("Heading2", "Heading3"):
         if t == "Referencias":
             en_refs = True
+            salida.append(encabezado("Declaraciones", 1))
+            for k, (etiqueta, cuerpo) in enumerate(DECLARACIONES):
+                salida.append(f"<w:p>{PRIMERO if k == 0 else SIGUIENTE}{run(etiqueta + ' ', b=True)}"
+                              f"{runs_con_pendientes(cuerpo)}</w:p>")
             salida.append(encabezado("Referencias", 1))
             for clave in sorted(numero, key=numero.get):
                 cuerpo = "".join(run(x, i=k % 2 == 1, sz=20) for k, x in enumerate(REFS[clave].split("*")) if x)
