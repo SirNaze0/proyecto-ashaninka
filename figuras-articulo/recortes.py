@@ -97,15 +97,17 @@ PARRAFOS = [
      "**Novedad.** Una sola línea de tiempo, obtenida de las duraciones que produce el propio sintetizador, "
      "sincroniza a la vez la voz, el texto y el avatar, y se entrega sin video, sin datos audiovisuales en "
      "asháninka y sin inferencia en el dispositivo a un cliente que la reproduce con o sin conexión. De su diseño "
-     "se infieren tres propiedades que se verifican en la sección 5: un error de sincronía acotado por el cuadro de "
-     "animación, ≤ 33 ms a 30 fps (P1); un consumo de datos cerca de 97 % menor que un video de 480p, unos 190 KB "
+     "se infieren tres propiedades que se verifican en la sección 5: un error de dibujo de la boca acotado por un "
+     "cuadro de animación, ≤ 33 ms a 30 fps (P1), al que el desfase total suma el reloj del audio y el sesgo de los "
+     "tiempos; un consumo de datos cerca de 97 % menor que un video de 480p, unos 190 KB "
      "previstos frente a 7,5 MB por minuto (P2); y la reproducción en teléfonos sin GPU dedicada (P3).", None),
     # 3.2, 3.8, 4.1, 4.2 y 5.4: detalle menor condensado
     ("Corre como servicio aparte",
      "Corre como servicio aparte, porque sus dependencias son incompatibles con las del sintetizador, y recibe las "
      "oraciones en lotes de cuatro, que reducen a la mitad el tiempo de traducción sin pérdida apreciable de "
      "calidad (sección 5.2). La tesis de BiTAM reporta un chrF++ (Popović, 2015) de 24,50 en el conjunto de prueba "
-     "de AmericasNLP. Como la salida está en minúsculas, un paso determinista restituye las mayúsculas copiando de "
+     "oficial de AmericasNLP; la sección 5.2 lo mide sobre el de desarrollo, por lo que ambas cifras no son "
+     "comparables. Como la salida está en minúsculas, un paso determinista restituye las mayúsculas copiando de "
      "la oración de origen los nombres propios, las siglas y la mayúscula inicial, sin inventar formas. Toda "
      "traducción se guarda como automática sin revisar, y solo un hablante puede marcarla como revisada.", None),
     ("Un service worker",
@@ -207,8 +209,8 @@ PARRAFOS = [
      "PyTorch; el traductor, un entorno propio con PEFT; y la PWA, TypeScript, Preact y three.js. Las versiones "
      "quedan fijadas en archivos de bloqueo y los modelos, por revisión y SHA-256. Un gancho de pre-commit ejecuta "
      "el análisis estático y las pruebas rápidas, y un script de un comando ejecuta todas las pruebas, compila la "
-     "PWA, lanza las pruebas de extremo a extremo y construye y arranca la imagen. El repositorio es privado; su "
-     "disponibilidad se indica en las declaraciones.", None),
+     "PWA, lanza las pruebas de extremo a extremo y construye y arranca la imagen. El repositorio es privado y "
+     "está disponible a solicitud de los autores.", None),
     # 4.4: el diseño del experimento se describe en 5.4
     ("M10 asigna las condiciones",
      "El módulo del experimento implementa el diseño descrito en la sección 5.4. La Fig. 3 muestra la PWA en el "
@@ -273,7 +275,9 @@ PARRAFOS = [
      "corresponda.", None),
     ("Sobre la primera pregunta",
      "Sobre la primera pregunta, la evaluación técnica muestra que la integración es viable: la cadena completa "
-     "funciona en CPU, reproduce sin conexión y cumple todas las metas técnicas medidas (Tabla 5). Sobre la "
+     "funciona en CPU, reproduce sin conexión y cumple las metas técnicas en las condiciones en que se midieron "
+     "(Tabla 5): en escritorio, con un perfil móvil simulado y en modo por lotes, ya que la síntesis en vivo no "
+     "alcanza la meta de 2 s. Sobre la "
      "segunda, [PENDIENTE: acierto por palabra clave y MOS de MMS frente a eSpeak NG, y aceptabilidad media en "
      "C1–C4]. Sobre la tercera, [PENDIENTE: qué contrastes previstos (C2−C1, C3−C2 y C4−C3) resultaron "
      "significativos y con qué tamaño de efecto].", None),
@@ -298,12 +302,41 @@ PARRAFOS = [
      "y el texto resaltado (Mayer, 2020), que se reflejaría en un mayor esfuerzo mental en C3 y C4; una voz "
      "sintética menos eficaz que la humana [10], [12]; o una potencia insuficiente si el efecto real es menor que "
      "*d* = 0,5. El análisis de sensibilidad y la alfabetización como covariable ayudan a distinguirlas.", None),
+    # 3.9 y 5.2: la cota de un cuadro (P1) es del dibujo, no del desfase total; los dos chrF++ no son comparables
+    ("Por construcción, el desfase",
+     "Por construcción, el error que añade el dibujo queda acotado por el periodo de refresco (16,7 ms a 60 fps, "
+     "dentro de la cota de P1); el desfase total entre boca y sonido suma además el error del reloj del audio y el "
+     "sesgo de los tiempos, y la sección 5.2 lo mide frente a la meta de 80 ms, dentro de los umbrales de "
+     "detectabilidad (ITU-R, 1998). Una etiqueta visible indica que la voz y la presentadora son sintéticas [23], "
+     "[44].", None),
+    ("Canal lingüístico. Sobre 200",
+     "**Canal lingüístico.** Sobre 200 oraciones de desarrollo, BiTAM obtuvo un chrF++ de 26,39, y de 26,32 con "
+     "los lotes de cuatro que usa el sistema (el 24,50 de la sección 3.2 corresponde al conjunto de prueba "
+     "oficial y no es comparable); los lotes redujeron el tiempo de traducción de tres notas reales de TV Perú de "
+     "978 s a 494 s. Sin adaptador ortográfico, el 52,95 % de las palabras contenía caracteres que el tokenizador "
+     "de MMS descarta; con él, el 3,77 %. En la prueba de ida y vuelta sobre 100 oraciones de desarrollo, el "
+     "adaptador redujo el CER de 0,150 (IC 95 %: 0,138–0,162) a 0,059 (0,051–0,066), y el tokenizador propio lo "
+     "llevó a 0,055 (diferencia pareada −0,0034; *p* = 0,046). Sobre 200 oraciones de prueba, el CER de MMS fue "
+     "0,0516 (IC 95 %: 0,0459–0,0573), frente a 0,2291 (0,2203–0,2382) de eSpeak NG con voz castellana. Como el "
+     "reconocedor y el sintetizador de MMS comparten datos de entrenamiento, esta medida estima la consistencia "
+     "del canal y no sustituye a la evaluación con oyentes (5.3).", None),
+    ("Sincronía. En 50 de 50",
+     "**Sincronía.** En 50 de 50 oraciones, la suma de las duraciones reprodujo exactamente la longitud del audio. "
+     "Frente a la alineación forzada por CTC en 40 oraciones (211 palabras), el error en el centro de palabra fue "
+     "de 63,9 ms de media (IC 95 %: 57,4–71,1) y 34 ms de mediana, menor de 80 ms en el 74 % de las palabras. "
+     "Sobre 40 clips renderizados, la correlación cruzada agregada entre la apertura de la boca y la envolvente "
+     "del audio dio un desfase sistemático de −10,8 ms (IC 95 %: −18,5 a −2,1; la boca se adelanta); clip a clip "
+     "las estimaciones no fueron concluyentes, y SyncNet no distinguió los clips de un control con el audio "
+     "desplazado. Con el error del reloj del cliente (≤ 7,5 ms en régimen y 36,6 ms al arrancar el audio), el "
+     "desfase total estimado es de 26 ms en régimen y 55 ms al arrancar, ambos por debajo de la meta de 80 ms; el "
+     "segundo supera un cuadro porque incluye el reloj, que la cota de P1 no cubre. El resaltado del texto tuvo "
+     "un desfase de 15,9 ms en el p95 y cubrió el 100 % de los fragmentos.", None),
     ("Los tiempos salen del propio modelo",
      "**Los tiempos salen del propio modelo, no de un alineador.** VITS predice una duración por símbolo para "
      "generar el audio (Kim et al., 2021), y el sistema la reutiliza en lugar de estimarla después. Frente al "
      "alineador forzado por CTC de MMS (Pratap et al., 2024), las discrepancias de 5.2 reflejan dos definiciones "
      "distintas de los límites, porque el CTC marca intervalos interiores a cada sonido, y no un error del "
-     "sintetizador. El área mide la sincronía labial con SyncNet [14]; que no distinguiera el avatar sincronizado de "
+     "sintetizador. La literatura del área mide la sincronía labial con SyncNet [14]; que no distinguiera el avatar sincronizado de "
      "un control desplazado sugiere que esa métrica, aprendida de rostros reales, no se transfiere a un avatar "
      "estilizado. La sincronía queda respaldada por construcción y por el desfase agregado, cuyo signo (la boca se "
      "adelanta) es el que el umbral de la radiodifusión tolera más (ITU-R, 1998), pero no por una métrica "
@@ -352,7 +385,7 @@ PARRAFOS = [
     ("Del artefacto.",
      "**Del artefacto.** El código se escribió con un agente de programación; las pruebas automáticas, las "
      "métricas registradas de antemano y la revisión de cada entrega por el responsable reducen, sin eliminarlo, "
-     "el riesgo de errores no detectados, y la publicación del código permite auditarlo. Otras limitaciones "
+     "el riesgo de errores no detectados, y el código está disponible a solicitud para auditarlo. Otras limitaciones "
      "dependen de recursos aún no disponibles: los recursos lingüísticos sin validar (alfabeto, inventario "
      "fonológico, numerales, siglas, reescritura del castellano y visemas), por lo que cifras y siglas se leen en "
      "castellano; la calidad limitada de la traducción automática; una única voz de MMS sin ajustar y con licencia "
@@ -385,11 +418,13 @@ PARRAFOS = [
      "texto resaltado y una presentadora virtual, consumible desde el teléfono con conectividad limitada. Su "
      "aporte central es una única línea de tiempo, obtenida de las duraciones del propio sintetizador, que "
      "sincroniza voz, texto y avatar sin video, sin datos audiovisuales en asháninka y sin GPU. La evaluación "
-     "técnica confirma que la integración es viable: cumple todas las metas medidas, con un desfase entre boca y "
-     "sonido de 26 ms frente a una meta de 80 ms y reproducción sin conexión, y muestra que la adaptación "
+     "técnica confirma que la integración es viable en las condiciones medidas (escritorio, perfil móvil simulado "
+     "y modo por lotes), con un desfase entre boca y sonido de 26 ms frente a una meta de 80 ms y reproducción sin "
+     "conexión, y muestra que la adaptación "
      "ortográfica, más que el modelo de voz, fue decisiva para la pronunciación (CER de 0,052 frente a 0,229 de la "
      "línea base). Es, por tanto, técnicamente factible llevar noticias multimodales en una lengua amazónica de "
-     "bajos recursos a teléfonos de la comunidad con una infraestructura modesta. Queda por establecer con los "
+     "bajos recursos a teléfonos con una infraestructura modesta, aunque falta confirmarlo en teléfonos Android "
+     "de gama media reales. Queda por establecer con los "
      "hablantes si la voz es inteligible y aceptable y si la presentación multimodal mejora la comprensión, para "
      "lo cual el protocolo y sus instrumentos ya están verificados.", None),
 ]

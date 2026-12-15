@@ -127,8 +127,10 @@ REFS = {
     50: "NLLB Team, “Scaling neural machine translation to 200 languages,” *Nature*, 2024, "
         "doi: 10.1038/s41586-024-07335-x.",
     # ---------------------------------------------------------------- referencias técnicas complementarias
-    "carroll": "S. R. Carroll, I. Garba, O. L. Figueroa-Rodríguez et al., “The CARE principles for Indigenous data "
-               "governance,” *Data Science Journal*, vol. 19, Art. no. 43, 2020.",
+    # sustituye a Carroll et al. (2020), anterior a 2021; la clave y la cita del texto se conservan
+    "carroll": "S. R. Carroll, E. Herczog, M. Hudson, K. Russell, and S. Stall, “Operationalizing the CARE and FAIR "
+               "principles for Indigenous data futures,” *Scientific Data*, vol. 8, Art. no. 108, 2021, "
+               "doi: 10.1038/s41597-021-00892-0.",
     "fielding_a": "R. Fielding, M. Nottingham, and J. Reschke, “HTTP caching,” IETF, RFC 9111, 2022.",
     "fielding_b": "R. Fielding, M. Nottingham, and J. Reschke, “HTTP semantics,” IETF, RFC 9110, 2022.",
     "fisher": "C. G. Fisher, “Confusions among visually perceived consonants,” *Journal of Speech and Hearing "
@@ -144,7 +146,9 @@ REFS = {
     "itu_1998": "ITU-R, *Relative timing of sound and vision for broadcasting*, Recomendación BT.1359-1, 1998.",
     "kim_2021": "J. Kim, J. Kong, and J. Son, “Conditional variational autoencoder with adversarial learning for "
                 "end-to-end text-to-speech,” in *Proceedings of ICML*, 2021.",
-    "mayer": "R. E. Mayer, *Multimedia Learning*, 3.ª ed. Cambridge University Press, 2020.",
+    # sustituye a Mayer (2020), anterior a 2021; la clave y la cita del texto se conservan
+    "mayer": "R. E. Mayer and L. Fiorella, Eds., *The Cambridge Handbook of Multimedia Learning*, 3.ª ed. "
+             "Cambridge University Press, 2022.",
     "mohri": "M. Mohri, “Finite-state transducers in language and speech processing,” *Computational Linguistics*, "
              "vol. 23, no. 2, pp. 269–311, 1997.",
     "popovic": "M. Popović, “chrF: Character n-gram F-score for automatic MT evaluation,” in *Proceedings of the "
