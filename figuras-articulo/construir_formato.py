@@ -294,15 +294,15 @@ INTRODUCCION = [
 ]
 
 
-AUTORES = "Gianmarco Lavado, Piero Huayta y David Santos Mauricio Sanchez"
-CORREO_ASESOR = "dmauricios@unmsm.edu.pe"
+AUTORES = "Gianmarco Lavado, Piero Huayta y David Santos Mauricio Sanchez*"
+CORREO_ASESOR = "dmauricios@unmsm.edu.pe (*autor de correspondencia)"
 
 # Declaraciones finales, con lo que indicaron los autores; lo que no consta queda en [PENDIENTE]
 DECLARACIONES = [
     ("Contribución de los autores.",
      "G. Lavado y P. Huayta contribuyeron por igual a la concepción del sistema, el desarrollo del software, la "
-     "validación y la redacción del manuscrito. D. S. Mauricio Sanchez supervisó el trabajo y revisó el "
-     "manuscrito. [PENDIENTE: confirmar el rol del asesor y quién es el autor de correspondencia]"),
+     "validación y la redacción del manuscrito. D. S. Mauricio Sanchez supervisó el trabajo, revisó el "
+     "manuscrito y es el autor de correspondencia."),
     ("Financiamiento.", "Esta investigación no recibió financiamiento externo."),
     ("Conflicto de intereses.", "Los autores declaran no tener conflictos de intereses."),
     ("Aprobación ética.",
